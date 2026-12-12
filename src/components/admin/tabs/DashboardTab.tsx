@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowRight, Check, GraduationCap, MessageCircle, RefreshCw, X } from "lucide-react";
 import { T, TOPICS } from "../../../data/constants";
 import type { NavigateFn, ArticlesData } from "../types";
@@ -10,7 +10,8 @@ import { buildExposureCurriculumGap } from "../lib/exposure";
 import { buildDuplicateNameGroups } from "../lib/duplicates";
 import { getMinutesSince } from "../lib/format";
 import { Icon } from "../../student/Icon";
-import { HeadlineMetric, Section } from "../../student/shared";
+import { MID_ROTATION_CHECK_IN, rotationCheckInPhase } from "../../../utils/rotationCheckIn";
+import { Section } from "../../student/shared";
 import type { StoredFeedbackEntry } from "../../../utils/feedback";
 
 // Coarse relative-time label for feedback entries — mirrors the granularity
@@ -148,12 +149,26 @@ export function DashboardTab({
   onLoadStudentFeedback: () => void;
   onDismissStudentFeedback: (entryId: string) => void;
 }) {
+  const [showInvite, setShowInvite] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
+  const checkInPhase = rotationCheckInPhase(settings.rotationStart, Number(settings.duration || 4));
+  const inviteText = rotationCode ? `Join the Nephrology Rotation app: ${window.location.origin}/\nVerify your email and enter rotation code: ${rotationCode}` : "";
+  async function copyInvite() {
+    try {
+      await navigator.clipboard.writeText(inviteText);
+      setInviteCopied(true);
+    } catch {
+      setShowInvite(true);
+      setInviteCopied(false);
+    }
+  }
   const activeStudents = students.filter(s => s.status === "active");
   const teachingSignals = buildCohortTeachingSignals(activeStudents);
   const domainNeeds = buildCohortCompetencyNeeds(activeStudents, settings, articles);
   const exposureGap = activeStudents.length > 0 ? buildExposureCurriculumGap(activeStudents, articles) : null;
   const missingPre = activeStudents.filter((student) => !student.preScore);
-  const missingPost = activeStudents.filter((student) => !student.postScore);
+  const checkInOpen = checkInPhase === "open" || checkInPhase === "wrap-up";
+  const pendingCheckIn = checkInOpen ? activeStudents.filter((student) => !student.postScore) : [];
   const teachingFollowUps = activeStudents
     .map((student) => ({ student, assessment: buildAdminAssessmentSignal(student) }))
     .filter((entry) => entry.assessment?.summary);
@@ -162,18 +177,18 @@ export function DashboardTab({
     ...duplicateNameGroups.slice(0, 1).map((group) => ({
       key: `duplicate-${group[0].name}`,
       tag: "ROSTER",
-      sentence: `${duplicateNameGroups.length} duplicate-name group${duplicateNameGroups.length === 1 ? "" : "s"} need review — first: ${group.map((s) => s.name).join(", ")}.`,
+      sentence: `${duplicateNameGroups.length} duplicate-name group${duplicateNameGroups.length === 1 ? " needs" : "s need"} review. First: ${group[0].name}.`,
       action: () => navigate("students", { type: "reviewDuplicates" }),
     })),
     ...missingPre.slice(0, 2).map((student) => ({
       key: `pre-${student.studentId}`,
-      tag: "PRE",
-      sentence: `${student.name} has no pre-assessment recorded yet.`,
+      tag: "Baseline",
+      sentence: `${student.name} has no baseline assessment yet.`,
       action: () => navigate("students", { type: "studentDetail", id: String(student.id) }),
     })),
     ...teachingFollowUps.slice(0, 2).map(({ student, assessment }) => ({
       key: `teach-${student.studentId}`,
-      tag: "TEACH",
+      tag: "Teaching",
       sentence: assessment?.summary
         ? `${student.name} — teach next: ${assessment.summary.recommendedArea.label}${assessment.summary.recommendedArea.missedTopics[0] ? ` (${assessment.summary.recommendedArea.missedTopics[0]})` : ""}.`
         : `${student.name} — targeted follow-up.`,
@@ -186,22 +201,31 @@ export function DashboardTab({
 
   return (
     <div style={{ padding: 16 }}>
-      <FeedbackSection
-        rotationCode={rotationCode}
-        studentFeedback={studentFeedback}
-        studentFeedbackLoaded={studentFeedbackLoaded}
-        studentFeedbackLoading={studentFeedbackLoading}
-        onLoadStudentFeedback={onLoadStudentFeedback}
-        onDismissStudentFeedback={onDismissStudentFeedback}
-      />
+      <section aria-label="Current rotation" style={{ marginBottom: 16, padding: 14, borderRadius: 12, border: `1px solid ${T.line}`, background: T.card }}>
+        <h1 style={{ fontFamily: T.serif, fontSize: 24, margin: "0 0 6px", color: T.ink }}>Today</h1>
+        <div style={{ color: T.sub, fontSize: 14, marginBottom: 10 }}>
+          {rotationCode ? <>Current rotation <strong>{rotationCode}</strong> · {activeStudents.length} active</> : "Connect to a rotation to see your roster and follow-ups."}
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {rotationCode && <button type="button" onClick={() => void copyInvite()} style={{ color: T.brandInk, background: T.brand, border: 0, borderRadius: 8, minHeight: 44, padding: "8px 12px", fontWeight: 700, cursor: "pointer" }}>Copy student invite</button>}
+          <button type="button" onClick={() => navigate("rotation")} style={{ minHeight: 44, color: T.brand, background: T.card, border: `1px solid ${T.line}`, borderRadius: 8, padding: "8px 12px", fontWeight: 700, cursor: "pointer" }}>{rotationCode ? "Manage rotation" : "Open rotation workspace"}</button>
+        </div>
+        {inviteCopied && <p role="status" style={{ color: T.success, margin: "8px 0 0", fontSize: 13 }}>Student invite copied. Nothing was sent.</p>}
+        {showInvite && <textarea aria-label="Student invite text" readOnly value={inviteText} onFocus={e => e.currentTarget.select()} rows={3}
+          style={{ width: "100%", boxSizing: "border-box", marginTop: 8, color: T.ink, fontSize: 16 }} />}
+      </section>
       {activeStudents.length > 0 && (
         <Section eyebrow="Attention queue" title="What needs you first.">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, padding: "16px 0", borderTop: `1.5px solid ${T.ink}`, borderBottom: `1px solid ${T.line}`, marginBottom: 14 }}>
-            <HeadlineMetric value={missingPre.length} caption="Missing pre" tone={missingPre.length > 0 ? "danger" : "success"} variant="compact" />
-            <HeadlineMetric value={missingPost.length} caption="Missing post" tone={missingPost.length > 0 ? "warning" : "success"} variant="compact" />
-            <HeadlineMetric value={duplicateNameGroups.length} caption="Duplicate roster" tone={duplicateNameGroups.length > 0 ? "warning" : "success"} variant="compact" />
-            <HeadlineMetric value={activeStudents.length} caption="Active" tone="info" variant="compact" />
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+            <button type="button" onClick={() => navigate("students", { type: "needsAttention" })}
+              style={{ minHeight: 44, color: T.brand, background: T.card, border: `1px solid ${T.line}`, borderRadius: 8, padding: "8px 12px", fontWeight: 700, cursor: "pointer" }}>
+              See all students who need attention
+            </button>
           </div>
+          {checkInOpen && <p style={{ fontSize: 13, color: T.sub, lineHeight: 1.45, margin: "0 0 10px" }}>
+            {MID_ROTATION_CHECK_IN}: {activeStudents.length - pendingCheckIn.length} of {activeStudents.length} active students completed it.
+          </p>}
+
 
           {attentionItems.length > 0 ? (
             <div style={{ display: "grid", gap: 0 }}>
@@ -233,12 +257,20 @@ export function DashboardTab({
             </div>
           ) : (
             <div style={{ padding: "14px 4px", fontSize: 13, color: T.sub, fontStyle: "italic" }}>
-              No urgent admin issues right now. The cohort looks up to date.
+              No baseline or roster follow-ups right now.
             </div>
           )}
         </Section>
       )}
 
+      <FeedbackSection
+        rotationCode={rotationCode}
+        studentFeedback={studentFeedback}
+        studentFeedbackLoaded={studentFeedbackLoaded}
+        studentFeedbackLoading={studentFeedbackLoading}
+        onLoadStudentFeedback={onLoadStudentFeedback}
+        onDismissStudentFeedback={onDismissStudentFeedback}
+      />
       {activeStudents.length > 0 && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 32, padding: "20px 0", borderTop: `1px solid ${T.line}`, marginBottom: 18 }}>
           <TypeBlock
@@ -352,7 +384,7 @@ export function DashboardTab({
             <Icon as={GraduationCap} size={40} color={T.muted} />
           </div>
           <div style={{ fontSize: 15, fontWeight: 600, color: T.ink }}>No students yet</div>
-          <div style={{ fontSize: 13, color: T.muted, marginTop: 4 }}>Go to the Students tab to add your first student</div>
+          <div style={{ fontSize: 13, color: T.muted, marginTop: 4 }}>Students appear here after joining with your rotation code.</div>
         </div>
       )}
     </div>

@@ -524,7 +524,9 @@ export function useStudentSync(
 
   // Real-time rotation data listener
   useEffect(() => {
-    if (!store.getRotationCode()) return;
+    // On first join, start only after the roster record has been written.
+    // Before that point Firestore cannot authorize the rotation-level read.
+    if (!rotationCode || !studentId || !nameSet || !store.getRotationCode()) return;
     const unsub = store.onRotationChanged((data) => {
       const resolved = resolveRotationContent(data);
       setCurriculum(resolved.curriculum);
@@ -541,7 +543,7 @@ export function useStudentSync(
       setClinicGuideTemplates(resolved.clinicGuideTemplates);
     });
     return () => unsub();
-  }, [rotationCode]);
+  }, [rotationCode, studentId, nameSet]);
 
   // Real-time listener: admin changes to this student's data (including resets)
   useEffect(() => {

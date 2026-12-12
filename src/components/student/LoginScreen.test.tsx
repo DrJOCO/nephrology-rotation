@@ -47,6 +47,23 @@ describe("Student sign-in actions", () => {
     expect(p.onSendVerificationLink).toHaveBeenCalledTimes(1);
   });
 
+  it("offers unselected MS3 and MS4 choices to new joiners but not on PIN reset", () => {
+    const p = props();
+    const setStudentYear = vi.fn();
+    const { rerender } = render(<LoginScreen {...p} studentYear="" setStudentYear={setStudentYear} />);
+    expect(screen.queryByRole("radio", { name: /MS4/ })).not.toBeInTheDocument();
+    const joining = { ...p, authSessionKind: "verified", emailFlowState: "pin_setup", studentYear: "", setStudentYear } as const;
+    rerender(<LoginScreen {...joining} />);
+    expect(screen.getByRole("radio", { name: /MS3/ })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: /MS4/ })).not.toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: /MS4/ }));
+    expect(setStudentYear).toHaveBeenCalledWith("MS4");
+    rerender(<LoginScreen {...joining} studentYear="MS4" />);
+    expect(screen.getByRole("radio", { name: /MS4/ })).toBeChecked();
+    rerender(<LoginScreen {...joining} loginMode="returning" pinFlowMode="reset" />);
+    expect(screen.queryByRole("radio", { name: /MS4/ })).not.toBeInTheDocument();
+  });
+
   it("retains returning students’ PIN and reset options", () => {
     const p = props();
     render(<LoginScreen {...p} loginMode="returning" studentPin="1234" joinCode="DEMO" />);

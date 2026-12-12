@@ -19,6 +19,7 @@ export default function ProgressTab({
   weeklyScores,
   preScore,
   postScore,
+  checkInAvailable = true,
   gamification,
   currentWeek,
   competencySummary,
@@ -28,6 +29,7 @@ export default function ProgressTab({
   weeklyScores: WeeklyScores;
   preScore: QuizScore | null;
   postScore: QuizScore | null;
+  checkInAvailable?: boolean;
   gamification: Gamification;
   currentWeek: number | null;
   competencySummary: CompetencySummary;
@@ -225,7 +227,7 @@ export default function ProgressTab({
           <div>
             <div style={{ fontSize: 13, color: T.sub, lineHeight: 1.6, marginBottom: 12 }}>
               {preScore
-                ? "Baseline assessment is logged. The post-rotation view will slot in here once you complete it."
+                ? "Baseline recorded. See how it compares once you complete your check-in."
                 : "The baseline assessment is optional, but it makes the growth view much more useful later."}
             </div>
             {!preScore && (
@@ -237,12 +239,12 @@ export default function ProgressTab({
                 <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
               </button>
             )}
-            {preScore && !postScore && (
+            {!postScore && checkInAvailable && (
               <button
                 onClick={() => navigate("today", { type: "postQuiz" })}
                 style={{ background: T.brand, color: T.brandInk, border: "none", borderRadius: 12, padding: "11px 16px", cursor: "pointer", fontSize: 14, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 6 }}
               >
-                Take post-rotation quiz
+                Start Mid-Rotation Check-In
                 <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
               </button>
             )}

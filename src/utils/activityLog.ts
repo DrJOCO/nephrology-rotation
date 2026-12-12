@@ -1,3 +1,4 @@
+import { MID_ROTATION_CHECK_IN } from "./rotationCheckIn";
 import { ARTICLES as DEFAULT_ARTICLES, ALL_LANDMARK_TRIALS, CURRICULUM_DECKS, STUDY_SHEETS } from "../data/constants";
 import { WEEKLY_CASES } from "../data/cases";
 import { GUIDE_SECTIONS } from "../data/guides";
@@ -73,7 +74,7 @@ export function describeStudentNavigation(
     case "postQuiz":
       return {
         type: "quiz_start",
-        label: "Started Post-Rotation Assessment",
+        label: `Started ${MID_ROTATION_CHECK_IN}`,
         detail: formatCount(POST_QUIZ.length, "question"),
       };
     case "articles":

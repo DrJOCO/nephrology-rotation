@@ -206,7 +206,6 @@ export function buildHeroCard({
   rotationEnded,
   learningPlan,
   activePatientCount,
-  postScore,
   suggestedTopicCount,
   onOpenSuggested,
   suggestedExpanded,
@@ -216,7 +215,6 @@ export function buildHeroCard({
   rotationEnded: boolean;
   learningPlan: LearningPlan;
   activePatientCount: number;
-  postScore: QuizScore | null;
   suggestedTopicCount: number;
   onOpenSuggested: () => void;
   suggestedExpanded: boolean;
@@ -254,16 +252,12 @@ export function buildHeroCard({
   if (rotationEnded) {
     return {
       eyebrow: "Next up",
-      title: postScore ? "Close out the rotation" : "Optional post-rotation check-in",
-      body: postScore
-        ? "Use Me to review what you covered, then finish any remaining core work or browse extra references."
-        : "Your wrap-up is ready. The final assessment is optional, but it helps show what stuck and what to keep reinforcing.",
+      title: "Close out the rotation",
+      body: "Use Me to review what you covered, then finish any remaining core work or browse extra references.",
       tone: "wrap",
-      badge: postScore ? "Wrap-up" : "Assessment",
+      badge: "Wrap-up",
       actions: [
-        postScore
-          ? { label: "Open Me", meta: "Review progress, activity, and milestones", tab: "me" }
-          : { label: "Take post-rotation quiz", meta: "Optional wrap-up to compare against your baseline", tab: "today", subView: { type: "postQuiz" } },
+        { label: "Open Me", meta: "Review progress, activity, and milestones", tab: "me" },
         learningPlan.nextAction,
       ],
     };

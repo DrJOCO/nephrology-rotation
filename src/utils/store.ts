@@ -1173,18 +1173,36 @@ const store = {
   onRotationChanged(callback: (data: FirestoreData) => void): () => void {
     if (!rotationCode) return () => {};
     let unsub: (() => void) | null = null;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    let cancelled = false;
     const code = rotationCode;
     getFirebase().then(({ db, fs }) => {
-      unsub = fs.onSnapshot(fs.doc(db, "rotations", code), (snap) => {
-        if (snap.exists()) {
+      function subscribe(allowRetry: boolean) {
+        if (cancelled || rotationCode !== code) return;
+        unsub?.();
+        unsub = fs.onSnapshot(fs.doc(db, "rotations", code), (snap) => {
+          if (cancelled || rotationCode !== code || !snap.exists()) return;
           cacheRotationDoc(code, snap.data());
           callback(snap.data());
-        }
-      }, (err) => {
-        console.warn("Rotation listener error:", err);
-      });
+        }, (err) => {
+          if (cancelled || rotationCode !== code) return;
+          // A fresh enrollment may have briefly opened the listener before
+          // its authenticated membership was visible. Reattach once; the
+          // same Firestore access rules still apply to the retry.
+          if (allowRetry && err.code === "permission-denied") {
+            retry = setTimeout(() => subscribe(false), 1500);
+          } else {
+            console.warn("Rotation listener error:", err);
+          }
+        });
+      }
+      subscribe(true);
     });
-    return () => { unsub?.(); };
+    return () => {
+      cancelled = true;
+      if (retry) clearTimeout(retry);
+      unsub?.();
+    };
   },
 
   // ─── Real-time listener: single student document ─────────────────

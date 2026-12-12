@@ -562,6 +562,7 @@ function StudentApp({ onAdminToggle }: { onAdminToggle?: () => void }) {
       <>
         <LoginScreen
           studentName={studentName} setStudentName={setStudentName}
+          studentYear={studentYear} setStudentYear={setStudentYear}
           studentPin={studentPin} setStudentPin={(value) => setStudentPin(normalizeStudentPinInput(value))}
           studentPinConfirm={studentPinConfirm} setStudentPinConfirm={(value) => setStudentPinConfirm(normalizeStudentPinInput(value))}
           studentEmail={studentEmail} setStudentEmail={setStudentEmail}
@@ -585,7 +586,7 @@ function StudentApp({ onAdminToggle }: { onAdminToggle?: () => void }) {
         {joinConfirmOpen && (
           <ConfirmSheet
             title="Confirm your student account"
-            message={`You're about to create this rotation account as ${studentName.trim()} with ${normalizeEmail(studentEmail)} and join ${joinCode.trim().toUpperCase()}. If the name needs a tweak later, you can update it from Profile.`}
+            message={`You're about to create this rotation account as ${studentName.trim()} with ${normalizeEmail(studentEmail)} and join ${joinCode.trim().toUpperCase()}.${studentYear ? ` Training year: ${studentYear}.` : ""} You can update your name or training year in Profile.`}
             confirmLabel="Looks right"
             cancelLabel="Edit details"
             onConfirm={() => {

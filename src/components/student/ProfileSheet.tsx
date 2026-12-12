@@ -5,7 +5,7 @@ import { useFocusTrap } from "../../utils/helpers";
 import { LIMITS } from "../../utils/validation";
 import ThemeToggle from "./ThemeToggle";
 
-export const STUDENT_YEAR_OPTIONS = ["MS3", "MS4"] as const;
+import TrainingYearChoices, { STUDENT_YEAR_OPTIONS } from "./TrainingYearChoices";
 
 // ─────────────────────────────────────────────────────────────────────────
 // ProfileSheet — Phase 2 (spec §01). Right-side sheet surfacing the items
@@ -23,7 +23,7 @@ export default function ProfileSheet({
   onEndSession: () => void; onClose: () => void;
 }) {
   const [draftName, setDraftName] = useState(studentName);
-  const [draftYear, setDraftYear] = useState(studentYear || STUDENT_YEAR_OPTIONS[0]);
+  const [draftYear, setDraftYear] = useState(studentYear);
   const [savingName, setSavingName] = useState(false);
   const [savingYear, setSavingYear] = useState(false);
   const [nameMessage, setNameMessage] = useState("");
@@ -43,7 +43,7 @@ export default function ProfileSheet({
   }, [studentName]);
 
   useEffect(() => {
-    setDraftYear(studentYear || STUDENT_YEAR_OPTIONS[0]);
+    setDraftYear(studentYear);
   }, [studentYear]);
 
   const panelRef = useRef<HTMLDivElement>(null);
@@ -182,32 +182,14 @@ export default function ProfileSheet({
             </button>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
-            <label style={{ fontSize: 12, fontWeight: 700, color: T.muted, textTransform: "uppercase", letterSpacing: 0.5 }}>
-              Training Year
-            </label>
-            <select
-              value={draftYear}
-              onChange={(event) => {
-                setDraftYear(event.target.value);
-                if (yearError) setYearError("");
-                if (yearMessage) setYearMessage("");
-              }}
-              style={{
-                width: "100%",
-                minHeight: 44,
-                padding: "12px 14px",
-                borderRadius: 12,
-                border: `1px solid ${yearError ? T.danger : T.line}`,
-                background: T.surface2,
-                color: T.ink,
-                fontSize: 14,
-                boxSizing: "border-box",
-              }}
-            >
-              {STUDENT_YEAR_OPTIONS.map((option) => (
-                <option key={option} value={option}>{option}</option>
-              ))}
-            </select>
+            {studentYear && !STUDENT_YEAR_OPTIONS.some(year => year === studentYear) && (
+              <div style={{ color: T.sub, fontSize: 13 }}>Current training level: {studentYear}</div>
+            )}
+            <TrainingYearChoices value={draftYear} disabled={savingYear} onChange={(year) => {
+              setDraftYear(year);
+              setYearError("");
+              setYearMessage("");
+            }} />
             {(yearMessage || yearError) && (
               <div
                 style={{

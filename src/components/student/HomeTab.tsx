@@ -1,3 +1,6 @@
+import { MID_ROTATION_CHECK_IN } from "../../utils/rotationCheckIn";
+import { POST_QUIZ } from "../../data/quizzes";
+import { Button } from "./shared";
 import { useEffect, useMemo, useState } from "react";
 import { T, WEEKLY, ARTICLES } from "../../data/constants";
 import { PRO_TIPS } from "./shared";
@@ -42,6 +45,7 @@ interface HomeTabProps {
   currentWeek: number | null;
   totalWeeks?: number;
   rotationEnded?: boolean;
+  showCheckIn?: boolean;
   weeklyScores: WeeklyScores;
   completedItems: CompletedItems;
   bookmarks: Bookmarks;
@@ -73,6 +77,7 @@ export default function HomeTab({
   currentWeek,
   totalWeeks = 4,
   rotationEnded = false,
+  showCheckIn = false,
   weeklyScores,
   completedItems,
   bookmarks,
@@ -167,12 +172,11 @@ export default function HomeTab({
       rotationEnded,
       learningPlan,
       activePatientCount: activePatientList.length,
-      postScore,
       suggestedTopicCount: patientSuggestedGroups.length,
       onOpenSuggested: toggleSuggested,
       suggestedExpanded,
     }),
-    [activePatientList.length, currentWeek, learningPlan, now, postScore, rotationEnded, patientSuggestedGroups.length, suggestedExpanded],
+    [activePatientList.length, currentWeek, learningPlan, now, rotationEnded, patientSuggestedGroups.length, suggestedExpanded],
   );
 
   const pearlIndex = useMemo(() => getPearlIndex(now), [now]);
@@ -240,6 +244,16 @@ export default function HomeTab({
             </button>
           </div>
         </div>
+      )}
+
+      {showCheckIn && !postScore && (
+        <section aria-label={MID_ROTATION_CHECK_IN} style={{ margin: "0 0 12px", padding: 14, background: T.brandBg, borderRadius: 12, border: `1px solid ${T.brand}` }}>
+          <h2 style={{ margin: "0 0 5px", fontSize: 19, fontFamily: T.serif, color: T.ink }}>{MID_ROTATION_CHECK_IN}</h2>
+          <p style={{ margin: "0 0 10px", fontSize: 14, lineHeight: 1.5, color: T.ink2 }}>
+            {POST_QUIZ.length} questions to see what’s sticking and get a recommendation for what to practice next. Optional, with feedback at the end.
+          </p>
+          <Button onClick={() => navigate("today", { type: "postQuiz" })}>Start check-in</Button>
+        </section>
       )}
 
       <HeroSection

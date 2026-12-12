@@ -805,7 +805,7 @@ function AdminPanel({ onExit }: { onExit?: () => void }) {
   }
 
   const tabs = [
-    { id: "dashboard", label: "Dashboard" },
+    { id: "dashboard", label: "Today" },
     { id: "students", label: "Students" },
     { id: "analytics", label: "Analytics" },
     { id: "rotation", label: "Rotation" },
@@ -836,7 +836,7 @@ function AdminPanel({ onExit }: { onExit?: () => void }) {
               <div style={{ fontSize: 13, color: T.sub }}>Loading your rotations…</div>
             ) : availableRotations.length === 0 ? (
               <div style={{ fontSize: 13, color: T.sub }}>
-                No rotations found yet — create one in <button onClick={() => navigate("settings")} style={{ background: "none", border: "none", color: T.brand, fontWeight: 700, cursor: "pointer", padding: 0, fontSize: 13, textDecoration: "underline" }}>Settings</button>.
+                No rotations found yet — create one in <button onClick={() => navigate("rotation")} style={{ background: "none", border: "none", color: T.brand, fontWeight: 700, cursor: "pointer", padding: 0, fontSize: 13, textDecoration: "underline" }}>Rotation</button>.
               </div>
             ) : (
               <>
@@ -875,7 +875,7 @@ function AdminPanel({ onExit }: { onExit?: () => void }) {
         )}
         {tab === "dashboard" && !subView && <DashboardTab students={students} setStudents={setStudents} navigate={navigate} rotationCode={rotationCode} settings={settings} articles={articles} writeStudentToFirestore={writeStudentToFirestore} requestConfirm={requestConfirm} showToast={showToast} studentFeedback={studentFeedback} studentFeedbackLoaded={studentFeedbackLoaded} studentFeedbackLoading={studentFeedbackLoading} onLoadStudentFeedback={refreshStudentFeedback} onDismissStudentFeedback={dismissStudentFeedback} />}
         {tab === "dashboard" && subView?.type === "printCohort" && <PrintableReport mode="cohort" students={students} settings={settings} articles={articles} onBack={() => navigate("dashboard")} />}
-        {tab === "students" && (!subView || subView.type === "reviewDuplicates") && <StudentsTab students={students} setStudents={setStudents} navigate={navigate} rotationCode={rotationCode} settings={settings} articles={articles} duplicateReview={subView?.type === "reviewDuplicates"} deleteStudentRecord={deleteStudentRecord} writeStudentToFirestore={writeStudentToFirestore} requestConfirm={requestConfirm} showToast={showToast} />}
+        {tab === "students" && (!subView || subView.type === "reviewDuplicates" || subView.type === "needsAttention") && <StudentsTab students={students} setStudents={setStudents} navigate={navigate} rotationCode={rotationCode} settings={settings} articles={articles} duplicateReview={subView?.type === "reviewDuplicates"} initialNeedsAttention={subView?.type === "needsAttention"} deleteStudentRecord={deleteStudentRecord} writeStudentToFirestore={writeStudentToFirestore} requestConfirm={requestConfirm} showToast={showToast} />}
         {tab === "students" && subView?.type === "studentDetail" && <StudentDetailView student={students.find(s => String(s.id) === subView.id)} students={students} onBack={() => navigate("students")} setStudents={setStudents} writeStudentToFirestore={writeStudentToFirestore} recoverStudentToRecord={recoverStudentToRecord} deleteStudentRecord={deleteStudentRecord} navigate={navigate} settings={settings} articles={articles} requestConfirm={requestConfirm} showToast={showToast} />}
         {tab === "students" && subView?.type === "printStudent" && <PrintableReport mode="individual" student={students.find(s => String(s.id) === subView.id)} students={students} settings={settings} articles={articles} onBack={() => navigate("students", { type: "studentDetail", id: subView.id })} />}
         {tab === "students" && subView?.type === "exportPdf" && <RotationSummaryReport student={students.find(s => String(s.id) === subView.id)} settings={settings} articles={articles} onBack={() => navigate("students", { type: "studentDetail", id: subView.id })} />}

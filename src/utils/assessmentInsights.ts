@@ -1,3 +1,4 @@
+import { MID_ROTATION_CHECK_IN } from "./rotationCheckIn";
 import { POST_QUIZ, POST_QUIZ_BY_WEEK, PRE_QUIZ, PRE_QUIZ_BY_WEEK } from "../data/quizzes";
 import type { QuizQuestion, QuizScore, SubView } from "../types";
 
@@ -60,7 +61,7 @@ const POST_QUIZ_WEEK_MAP = buildWeekMap(POST_QUIZ_BY_WEEK);
 function pickQuestions(mode: AssessmentMode): { title: string; questions: QuizQuestion[]; weekMap: number[] } {
   return mode === "pre"
     ? { title: "Pre-Rotation Assessment", questions: PRE_QUIZ, weekMap: PRE_QUIZ_WEEK_MAP }
-    : { title: "Post-Rotation Assessment", questions: POST_QUIZ, weekMap: POST_QUIZ_WEEK_MAP };
+    : { title: MID_ROTATION_CHECK_IN, questions: POST_QUIZ, weekMap: POST_QUIZ_WEEK_MAP };
 }
 
 function uniqueTopics(topics: string[]): string[] {
@@ -164,7 +165,7 @@ export function buildAssessmentSummary({
     summaryLine,
     detailLine,
     reviewAction: {
-      label: mode === "pre" ? "Review baseline results" : "Review post-rotation results",
+      label: mode === "pre" ? "Review baseline results" : "Review check-in results",
       meta: mode === "pre" ? "See strengths, gaps, and next steps" : "See strengths, gaps, and growth",
       tab: "today",
       subView: mode === "pre" ? { type: "preResults" } : { type: "postResults" },

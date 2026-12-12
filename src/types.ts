@@ -84,6 +84,7 @@ export type AdminSubView =
   | { type: "printCohort" }
   | { type: "studentDetail"; id: string }
   | { type: "reviewDuplicates" }
+  | { type: "needsAttention" }
   | { type: "printStudent"; id: string }
   | { type: "exportPdf"; id: string }
   | { type: "editArticles"; week: number }

@@ -478,6 +478,7 @@ export function useStudentAuth(
     clearSavedStudentSignInEmail();
     setStoredStudentPinFlowMode(null);
     localStorage.removeItem(STUDENT_EMAIL_KEY);
+    localStorage.removeItem(STUDENT_YEAR_KEY);
     localStorage.removeItem("neph_studentId");
     localStorage.removeItem("neph_pin");
     localStorage.removeItem("neph_name");
@@ -489,6 +490,7 @@ export function useStudentAuth(
     // previous user's local progress seed their account.
     clearResidualStudentProgress();
     setStudentName("");
+    setStudentYear("");
     setStudentId("");
     setStudentEmail("");
     setStudentPin("");

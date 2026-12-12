@@ -1,3 +1,4 @@
+import { MID_ROTATION_CHECK_IN, rotationCheckInPhase } from "../../utils/rotationCheckIn";
 import { attemptKey } from "../../utils/attemptKey";
 import { lazy, Suspense, useMemo } from "react";
 import { T, WEEKLY, ARTICLES, CURRICULUM_DECKS } from "../../data/constants";
@@ -136,6 +137,7 @@ function StudentViewRouter({
   logActivity, toggleBookmark,
   markPatientDirty, markPatientRemoved,
 }: StudentViewRouterProps) {
+  const checkInPhase = rotationCheckInPhase(rotationStart, totalWeeks);
   const draftKey = (id: string) => attemptKey(rotationCode, studentId, id);
   // Derived progression/competency state — moved out of the always-loaded
   // StudentApp shell so its heavy data deps (cases/quizzes) ride this lazy chunk.
@@ -164,7 +166,7 @@ function StudentViewRouter({
   }), [weeklyScores, preScore, postScore, completedItems, srQueue, currentWeek, totalWeeks, articles, patients]);
   return (
     <>
-        {tab === "today" && !subView && <HomeTab navigate={navigate} preScore={preScore} postScore={postScore} curriculum={curriculum} articles={articles} studySheets={studySheets} announcements={announcements} currentWeek={currentWeek} totalWeeks={totalWeeks} rotationEnded={rotationEnded} weeklyScores={weeklyScores} completedItems={completedItems} bookmarks={bookmarks} srDueCount={getDueItems(srQueue).length} patients={patients} setPatients={setPatients} onMarkPatientDirty={markPatientDirty} onMarkPatientRemoved={markPatientRemoved} onLogActivity={logActivity} online={online} competencySummary={competencySummary} gamification={gamification} reflections={reflections} onSubmitReflection={onSubmitReflection} installPromptVariant={installPromptVariant} onInstallApp={onInstallApp} onDismissInstallPrompt={onDismissInstallPrompt} onCompleteConsultTopic={onCompleteConsultTopic} />}
+        {tab === "today" && !subView && <HomeTab navigate={navigate} preScore={preScore} postScore={postScore} curriculum={curriculum} articles={articles} studySheets={studySheets} announcements={announcements} currentWeek={currentWeek} totalWeeks={totalWeeks} rotationEnded={rotationEnded} showCheckIn={!postScore && (checkInPhase === "open" || checkInPhase === "wrap-up")} weeklyScores={weeklyScores} completedItems={completedItems} bookmarks={bookmarks} srDueCount={getDueItems(srQueue).length} patients={patients} setPatients={setPatients} onMarkPatientDirty={markPatientDirty} onMarkPatientRemoved={markPatientRemoved} onLogActivity={logActivity} online={online} competencySummary={competencySummary} gamification={gamification} reflections={reflections} onSubmitReflection={onSubmitReflection} installPromptVariant={installPromptVariant} onInstallApp={onInstallApp} onDismissInstallPrompt={onDismissInstallPrompt} onCompleteConsultTopic={onCompleteConsultTopic} />}
         <Suspense fallback={<LazyFallback />}>
         {tab === "today" && subView?.type === "weeklyQuiz" && (
           <QuizEngine quizKey={draftKey("weekly:" + subView.week)} questions={WEEKLY_QUIZZES[subView.week]} title={`Module ${subView.week} Quiz`}
@@ -228,7 +230,7 @@ function StudentViewRouter({
           <AssessmentResultsView mode="pre" score={preScore} navigate={navigate} comparisonScore={null} srDueCount={getDueItems(srQueue).length} />
         )}
         {tab === "today" && subView?.type === "postQuiz" && (
-          <QuizEngine quizKey={draftKey("post")} questions={POST_QUIZ} title="Post-Rotation Assessment"
+          <QuizEngine quizKey={draftKey("post")} questions={POST_QUIZ} title={MID_ROTATION_CHECK_IN}
             onBack={goBack}
             onFinish={(score) => {
               setPostScore(score);
@@ -239,7 +241,7 @@ function StudentViewRouter({
                   ? seedTopicReinforcementSr(weakTopics, TOPIC_REINFORCEMENT_BANK, topicToSlug, afterQuiz)
                   : afterQuiz;
               });
-              logActivity("assessment", "Post-Rotation Assessment", `${score.correct}/${score.total}`);
+              logActivity("assessment", MID_ROTATION_CHECK_IN, `${score.correct}/${score.total}`);
               navigate("today", { type: "postResults" });
             }} />
         )}
@@ -485,7 +487,7 @@ function StudentViewRouter({
         {tab === "library" && subView && !subView?.type?.toString().startsWith("clinic") && subView?.type !== "trialLibrary" && subView?.type !== "inpatientGuide" && subView?.type !== "writePractice" && subView?.type !== "akiTool" && subView?.type !== "hyponatremiaTool" && subView?.type !== "gnTool" && subView?.type !== "rotationGuide" && subView?.type !== "faq" && subView?.type !== "refDetail" && subView?.type !== "abbreviations" && <GuideTab navigate={navigate as (tab: string, sv?: Record<string, unknown> | null) => void} subView={subView as Record<string, unknown> | null} clinicGuides={clinicGuides} clinicGuideTemplates={clinicGuideTemplates} goBack={goBack} />}
         {tab === "patients" && <PatientTab patients={patients} setPatients={setPatients} navigate={navigate} completedItems={completedItems} onLogActivity={logActivity} onMarkPatientDirty={markPatientDirty} onMarkPatientRemoved={markPatientRemoved} onCompleteConsultTopic={onCompleteConsultTopic} />}
         {tab === "team" && <TeamTab currentStudentId={studentId} />}
-        {tab === "me" && <ProgressTab navigate={navigate} patients={patients} weeklyScores={weeklyScores} preScore={preScore} postScore={postScore} gamification={gamification} currentWeek={currentWeek} competencySummary={competencySummary} />}
+        {tab === "me" && <ProgressTab navigate={navigate} checkInAvailable={checkInPhase !== "upcoming"} patients={patients} weeklyScores={weeklyScores} preScore={preScore} postScore={postScore} gamification={gamification} currentWeek={currentWeek} competencySummary={competencySummary} />}
         </Suspense>
     </>
   );

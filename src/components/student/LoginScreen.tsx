@@ -1,3 +1,4 @@
+import TrainingYearChoices from "./TrainingYearChoices";
 import { ArrowRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import { T } from "../../data/constants";
@@ -17,6 +18,8 @@ const LOGIN_INPUT_CSS = `
 
 export default function LoginScreen({
   studentName,
+  studentYear = "",
+  setStudentYear,
   setStudentName,
   studentPin,
   setStudentPin,
@@ -43,6 +46,7 @@ export default function LoginScreen({
   onJoinRotation,
   onAdminToggle,
 }: {
+  studentYear?: string; setStudentYear?: (year: string) => void;
   studentName: string; setStudentName: (v: string) => void;
   studentPin: string; setStudentPin: (v: string) => void;
   studentPinConfirm: string; setStudentPinConfirm: (v: string) => void;
@@ -432,6 +436,12 @@ export default function LoginScreen({
                 ? "Use the code your attending shared with you."
                 : "Enter the rotation code for the rotation you want to open."}
             </div>
+          </div>
+        )}
+
+        {isFirstTime && !verifying && !isResetFlow && setStudentYear && (
+          <div style={{ marginBottom: 16 }}>
+            <TrainingYearChoices value={studentYear} onChange={setStudentYear} optional disabled={joining} />
           </div>
         )}
 

@@ -1,3 +1,4 @@
+import { rotationCheckInPhase } from "../../../utils/rotationCheckIn";
 import React, { useState } from "react";
 import { T } from "../../../data/constants";
 import { adminInput, adminLabel, type AdminConfirmOptions, type AdminToastTone } from "../shared";
@@ -10,7 +11,7 @@ import { getScorePct, getMinutesSince } from "../lib/format";
 import { findSuspiciousDuplicateAttempts } from "../../../utils/dataHealth";
 import { PatientCleanupCard } from "../PatientCleanupCard";
 
-export function StudentsTab({ students, setStudents, navigate, rotationCode, settings, articles, duplicateReview = false, deleteStudentRecord, writeStudentToFirestore, requestConfirm, showToast }: { students: AdminStudent[]; setStudents: React.Dispatch<React.SetStateAction<AdminStudent[]>>; navigate: NavigateFn; rotationCode: string; settings: SharedSettings; articles: ArticlesData; duplicateReview?: boolean; deleteStudentRecord: (student: AdminStudent) => Promise<void>; writeStudentToFirestore: (studentId: string, data: Record<string, unknown>) => void; requestConfirm: (options: AdminConfirmOptions) => Promise<boolean>; showToast: (message: string, tone?: AdminToastTone) => void }) {
+export function StudentsTab({ students, setStudents, navigate, rotationCode, settings, articles, duplicateReview = false, initialNeedsAttention = false, deleteStudentRecord, writeStudentToFirestore, requestConfirm, showToast }: { students: AdminStudent[]; setStudents: React.Dispatch<React.SetStateAction<AdminStudent[]>>; navigate: NavigateFn; rotationCode: string; settings: SharedSettings; articles: ArticlesData; duplicateReview?: boolean; initialNeedsAttention?: boolean; deleteStudentRecord: (student: AdminStudent) => Promise<void>; writeStudentToFirestore: (studentId: string, data: Record<string, unknown>) => void; requestConfirm: (options: AdminConfirmOptions) => Promise<boolean>; showToast: (message: string, tone?: AdminToastTone) => void }) {
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", year: "MS3", startDate: "" });
   const [search, setSearch] = useState("");
@@ -18,10 +19,16 @@ export function StudentsTab({ students, setStudents, navigate, rotationCode, set
   const [yearFilter, setYearFilter] = useState("all");
   const [syncFilter, setSyncFilter] = useState<"all" | "fresh" | "stale" | "unsynced" | "needsAssessment">("all");
   const [sortBy, setSortBy] = useState<"name" | "newest" | "oldest" | "masteryLow" | "masteryHigh" | "syncOldest" | "syncNewest">("name");
+  const [needsAttention, setNeedsAttention] = useState(initialNeedsAttention);
   const [showDupAttempts, setShowDupAttempts] = useState(false);
   const isConnected = !!rotationCode;
   const duplicateNameGroups = buildDuplicateNameGroups(students.filter((student) => student.status === "active"));
   const duplicateStudentIds = buildDuplicateStudentIdSet(duplicateNameGroups);
+
+  const checkInPhase = rotationCheckInPhase(settings.rotationStart, Number(settings.duration || 4));
+  function hasAssessmentFollowUp(student: AdminStudent) {
+    return student.status === "active" && (!student.preScore || ((checkInPhase === "open" || checkInPhase === "wrap-up") && !student.postScore));
+  }
 
   // Data-health check: surface students whose weeklyScores may contain
   // reopen-duplicate quiz attempts from a since-fixed bug. Detection only — the
@@ -75,6 +82,7 @@ export function StudentsTab({ students, setStudents, navigate, rotationCode, set
     .filter((student) => {
       const searchTarget = `${student.name} ${student.email || ""}`.toLowerCase();
       if (duplicateReview && !duplicateStudentIds.has(student.id)) return false;
+      if (needsAttention && !(hasAssessmentFollowUp(student) || duplicateStudentIds.has(student.id))) return false;
       if (search.trim() && !searchTarget.includes(search.trim().toLowerCase())) return false;
       if (statusFilter !== "all" && student.status !== statusFilter) return false;
       if (yearFilter !== "all" && (student.year || "") !== yearFilter) return false;
@@ -87,7 +95,7 @@ export function StudentsTab({ students, setStudents, navigate, rotationCode, set
         if (minutes !== null && minutes <= 60) return false;
       }
       if (syncFilter === "unsynced" && student.lastSyncedAt) return false;
-      if (syncFilter === "needsAssessment" && student.preScore && student.postScore) return false;
+      if (syncFilter === "needsAssessment" && !hasAssessmentFollowUp(student)) return false;
       return true;
     })
     .slice()
@@ -103,7 +111,7 @@ export function StudentsTab({ students, setStudents, navigate, rotationCode, set
 
   const active = filteredStudents.filter(s => s.status === "active");
   const completed = filteredStudents.filter(s => s.status === "completed");
-  const needsAssessmentCount = students.filter((student) => !student.preScore || !student.postScore).length;
+
 
   return (
     <div style={{ padding: 16 }}>
@@ -116,56 +124,6 @@ export function StudentsTab({ students, setStudents, navigate, rotationCode, set
           </button>
         )}
       </div>
-
-      {isConnected && (
-        <div style={{ background: T.infoBg, borderRadius: 10, padding: 12, marginBottom: 16, fontSize: 13, color: T.ink, lineHeight: 1.5 }}>
-          📡 Connected to rotation <strong>{rotationCode}</strong>. Students appear here automatically when they join with the rotation code. Use <strong>Remove</strong> for test users, duplicates, or mistaken joins.
-        </div>
-      )}
-
-      <PatientCleanupCard key={rotationCode} rotationCode={rotationCode} students={students} requestConfirm={requestConfirm} showToast={showToast} />
-
-      {studentsWithDupAttempts.length > 0 && (
-        <div style={{ background: T.infoBg, border: `1px solid ${T.info}55`, borderRadius: 14, padding: 14, marginBottom: 16 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ color: T.info, fontSize: 13, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4 }}>Data Health</div>
-              <div style={{ color: T.ink, fontSize: 15, fontWeight: 800, marginTop: 3 }}>
-                Possible duplicate quiz attempts detected for {studentsWithDupAttempts.length} student{studentsWithDupAttempts.length === 1 ? "" : "s"}
-              </div>
-              <div style={{ color: T.sub, fontSize: 13, lineHeight: 1.5, marginTop: 3 }}>
-                From a since-fixed bug where reopening a completed module quiz re-recorded the attempt. Review before trusting attempt counts and averages. Nothing has been changed.
-              </div>
-            </div>
-            <button
-              onClick={() => setShowDupAttempts((prev) => !prev)}
-              style={{ padding: "8px 12px", background: T.card, color: T.ink, border: `1px solid ${T.line}`, borderRadius: 8, fontSize: 13, fontWeight: 800, cursor: "pointer", flexShrink: 0 }}
-            >
-              {showDupAttempts ? "Hide" : "Review"}
-            </button>
-          </div>
-
-          {showDupAttempts && (
-            <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
-              {studentsWithDupAttempts.map(({ student, report }) => (
-                <button
-                  key={student.id}
-                  onClick={() => navigate("students", { type: "studentDetail", id: String(student.id) })}
-                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, textAlign: "left", background: T.card, border: `1px solid ${T.line}`, borderRadius: 10, padding: 10, cursor: "pointer", width: "100%" }}
-                >
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 13, color: T.ink, fontWeight: 800 }}>{student.name}</div>
-                    <div style={{ fontSize: 12, color: T.sub, marginTop: 2 }}>
-                      {report.totalSurplus} extra attempt{report.totalSurplus === 1 ? "" : "s"} across module{report.groups.length === 1 ? "" : "s"} {report.groups.map((group) => group.week).join(", ")}
-                    </div>
-                  </div>
-                  <span style={{ fontSize: 13, color: T.info, fontWeight: 800, flexShrink: 0 }}>Open →</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
 
       {duplicateReview && (
         <div style={{ background: T.warningBg, border: `1px solid ${T.warning}55`, borderRadius: 14, padding: 14, marginBottom: 16 }}>
@@ -213,44 +171,35 @@ export function StudentsTab({ students, setStudents, navigate, rotationCode, set
         </div>
       )}
 
-      <div style={{ background: T.card, borderRadius: 14, padding: 16, marginBottom: 16, border: `1px solid ${T.line}` }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, marginBottom: 14 }}>
-          <div style={{ background: T.bg, borderRadius: 12, padding: 12 }}>
-            <div style={{ fontSize: 13, color: T.muted, textTransform: "uppercase", fontWeight: 700 }}>Roster</div>
-            <div style={{ fontSize: 24, color: T.ink, fontWeight: 700, fontFamily: T.mono }}>{students.length}</div>
-          </div>
-          <div style={{ background: T.bg, borderRadius: 12, padding: 12 }}>
-            <div style={{ fontSize: 13, color: T.muted, textTransform: "uppercase", fontWeight: 700 }}>Active</div>
-            <div style={{ fontSize: 24, color: T.ink, fontWeight: 700, fontFamily: T.mono }}>{students.filter((student) => student.status === "active").length}</div>
-          </div>
-          <div style={{ background: T.bg, borderRadius: 12, padding: 12 }}>
-            <div style={{ fontSize: 13, color: T.muted, textTransform: "uppercase", fontWeight: 700 }}>Need Assessment</div>
-            <div style={{ fontSize: 24, color: needsAssessmentCount > 0 ? T.danger : T.ink, fontWeight: 700, fontFamily: T.mono }}>{needsAssessmentCount}</div>
-          </div>
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 8 }}>
+          <input aria-label="Search students by name or email" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search name or email" style={{ ...adminInput, flex: "1 1 145px", width: "auto", minHeight: 44 }} />
+          <button type="button" aria-pressed={needsAttention} onClick={() => setNeedsAttention(value => !value)}
+            style={{ minHeight: 44, border: `1px solid ${needsAttention ? T.brand : T.line}`, borderRadius: 8, color: needsAttention ? T.brandInk : T.ink,
+              background: needsAttention ? T.brand : T.card, padding: "8px 10px", fontWeight: 700, cursor: "pointer" }}>Needs attention</button>
         </div>
-
-        <div style={{ display: "grid", gap: 10 }}>
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name, email, or PIN" style={adminInput} />
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)} style={adminInput}>
+        <details style={{ marginBottom: 6, color: T.sub, fontSize: 13 }}>
+          <summary style={{ cursor: "pointer", padding: "5px 0" }}>More filters and sorting</summary>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
+            <select aria-label="Student status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)} style={adminInput}>
               <option value="all">All statuses</option>
               <option value="active">Active only</option>
               <option value="completed">Completed only</option>
             </select>
-            <select value={yearFilter} onChange={(event) => setYearFilter(event.target.value)} style={adminInput}>
+            <select aria-label="Training year" value={yearFilter} onChange={(event) => setYearFilter(event.target.value)} style={adminInput}>
               <option value="all">All years</option>
               {yearOptions.map((option) => (
                 <option key={option} value={option}>{option}</option>
               ))}
             </select>
-            <select value={syncFilter} onChange={(event) => setSyncFilter(event.target.value as typeof syncFilter)} style={adminInput}>
+            <select aria-label="Sync and assessment status" value={syncFilter} onChange={(event) => setSyncFilter(event.target.value as typeof syncFilter)} style={adminInput}>
               <option value="all">All sync states</option>
               <option value="fresh">Synced in 10 min</option>
               <option value="stale">Stale or never synced</option>
               <option value="unsynced">Never synced</option>
               <option value="needsAssessment">Missing assessment</option>
             </select>
-            <select value={sortBy} onChange={(event) => setSortBy(event.target.value as typeof sortBy)} style={adminInput}>
+            <select aria-label="Sort students" value={sortBy} onChange={(event) => setSortBy(event.target.value as typeof sortBy)} style={adminInput}>
               <option value="name">Sort: Name</option>
               <option value="newest">Sort: Newest</option>
               <option value="oldest">Sort: Oldest</option>
@@ -260,8 +209,8 @@ export function StudentsTab({ students, setStudents, navigate, rotationCode, set
               <option value="syncNewest">Sort: Newest sync</option>
             </select>
           </div>
-        </div>
-        <div style={{ fontSize: 13, color: T.muted, marginTop: 10 }}>
+        </details>
+        <div style={{ fontSize: 13, color: T.muted }}>
           Showing {filteredStudents.length} of {students.length} students{duplicateReview ? " in duplicate review" : ""}.
         </div>
       </div>
@@ -321,6 +270,56 @@ export function StudentsTab({ students, setStudents, navigate, rotationCode, set
           ))}
         </>
       )}
+      {isConnected && (
+        <details style={{ marginTop: 16 }}>
+          <summary style={{ fontWeight: 700, fontSize: 14, color: T.sub, cursor: "pointer", padding: "10px 0" }}>Roster maintenance</summary>
+      <PatientCleanupCard key={rotationCode} rotationCode={rotationCode} students={students} requestConfirm={requestConfirm} showToast={showToast} />
+
+      {studentsWithDupAttempts.length > 0 && (
+        <div style={{ background: T.infoBg, border: `1px solid ${T.info}55`, borderRadius: 14, padding: 14, marginBottom: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ color: T.info, fontSize: 13, fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.4 }}>Data Health</div>
+              <div style={{ color: T.ink, fontSize: 15, fontWeight: 800, marginTop: 3 }}>
+                Possible duplicate quiz attempts detected for {studentsWithDupAttempts.length} student{studentsWithDupAttempts.length === 1 ? "" : "s"}
+              </div>
+              <div style={{ color: T.sub, fontSize: 13, lineHeight: 1.5, marginTop: 3 }}>
+                From a since-fixed bug where reopening a completed module quiz re-recorded the attempt. Review before trusting attempt counts and averages. Nothing has been changed.
+              </div>
+            </div>
+            <button
+              onClick={() => setShowDupAttempts((prev) => !prev)}
+              style={{ padding: "8px 12px", background: T.card, color: T.ink, border: `1px solid ${T.line}`, borderRadius: 8, fontSize: 13, fontWeight: 800, cursor: "pointer", flexShrink: 0 }}
+            >
+              {showDupAttempts ? "Hide" : "Review"}
+            </button>
+          </div>
+
+          {showDupAttempts && (
+            <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
+              {studentsWithDupAttempts.map(({ student, report }) => (
+                <button
+                  key={student.id}
+                  onClick={() => navigate("students", { type: "studentDetail", id: String(student.id) })}
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, textAlign: "left", background: T.card, border: `1px solid ${T.line}`, borderRadius: 10, padding: 10, cursor: "pointer", width: "100%" }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 13, color: T.ink, fontWeight: 800 }}>{student.name}</div>
+                    <div style={{ fontSize: 12, color: T.sub, marginTop: 2 }}>
+                      {report.totalSurplus} extra attempt{report.totalSurplus === 1 ? "" : "s"} across module{report.groups.length === 1 ? "" : "s"} {report.groups.map((group) => group.week).join(", ")}
+                    </div>
+                  </div>
+                  <span style={{ fontSize: 13, color: T.info, fontWeight: 800, flexShrink: 0 }}>Open →</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+        </details>
+      )}
+
     </div>
   );
 }
@@ -338,9 +337,9 @@ function StudentRow({ student: s, navigate, onToggle, onRemove, dimmed, settings
 
   return (
     <div style={{ background: T.card, borderRadius: 12, padding: 14, marginBottom: 8, border: `1px solid ${T.line}`, opacity: dimmed ? 0.6 : 1 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
         <button onClick={() => navigate("students", { type: "studentDetail", id: String(s.id) })}
-          style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", padding: 0, flex: 1 }}>
+          style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left", padding: 0, flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
             <span style={{ fontWeight: 700, color: T.ink, fontSize: 15 }}>{s.name}</span>
             <span style={{ fontFamily: T.mono, fontSize: 11, color: T.muted, letterSpacing: 0.6, textTransform: "uppercase" }}>{s.year}</span>
@@ -358,7 +357,7 @@ function StudentRow({ student: s, navigate, onToggle, onRemove, dimmed, settings
             </span>
           </div>
           {/* Score bars */}
-          <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 8 }}>
             {prePct !== null && (
               <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                 <span style={{ fontSize: 13, color: T.muted }}>Pre:</span>
@@ -370,7 +369,7 @@ function StudentRow({ student: s, navigate, onToggle, onRemove, dimmed, settings
             )}
             {postPct !== null && (
               <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                <span style={{ fontSize: 13, color: T.muted }}>Post:</span>
+                <span style={{ fontSize: 13, color: T.muted }}>Check-in:</span>
                 <div style={{ width: 60, height: 6, background: T.grayBg, borderRadius: 3, overflow: "hidden" }}>
                   <div style={{ width: `${postPct}%`, height: "100%", background: T.success, borderRadius: 3 }} />
                 </div>
@@ -380,7 +379,10 @@ function StudentRow({ student: s, navigate, onToggle, onRemove, dimmed, settings
           </div>
         </button>
         {(onToggle || onRemove) && (
-          <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+          <details style={{ flex: "0 0 auto", position: "relative" }}>
+            <summary aria-label={`Actions for ${s.name}`} style={{ cursor: "pointer", padding: "7px 4px", fontSize: 13, color: T.sub }}>Actions</summary>
+            <div style={{ display: "grid", gap: 4, position: "absolute", right: 0, top: "100%", zIndex: 3, minWidth: 112,
+              background: T.card, border: `1px solid ${T.line}`, borderRadius: 8, padding: 6 }}>
             {onToggle && (
               <button onClick={onToggle} style={{ background: "none", border: `1px solid ${dimmed ? T.success : T.muted}`, borderRadius: 6, padding: "4px 8px", fontSize: 13, cursor: "pointer", color: dimmed ? T.success : T.sub }}>
                 {dimmed ? "↩ Reactivate" : "✓ Complete"}
@@ -389,7 +391,8 @@ function StudentRow({ student: s, navigate, onToggle, onRemove, dimmed, settings
             {onRemove && (
               <button onClick={onRemove} style={{ background: T.dangerBg, border: `1px solid ${T.danger}`, borderRadius: 6, padding: "4px 10px", fontSize: 13, cursor: "pointer", color: T.danger, fontWeight: 700 }}>Remove</button>
             )}
-          </div>
+            </div>
+          </details>
         )}
       </div>
     </div>

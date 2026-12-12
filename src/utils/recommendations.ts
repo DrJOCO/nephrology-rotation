@@ -189,7 +189,6 @@ export function getRecommendations(state: RecommendationState): Recommendations 
   const {
     weeklyScores = {},
     preScore,
-    postScore,
     srQueue = {},
     completedItems = { articles: {}, studySheets: {}, cases: {} },
     patients = [],
@@ -333,7 +332,7 @@ export function getRecommendations(state: RecommendationState): Recommendations 
     });
   }
 
-  // 7. Take pre/post assessment
+  // 7. Take baseline assessment (the check-in has its own calendar-driven card)
   if (!preScore) {
     suggestedActions.push({
       type: "pre_assessment",
@@ -343,18 +342,6 @@ export function getRecommendations(state: RecommendationState): Recommendations 
       detail: "Establish your baseline — helps track growth",
       nav: ["today", { type: "preQuiz" }],
     });
-  } else if (!postScore) {
-    const totalQuizAttempts = Object.values(weeklyScores).flat().length;
-    if (totalQuizAttempts >= 3) {
-      suggestedActions.push({
-        type: "post_assessment",
-        priority: 7,
-        icon: "🎓",
-        label: "Take Post-Rotation Assessment",
-        detail: "Measure your growth since the pre-test",
-        nav: ["today", { type: "postQuiz" }],
-      });
-    }
   }
 
   // Sort by priority

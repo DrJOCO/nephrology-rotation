@@ -543,7 +543,7 @@ export function SettingsTab({
       `  3. Choose "Create Account"`,
       `  4. Sign in with this email (${inviteeEmail}) and pick your own password`,
       ``,
-      `Once you're in, Settings → Rotation Workspace lets you create your own rotation codes.`,
+      `Once you're in, Rotation → Rotation Workspace lets you create your own rotation codes.`,
       ``,
       `— ${fromName}`,
     ].join("\n");
@@ -571,7 +571,7 @@ export function SettingsTab({
   return (
     <div style={{ display: "grid", gap: 16 }}>
       {sectionEntries.length > 0 && (
-        <div style={{ background: T.bg, borderBottom: `1.5px solid ${T.ink}`, position: "sticky", top: 0, zIndex: 20, marginInline: -28, paddingInline: 28 }}>
+        <div style={{ background: T.bg, borderBottom: `1.5px solid ${T.ink}`, position: "sticky", top: 0, zIndex: 20, minWidth: 0 }}>
           <div style={{ display: "flex", gap: 0, overflowX: "auto" }}>
             {sectionEntries.map((entry) => {
               const active = entry.id === activeSectionId;
