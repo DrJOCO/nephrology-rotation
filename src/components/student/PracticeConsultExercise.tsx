@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { T } from "../../data/constants";
-import { INPATIENT_GUIDES } from "../../data/inpatientGuides";
+import { INPATIENT_GUIDES, type InpatientGuideTopic } from "../../data/inpatientGuides";
 import { INPATIENT_SKILLS } from "../../data/inpatientSkills";
+import { buildPracticeConsultLayout } from "../../data/practiceConsultLayout";
 import { GuideBody, GuideExample, GuideHeader } from "./GuideShell";
 import { BackButton, Button, EduDisclaimer, InfoBar } from "./shared";
 
-const { practiceSnapshot: [question, background, history, meds, exam, labs, urine, imaging],
-  sampleAssessmentPlan: [modelOneLiner, ...modelPlan] } = INPATIENT_SKILLS.AKI;
-const stripLabel = (line: string) => line.replace(/^[^:]+:\s*/, "");
+type Fact = { id: number; label: string; value: string };
 type Step = "Read" | "Write" | "Compare";
 const panel: CSSProperties = { background: T.card, border: `1px solid ${T.line}`, borderRadius: 12, minWidth: 0, padding: 12 };
 const heading: CSSProperties = { fontFamily: T.serif, fontSize: 18, color: T.ink, margin: 0, scrollMarginTop: 80 };
@@ -18,31 +17,34 @@ const textarea: CSSProperties = {
   padding: "9px 12px", resize: "vertical",
 };
 
-function KeyData() {
+function KeyData({ facts }: { facts: Fact[] }) {
   return <dl style={{ display: "grid", gap: 8, margin: 0 }}>
-    {[["Background and baseline creatinine", stripLabel(background)], ["Creatinine trend and labs", stripLabel(labs)],
-      ["Vitals, volume exam and urine output", stripLabel(exam)]].map(([title, body]) => (
-      <div key={title} style={{ ...panel, padding: "8px 12px" }}>
-        <dt style={{ fontSize: 12, fontWeight: 700, color: T.sub }}>{title}</dt>
-        <dd style={{ ...note, marginTop: 3 }}>{body}</dd>
+    {facts.map(({ id, label, value }) => (
+      <div key={id} style={{ ...panel, padding: "8px 12px" }}>
+        <dt style={{ fontSize: 12, fontWeight: 700, color: T.sub }}>{label}</dt>
+        <dd style={{ ...note, marginTop: 3 }}>{value}</dd>
       </div>
     ))}
   </dl>;
 }
-function ChartDetails() {
+function ChartDetails({ facts }: { facts: Fact[] }) {
   return <div style={{ display: "grid", gap: 6 }}>
-    {[["Admission and exposures", history], ["Medications", meds], ["Urine studies", urine], ["Renal ultrasound", imaging]].map(([title, body]) => (
-      <details key={title} style={panel}>
-        <summary style={{ color: T.ink, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>{title}</summary>
-        <p style={{ ...note, marginTop: 6 }}>{stripLabel(body)}</p>
+    {facts.map(({ id, label, value }) => (
+      <details key={id} style={panel}>
+        <summary style={{ color: T.ink, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>{label}</summary>
+        <p style={{ ...note, marginTop: 6 }}>{value}</p>
       </details>
     ))}
   </div>;
 }
 
-export default function AkiPracticeConsult({ onBack, onPickAnother, rubric }: {
-  onBack: () => void; onPickAnother: () => void; rubric: readonly string[];
+export default function PracticeConsultExercise({ topic, onBack, onPickAnother, rubric }: {
+  topic: InpatientGuideTopic; onBack: () => void; onPickAnother: () => void; rubric: readonly string[];
 }) {
+  const guide = INPATIENT_GUIDES[topic];
+  const skills = INPATIENT_SKILLS[topic];
+  const { question, keyFacts, chartDetails, modelOneLiner, modelPlan, takeaway } =
+    buildPracticeConsultLayout(topic, skills.practiceSnapshot, skills.sampleAssessmentPlan);
   // Draft and rubric are private in-memory state for this mounted exercise only.
   const [step, setStep] = useState<Step>("Read");
   const [oneLiner, setOneLiner] = useState("");
@@ -83,7 +85,7 @@ export default function AkiPracticeConsult({ onBack, onPickAnother, rubric }: {
 
   return <div style={{ padding: 16 }}>
     <BackButton onClick={onBack} label="Exit case" placement="inline" style={{ margin: "0 0 12px" }} />
-    <GuideHeader eyebrow="Practice Consults · Fictional case" title="Acute Kidney Injury" icon={INPATIENT_GUIDES.AKI.icon} />
+    <GuideHeader eyebrow="Practice Consults · Fictional case" title={topic === "AKI" ? "Acute Kidney Injury" : guide.title} icon={guide.icon} />
     <GuideBody>
       <ol ref={stepRail} aria-label="Consult steps" style={{ scrollMarginTop: 62, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, listStyle: "none", padding: 0, margin: 0 }}>
         {(["Read", "Write", "Compare"] as const).map((name, i) => <li key={name} aria-current={step === name ? "step" : undefined} style={{
@@ -95,27 +97,27 @@ export default function AkiPracticeConsult({ onBack, onPickAnother, rubric }: {
       <h3 ref={stepHeading} tabIndex={-1} style={heading}>
         {step === "Read" ? "Read the case" : step === "Write" ? "Write your consult" : "Compare your consult"}
       </h3>
-      {step !== "Compare" && <InfoBar label="Consult question" tone="neutral">{stripLabel(question)}</InfoBar>}
+      {step !== "Compare" && question && <InfoBar label="Consult question" tone="neutral">{question}</InfoBar>}
       {step === "Read" && <>
-        <KeyData />
-        <ChartDetails />
+        <KeyData facts={keyFacts} />
+        <ChartDetails facts={chartDetails} />
         <div><Button style={{ minHeight: 44 }} onClick={() => go("Write")}>Start writing</Button></div>
       </>}
       {step === "Write" && <>
         <p style={{ ...note, fontSize: 13, color: T.sub }}>Use fictional details only. Your draft isn’t saved or sent and clears when you leave this exercise.</p>
         <details style={{ ...panel, background: T.surface2 }}>
           <summary style={{ fontSize: 15, color: T.ink, fontWeight: 700, cursor: "pointer" }}>Key data and chart details</summary>
-          <div style={{ display: "grid", gap: 8, marginTop: 10 }}><KeyData /><ChartDetails /></div>
+          <div style={{ display: "grid", gap: 8, marginTop: 10 }}><KeyData facts={keyFacts} /><ChartDetails facts={chartDetails} /></div>
         </details>
         <div style={{ display: "grid", gap: 6 }}>
-          <label htmlFor="aki-one-liner" style={{ ...note, fontWeight: 700 }}>Your one-liner</label>
-          <textarea id="aki-one-liner" rows={3} style={textarea} autoComplete="off" value={oneLiner}
+          <label htmlFor="practice-one-liner" style={{ ...note, fontWeight: 700 }}>Your one-liner</label>
+          <textarea id="practice-one-liner" rows={3} style={textarea} autoComplete="off" value={oneLiner}
             placeholder="Relevant background, reason for consult, and time course"
             onChange={e => setOneLiner(e.target.value)} />
         </div>
         <div style={{ display: "grid", gap: 6 }}>
-          <label htmlFor="aki-plan" style={{ ...note, fontWeight: 700 }}>Your assessment &amp; plan</label>
-          <textarea id="aki-plan" rows={5} style={textarea} autoComplete="off" value={plan}
+          <label htmlFor="practice-plan" style={{ ...note, fontWeight: 700 }}>Your assessment &amp; plan</label>
+          <textarea id="practice-plan" rows={5} style={textarea} autoComplete="off" value={plan}
             placeholder="Most likely cause, why, urgency, and what you recommend"
             onChange={e => setPlan(e.target.value)} />
         </div>
@@ -129,7 +131,7 @@ export default function AkiPracticeConsult({ onBack, onPickAnother, rubric }: {
         <section aria-label="One-liner comparison" style={{ display: "grid", gap: 8 }}>
           <h4 style={heading}>One-liner</h4>
           <div style={panel}><strong>Your one-liner</strong><p style={note}>{oneLiner.trim() || "No one-liner written yet."}</p></div>
-          <div><h5 style={{ ...note, fontWeight: 700, marginBottom: 5 }}>Model one-liner</h5><GuideExample lines={[stripLabel(modelOneLiner)]} label="Model one-liner" /></div>
+          <div><h5 style={{ ...note, fontWeight: 700, marginBottom: 5 }}>Model one-liner</h5><GuideExample lines={[modelOneLiner || "No separate model one-liner for this case."]} label="Model one-liner" /></div>
           {checks(rubric.slice(0, 1))}
         </section>
         <section aria-label="Assessment and plan comparison" style={{ display: "grid", gap: 8 }}>
@@ -138,7 +140,7 @@ export default function AkiPracticeConsult({ onBack, onPickAnother, rubric }: {
           <div><h5 style={{ ...note, fontWeight: 700, marginBottom: 5 }}>Model assessment &amp; plan</h5><GuideExample lines={modelPlan} label="Model assessment and plan" /></div>
           {checks(rubric.slice(1))}
         </section>
-        <InfoBar label="Take this to rounds" tone="info">Lead with the creatinine timeline: baseline, admission, and today. Then connect the timing to what happened to the patient.</InfoBar>
+        <InfoBar label="Take this to rounds" tone="info">{takeaway}</InfoBar>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <Button style={{ minHeight: 44 }} variant="outline" onClick={() => go("Write")}>Edit my draft</Button>
           <Button style={{ minHeight: 44 }} onClick={onPickAnother}>Try another case</Button>

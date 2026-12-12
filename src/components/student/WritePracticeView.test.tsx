@@ -3,7 +3,10 @@ import { render, screen, fireEvent, cleanup, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import WritePracticeView, { WRITE_PRACTICE_RUBRIC } from "./WritePracticeView";
 import InpatientGuideView from "./InpatientGuideView";
-import { INPATIENT_GUIDE_TOPICS } from "../../data/inpatientGuides";
+import { INPATIENT_GUIDE_TOPICS, INPATIENT_GUIDES } from "../../data/inpatientGuides";
+
+import { INPATIENT_SKILLS } from "../../data/inpatientSkills";
+import { buildPracticeConsultLayout } from "../../data/practiceConsultLayout";
 
 // jsdom has no matchMedia; useIsMobile needs a stub with the listener API.
 window.matchMedia = ((query: string) => ({
@@ -31,41 +34,50 @@ describe("WritePracticeView", () => {
     expect(screen.getAllByRole("button", { name: /Consult|AKI|Nephritis|Dialysis|Rounding|Syndrome|Peritonitis|Kidney/ }).length).toBeGreaterThanOrEqual(INPATIENT_GUIDE_TOPICS.length);
   });
 
-  it("keeps writing and self-check in memory while reading the guide, then clears on exit", () => {
-    const storageBefore = window.localStorage.length;
-    const practice = <WritePracticeView topic="Hyponatremia" onBack={vi.fn()} onSelectTopic={vi.fn()} />;
-    const { unmount } = render(practice);
-    fireEvent.change(screen.getByLabelText("2. Your one-liner"), { target: { value: "Fictional hyponatremia case" } });
-    fireEvent.change(screen.getByLabelText("3. Your assessment & plan"), { target: { value: "My plan" } });
+  it.each(INPATIENT_GUIDE_TOPICS)("%s uses the same flow without dropping chart facts or model answer lines", topic => {
+    const { practiceSnapshot, sampleAssessmentPlan } = INPATIENT_SKILLS[topic];
+    const layout = buildPracticeConsultLayout(topic, practiceSnapshot, sampleAssessmentPlan);
+    const chart = [...layout.keyFacts, ...layout.chartDetails].sort((a, b) => a.id - b.id);
+    expect(layout.question).toBe(practiceSnapshot[0].replace(/^Consult question:\s*/, ""));
+    expect(layout.keyFacts).toHaveLength(3);
+    expect(chart.map(row => row.value)).toEqual(practiceSnapshot.slice(1).map(line => line.replace(/^[^:]+:\s*/, "")));
+    expect(layout.modelOneLiner).toBe(sampleAssessmentPlan[0].replace(/^Assessment:\s*/, ""));
+    expect(layout.modelPlan).toEqual(sampleAssessmentPlan.slice(1));
+
+    render(<WritePracticeView topic={topic} onBack={vi.fn()} onSelectTopic={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: topic === "AKI" ? "Acute Kidney Injury" : INPATIENT_GUIDES[topic].title })).toBeVisible();
+    expect(screen.getByText(layout.question!)).toBeVisible();
+    expect(screen.queryByRole("group", { name: "Model one-liner" })).not.toBeInTheDocument();
+    for (const fact of layout.keyFacts) expect(screen.getByText(fact.value)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Start writing" }));
+    const oneLiner = screen.getByRole("textbox", { name: "Your one-liner" });
+    const plan = screen.getByRole("textbox", { name: "Your assessment & plan" });
+    fireEvent.change(oneLiner, { target: { value: "My case summary" } });
+    fireEvent.change(plan, { target: { value: "My fictional plan" } });
+    fireEvent.click(screen.getByText("Key data and chart details"));
+    for (const fact of layout.keyFacts) expect(screen.getByText(fact.value)).toBeVisible();
+    expect(oneLiner).toHaveValue("My case summary");
     fireEvent.click(screen.getByRole("button", { name: "Compare with the model answer" }));
-    fireEvent.click(screen.getAllByRole("checkbox")[0]);
-    fireEvent.click(screen.getByRole("button", { name: /Review the .* guide/ }));
-    expect(screen.getByRole("region", { name: "Consult reference" })).toBeVisible();
-    fireEvent.click(screen.getAllByRole("button", { name: /Back/ })[0]);
-    expect(screen.getByLabelText("2. Your one-liner")).toHaveValue("Fictional hyponatremia case");
-    expect(screen.getByLabelText("3. Your assessment & plan")).toHaveValue("My plan");
-    expect(screen.getAllByRole("checkbox")[0]).toBeChecked();
-    unmount();
-    render(practice);
-    expect(screen.getByLabelText("2. Your one-liner")).toHaveValue("");
-    expect(window.localStorage.length).toBe(storageBefore);
+    expect(within(screen.getByRole("group", { name: "Model one-liner" })).getByText(layout.modelOneLiner)).toBeVisible();
+    expect(screen.getByRole("group", { name: "Model assessment and plan" })).toBeVisible();
+    expect(screen.getByText(layout.takeaway)).toBeVisible();
+    expect(screen.getAllByRole("checkbox")).toHaveLength(WRITE_PRACTICE_RUBRIC.length);
   });
 
-  it("hides the model answer until the student asks to compare, and saves nothing", () => {
-    const storageBefore = window.localStorage.length;
-    render(<WritePracticeView topic="Hyponatremia" onBack={() => {}} onSelectTopic={() => {}} />);
-    expect(screen.queryByText(/Model answer/)).not.toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText("2. Your one-liner"), { target: { value: "72F with symptomatic hypotonic hyponatremia" } });
-    fireEvent.change(screen.getByLabelText("3. Your assessment & plan"), { target: { value: "Likely thiazide-associated." } });
+  it("never carries a draft or self-check to another topic", () => {
+    const props = { onBack: vi.fn(), onSelectTopic: vi.fn() };
+    const { rerender } = render(<WritePracticeView {...props} topic="GN" />);
+    fireEvent.click(screen.getByRole("button", { name: "Start writing" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Your one-liner" }), { target: { value: "Only for GN" } });
     fireEvent.click(screen.getByRole("button", { name: "Compare with the model answer" }));
-
-    expect(screen.getByText("Model answer")).toBeInTheDocument();
-    expect(within(screen.getByRole("region", { name: "Your answer" })).getByText(/72F with symptomatic hypotonic hyponatremia/)).toBeInTheDocument();
-    expect(screen.getAllByRole("checkbox")).toHaveLength(WRITE_PRACTICE_RUBRIC.length);
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
-    expect(screen.getByText(/1 of 9/)).toBeInTheDocument();
-    expect(window.localStorage.length).toBe(storageBefore);
+    rerender(<WritePracticeView {...props} topic="Hyperkalemia" />);
+    expect(screen.getByRole("heading", { name: "Read the case" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Start writing" }));
+    expect(screen.getByRole("textbox", { name: "Your one-liner" })).toHaveValue("");
+    fireEvent.change(screen.getByRole("textbox", { name: "Your one-liner" }), { target: { value: "Only for hyperkalemia" } });
+    fireEvent.click(screen.getByRole("button", { name: "Compare with the model answer" }));
+    expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked();
   });
 
   it("lets AKI learners read, write with chart data, compare by note section, and edit without leaving", () => {
