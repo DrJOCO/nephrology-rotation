@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => {
   const rotationCodeDocs = new Set<string>();
+  const cohortDatesByCode = new Map<string, unknown>();
   const state = {
     // Toggle to simulate each layer failing (blocked googleapis.com, auth error).
     getFirebaseThrows: false,
@@ -25,7 +26,7 @@ const mocks = vi.hoisted(() => {
       if (state.getDocThrows) throw new Error("network: googleapis.com blocked");
       const code = ref.path.split("/").pop() as string;
       const exists = rotationCodeDocs.has(code);
-      return { exists: () => exists };
+      return { exists: () => exists, data: () => ({ cohortDates: cohortDatesByCode.get(code) }) };
     },
   };
   const authMod = {
@@ -45,7 +46,7 @@ const mocks = vi.hoisted(() => {
       return state.currentUser;
     },
   };
-  return { rotationCodeDocs, state, fs, authMod, auth };
+  return { rotationCodeDocs, cohortDatesByCode, state, fs, authMod, auth };
 });
 
 vi.mock("./firebase", () => ({
@@ -63,6 +64,7 @@ import store from "./store";
 
 beforeEach(() => {
   mocks.rotationCodeDocs.clear();
+  mocks.cohortDatesByCode.clear();
   mocks.state.getFirebaseThrows = false;
   mocks.state.signInThrows = false;
   mocks.state.getDocThrows = false;
@@ -81,6 +83,14 @@ describe("validateRotationCode", () => {
     mocks.rotationCodeDocs.add("GS-APR26");
     const result = await store.validateRotationCode("GS-APR26");
     expect(result).toEqual({ ok: true, exists: true });
+  });
+
+  it("returns only valid date defaults from a code lookup", async () => {
+    mocks.rotationCodeDocs.add("GS-APR26");
+    mocks.cohortDatesByCode.set("GS-APR26", { start: "2027-01-05", weeks: 3, ignored: "example" });
+    expect(await store.validateRotationCode("GS-APR26")).toEqual({ ok: true, exists: true, cohortDates: { start: "2027-01-05", weeks: 3 } });
+    mocks.cohortDatesByCode.set("GS-APR26", { start: "2027-02-30", weeks: 3 });
+    expect(await store.validateRotationCode("GS-APR26")).toEqual({ ok: true, exists: true });
   });
 
   it("returns ok:true, exists:false when the code doc is genuinely missing", async () => {

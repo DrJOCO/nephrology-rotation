@@ -2,7 +2,7 @@
 // updateStudent sent the admin's entire snapshot of the student (patients,
 // weeklyScores, pre/postScore, srQueue, …), so an edit made from a stale
 // roster copy could erase a quiz the student had just synced.
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AdminStudent, SharedSettings } from "../../../types";
 import type { ArticlesData } from "../types";
@@ -35,6 +35,7 @@ function makeStudent(): AdminStudent {
 
 const writeStudentToFirestore = vi.fn();
 const setStudents = vi.fn();
+const saveRotationDates = vi.fn(async () => {});
 const showToast = vi.fn();
 
 function renderView(student: AdminStudent) {
@@ -44,6 +45,7 @@ function renderView(student: AdminStudent) {
       students={[student]}
       onBack={() => {}}
       setStudents={setStudents}
+      saveRotationDates={saveRotationDates}
       writeStudentToFirestore={writeStudentToFirestore}
       recoverStudentToRecord={async () => "stu-1"}
       deleteStudentRecord={async () => {}}
@@ -83,4 +85,23 @@ describe("StudentDetailView updateStudent write scope", () => {
     expect(payload).not.toHaveProperty("patients");
     expect(payload).not.toHaveProperty("srQueue");
   });
+});
+
+it("saves the corrected learner timing without writing progress or personal data", async () => {
+  const student = makeStudent();
+  renderView(student);
+  const button = screen.getByRole("button", { name: "Save student dates" });
+  fireEvent.change(screen.getByLabelText("Rotation start"), { target: { value: "" } });
+  expect(button).toHaveProperty("disabled", true);
+  fireEvent.change(screen.getByLabelText("Rotation start"), { target: { value: "2027-01-12" } });
+  fireEvent.change(screen.getByLabelText("Rotation length"), { target: { value: "2" } });
+  expect(screen.getByText("Jan 25, 2027")).toBeTruthy();
+  fireEvent.click(button);
+  await waitFor(() => expect(setStudents).toHaveBeenCalled());
+  expect(saveRotationDates).toHaveBeenCalledWith("stu-1", { start: "2027-01-12", weeks: 2 });
+  expect(writeStudentToFirestore).not.toHaveBeenCalled();
+  const patched = setStudents.mock.calls[0][0]([student])[0];
+  expect(patched.weeklyScores).toBe(student.weeklyScores);
+  expect(patched.preScore).toBe(student.preScore);
+  expect(patched.patients).toBe(student.patients);
 });

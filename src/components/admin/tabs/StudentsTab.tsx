@@ -1,3 +1,4 @@
+import { effectiveLearnerTiming } from "../../../utils/learnerRotation";
 import { rotationCheckInPhase } from "../../../utils/rotationCheckIn";
 import React, { useState } from "react";
 import { T } from "../../../data/constants";
@@ -25,8 +26,9 @@ export function StudentsTab({ students, setStudents, navigate, rotationCode, set
   const duplicateNameGroups = buildDuplicateNameGroups(students.filter((student) => student.status === "active"));
   const duplicateStudentIds = buildDuplicateStudentIdSet(duplicateNameGroups);
 
-  const checkInPhase = rotationCheckInPhase(settings.rotationStart, Number(settings.duration || 4));
   function hasAssessmentFollowUp(student: AdminStudent) {
+    const timing = effectiveLearnerTiming(student.learnerRotation, settings);
+    const checkInPhase = rotationCheckInPhase(timing.rotationStart, timing.totalWeeks);
     return student.status === "active" && (!student.preScore || ((checkInPhase === "open" || checkInPhase === "wrap-up") && !student.postScore));
   }
 
@@ -345,7 +347,7 @@ function StudentRow({ student: s, navigate, onToggle, onRemove, dimmed, settings
             <span style={{ fontFamily: T.mono, fontSize: 11, color: T.muted, letterSpacing: 0.6, textTransform: "uppercase" }}>{s.year}</span>
           </div>
           <div style={{ fontSize: 13, color: T.sub }}>
-            {(s.patients || []).length} consults • Started {(s as AdminStudent & { startDate?: string }).startDate || new Date(s.addedDate).toLocaleDateString()}
+            {(s.patients || []).length} consults • Started {s.learnerRotation?.start || s.startDate || new Date(s.addedDate).toLocaleDateString()}
           </div>
           <div style={{ marginTop: 8, fontFamily: T.mono, fontSize: 12, color: T.sub, letterSpacing: 0.4, lineHeight: 1.5 }}>
             <span style={{ color: T.ink, fontWeight: 700 }}>{competency.masteryPercent}% MASTERY</span>

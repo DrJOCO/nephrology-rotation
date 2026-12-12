@@ -76,7 +76,16 @@ const mocks = vi.hoisted(() => {
       return result;
     },
   };
-  Object.assign(fs, { runTransaction: transactions.runTransaction });
+  Object.assign(fs, {
+    runTransaction: transactions.runTransaction,
+    writeBatch: () => {
+      const stages: Array<() => Promise<void>> = [];
+      return {
+        update: (ref: Ref, data: Record<string, unknown>) => stages.push(() => fs.updateDoc(ref, data)),
+        commit: async () => { for (const apply of stages) await apply(); },
+      };
+    },
+  });
   return { remoteDocs, setDocCalls, updateDocCalls, deleteDocCalls, opLog, fs, transactions, listener };
 });
 
@@ -129,6 +138,38 @@ describe("student enrollment state", () => {
     } finally {
       mocks.remoteDocs.delete("rotations/LOOKUP/students/demo-enrollment");
     }
+  });
+
+  it("does not overwrite progress when another device enrolls between read and commit", async () => {
+    Object.defineProperty(window.navigator, "onLine", { value: true, configurable: true });
+    const path = "rotations/LOOKUP/students/staggered-learner";
+    const saved = { name: "Learner", preScore: { correct: 5, total: 6 }, learnerRotation: { start: "2027-01-07", weeks: 3 } };
+    mocks.setDocCalls.length = 0;
+    mocks.transactions.beforeRetry = () => { mocks.remoteDocs.set(path, saved); };
+    try {
+      await expect(store.createStudentEnrollment("LOOKUP", "staggered-learner", {
+        name: "Learner", preScore: null, learnerRotation: { start: "2027-01-04", weeks: 4 },
+      })).rejects.toThrow("student/already-enrolled");
+      expect(mocks.setDocCalls).toEqual([]);
+      expect(mocks.remoteDocs.get(path)).toEqual(saved);
+      expect(readQueue()).toEqual([]);
+      expect(store.getRotationCode()).toBe("TEST-ROT");
+    } finally {
+      mocks.remoteDocs.delete(path);
+      mocks.transactions.beforeRetry = null;
+    }
+  });
+
+  it("writes only date metadata to the code when new cohort settings publish", async () => {
+    Object.defineProperty(window.navigator, "onLine", { value: true, configurable: true });
+    mocks.updateDocCalls.length = 0;
+    const settings = { rotationStart: "2027-01-05", duration: "3", email: "example@example.test" };
+    expect(await store.setShared("neph_shared_settings", settings)).toEqual({ applied: true, queued: false });
+    expect(mocks.updateDocCalls).toEqual([
+      { path: "rotations/TEST-ROT", data: { settings } },
+      { path: "rotationCodes/TEST-ROT", data: { cohortDates: { start: "2027-01-05", weeks: 3 } } },
+    ]);
+    mocks.updateDocCalls.length = 0;
   });
 
   it("distinguishes pending enrollment from a confirmed student removal", async () => {

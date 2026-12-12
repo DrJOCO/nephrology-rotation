@@ -64,8 +64,8 @@ DECK_DATA = {
         'case': {
             'vignette': "A 68-year-old woman with T2DM, CKD 3b (eGFR 35), HFrEF 30%, on lisinopril 40 mg, spironolactone 25 mg, metoprolol, and furosemide 40 mg. ER check-in K+ 6.8 after missing a week of follow-up. BP 138/80, HR 62. ECG: peaked T waves, PR 220, QRS 105 ms. Pt is asymptomatic.",
             'question': "What's the immediate sequence of interventions, and what's your outpatient plan?",
-            'answer': "Calcium gluconate 1 g IV now, then shift (insulin 10 U + D50 25 g; albuterol 10 mg neb), then remove (loop diuretic if UOP, SZC 10 g TID).",
-            'teaching': "Three phases in order: STABILIZE → SHIFT → REMOVE. Calcium protects the heart but does NOT lower K+. After shift, the K+ rebounds in 4-6 h. Outpatient: her RAAS + MRA + CKD + diabetes are all driving hyperK, but these drugs are prognostically essential. Rather than stopping them permanently, add SZC or patiromer (AMBER, DIAMOND) and continue RAAS/MRA at adjusted doses. Diet counseling (avoid salt substitutes, bananas, potatoes) and adherence check are equally important.",
+            'answer': "Give IV calcium immediately for ECG toxicity. Then shift potassium with insulin/glucose and adjunctive albuterol. Arrange definitive removal, including dialysis when indicated. Follow local doses; repeat ECG and potassium and monitor glucose.",
+            'teaching': "STABILIZE → SHIFT → REMOVE. Calcium protects the heart but does not lower K+. Shift is temporary; repeat potassium and check glucose for delayed hypoglycemia. Binders are not a substitute for emergency treatment. Reassess precipitating medicines and potassium chloride salt substitutes. Consider selected RAAS therapy after stabilization based on benefit, recurrence risk and close follow-up.",
         },
     },
     'hyponatremia.cjs': {

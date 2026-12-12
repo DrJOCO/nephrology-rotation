@@ -44,6 +44,8 @@ import StudentHeader from "./student/StudentHeader";
 import OfflineSyncBanner from "./student/OfflineSyncBanner";
 import StudentBottomNav from "./student/StudentBottomNav";
 import { ConfirmSheet } from "./student/shared";
+import { JoinRotationDates } from "./student/JoinRotationDates";
+import { effectiveLearnerTiming } from "../utils/learnerRotation";
 
 // Lazy-loaded so the bulk content datasets they pull in (quizzes/cases/guides/
 // trials/studySheets/inpatientGuides/resources/clinicGuides/rotationGuides) ride
@@ -123,6 +125,7 @@ function StudentApp({ onAdminToggle }: { onAdminToggle?: () => void }) {
     joining,
     joinedAt, setJoinedAt,
     joinConfirmOpen, setJoinConfirmOpen,
+    joinCohortDates, learnerRotation, setLearnerRotation,
     studentSyncIdentity,
     bootstrapAuthSession,
     handleLoginModeChange,
@@ -180,6 +183,7 @@ function StudentApp({ onAdminToggle }: { onAdminToggle?: () => void }) {
     setStudentPin,
     setJoinCode,
     setJoinedAt,
+    setLearnerRotation,
     patients,
     setPatients,
     weeklyScores,
@@ -440,7 +444,7 @@ function StudentApp({ onAdminToggle }: { onAdminToggle?: () => void }) {
       import("../utils/moduleProgression"),
     ]);
     const fallbackWeek = getStudentCurrentModule({
-      rotationStart: sharedSettings?.rotationStart,
+      rotationStart,
       totalWeeks,
       completedItems,
       weeklyScores,
@@ -519,12 +523,12 @@ function StudentApp({ onAdminToggle }: { onAdminToggle?: () => void }) {
     setActivityLog([]);
     setReflections([]);
     setJoinedAt(null);
+    setLearnerRotation(null);
     setTab("today");
     setSubView(null);
   };
 
-  const totalWeeks = parseInt(sharedSettings?.duration || "4", 10);
-  const rotationStart = sharedSettings?.rotationStart;
+  const { rotationStart, totalWeeks } = effectiveLearnerTiming(learnerRotation, sharedSettings);
   // currentWeek / rotationEnded / competencySummary were previously computed here
   // via getStudentCurrentModule / hasRotationEnded / buildCompetencySummary — all
   // of which statically import the bulk content datasets (cases/quizzes/…). Those
@@ -584,15 +588,12 @@ function StudentApp({ onAdminToggle }: { onAdminToggle?: () => void }) {
           onAdminToggle={onAdminToggle}
         />
         {joinConfirmOpen && (
-          <ConfirmSheet
-            title="Confirm your student account"
-            message={`You're about to create this rotation account as ${studentName.trim()} with ${normalizeEmail(studentEmail)} and join ${joinCode.trim().toUpperCase()}.${studentYear ? ` Training year: ${studentYear}.` : ""} You can update your name or training year in Profile.`}
-            confirmLabel="Looks right"
-            cancelLabel="Edit details"
-            onConfirm={() => {
-              setJoinConfirmOpen(false);
-              void handleJoinRotation(true);
-            }}
+          <JoinRotationDates
+            message={`Join ${joinCode.trim().toUpperCase()} as ${studentName.trim()} (${normalizeEmail(studentEmail)}).${studentYear ? ` Training year: ${studentYear}.` : ""}`}
+            cohort={joinCohortDates}
+            joining={joining}
+            serverError={joinError || authError}
+            onConfirm={(dates) => { void handleJoinRotation(true, dates); }}
             onCancel={() => setJoinConfirmOpen(false)}
           />
         )}

@@ -189,3 +189,24 @@ describe("students: delete is admin-only", () => {
     await assertSucceeds(deleteDoc(doc(admin.firestore(), "rotations", ROTATION, "students", STUDENT_A)));
   });
 });
+
+describe("learner rotation dates", () => {
+  it("permits own enrollment with a valid date, rejects changes by learners, permits a targeted admin correction and clearing", async () => {
+    const dates = { start: "2027-01-07", weeks: 2 };
+    const student = doc(testEnv.authenticatedContext(STUDENT_A).firestore(), "rotations", ROTATION, "students", STUDENT_A);
+    const admin = doc(testEnv.authenticatedContext(ADMIN).firestore(), "rotations", ROTATION, "students", STUDENT_A);
+    await assertSucceeds(setDoc(student, { ...minimalStudentDoc(), learnerRotation: dates }));
+    await assertFails(setDoc(student, { learnerRotation: { start: "2027-01-14", weeks: 1 } }, { merge: true }));
+    await assertFails(setDoc(student, { learnerRotation: null }, { merge: true }));
+    await assertSucceeds(setDoc(student, { year: "MS4" }, { merge: true }));
+    await assertSucceeds(setDoc(admin, { learnerRotation: { start: "2027-01-14", weeks: 1 } }, { merge: true }));
+    await assertFails(setDoc(admin, { learnerRotation: { start: "2027-13-04", weeks: -1 } }, { merge: true }));
+    await assertSucceeds(setDoc(admin, { learnerRotation: null }, { merge: true }));
+  });
+
+  it("rejects malformed dates and unexpected descriptive fields", async () => {
+    const student = doc(testEnv.authenticatedContext(STUDENT_B).firestore(), "rotations", ROTATION, "students", STUDENT_B);
+    await assertFails(setDoc(student, { ...minimalStudentDoc(), learnerRotation: { start: "2027-01-07", weeks: 2, notes: "example" } }));
+    await assertFails(setDoc(student, { ...minimalStudentDoc(), learnerRotation: { start: "2027-01-07", weeks: 5 } }));
+  });
+});

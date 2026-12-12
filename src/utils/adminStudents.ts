@@ -1,3 +1,4 @@
+import { normalizeLearnerRotation } from "./learnerRotation";
 import { ARTICLES, CURRICULUM_DECKS, STUDY_SHEETS } from "../data/constants";
 import { WEEKLY_CASES } from "../data/cases";
 import { WEEKLY_QUIZZES } from "../data/quizzes";
@@ -106,6 +107,8 @@ export function normalizeAdminStudentRecord(
     email: typeof merged.email === "string" ? merged.email : "",
     status: merged.status === "completed" ? "completed" : "active",
     addedDate,
+    startDate: typeof merged.startDate === "string" ? merged.startDate : undefined,
+    learnerRotation: normalizeLearnerRotation(merged.learnerRotation),
     patients: normalizePatients(merged.patients),
     weeklyScores: isRecord(merged.weeklyScores) ? (merged.weeklyScores as AdminStudent["weeklyScores"]) : {},
     preScore: merged.preScore ?? null,

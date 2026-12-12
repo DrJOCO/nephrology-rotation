@@ -1,3 +1,4 @@
+import type { LearnerRotation } from "../utils/learnerRotation";
 // Multi-device sync guards in useStudentSync: the debounced auto-save must
 // pass its clobber-guard base (baseUpdatedAt) to store.setStudentData, and
 // listener-applied remote state must never be echoed back to Firestore —
@@ -133,6 +134,7 @@ function useHarness() {
   const [, setStudentPin] = useState("");
   const [, setJoinCode] = useState("");
   const [, setJoinedAt] = useState<string | null>(null);
+  const [, setLearnerRotation] = useState<LearnerRotation | null>(null);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [weeklyScores, setWeeklyScores] = useState<WeeklyScores>({});
   const [preScore, setPreScore] = useState<QuizScore | null>(null);
@@ -169,6 +171,7 @@ function useHarness() {
     setStudentPin,
     setJoinCode,
     setJoinedAt,
+    setLearnerRotation,
     patients,
     setPatients,
     weeklyScores,

@@ -105,6 +105,15 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 50;
     }
 
+    function validLearnerRotation(dates) {
+      return dates == null || (dates is map
+        && dates.keys().hasOnly(['start', 'weeks'])
+        && dates.keys().hasAll(['start', 'weeks'])
+        && dates.start is string
+        && dates.start.matches('20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
+        && dates.weeks is int && dates.weeks >= 1 && dates.weeks <= 4);
+    }
+
     function hasNoLegacyStudentLoginPin() {
       return !request.resource.data.keys().hasAny(['loginPin']);
     }
@@ -194,8 +203,11 @@ service cloud.firestore {
       allow list: if false;
       allow create: if isAdmin()
         && request.resource.data.rotationCode == rotationCode
-        && request.resource.data.ownerUid == request.auth.uid;
-      allow update, delete: if isRotationAdmin(rotationCode);
+        && request.resource.data.ownerUid == request.auth.uid
+        && validLearnerRotation(request.resource.data.get("cohortDates", null));
+      allow update: if isRotationAdmin(rotationCode)
+        && validLearnerRotation(request.resource.data.get("cohortDates", null));
+      allow delete: if isRotationAdmin(rotationCode);
     }
 
     match /studentAssignments/{studentId} {
@@ -277,11 +289,15 @@ service cloud.firestore {
                       && !exists(/databases/$(database)/documents/rotations/$(rotationCode)/studentTombstones/$(studentId))
                       && request.resource.data.keys().hasAll(['name'])
                       && hasValidStudentName()
-                      && hasNoLegacyStudentLoginPin();
+                      && hasNoLegacyStudentLoginPin()
+                      && validLearnerRotation(request.resource.data.get('learnerRotation', null));
         allow update: if (isRotationAdmin(rotationCode) || isStudentOwner(studentId))
                       && !exists(/databases/$(database)/documents/rotations/$(rotationCode)/studentTombstones/$(studentId))
                       && hasValidStudentName()
-                      && hasNoLegacyStudentLoginPin();
+                      && hasNoLegacyStudentLoginPin()
+                      && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['learnerRotation'])
+                          || (isRotationAdmin(rotationCode)
+                              && validLearnerRotation(request.resource.data.get('learnerRotation', null))));
         allow delete: if isRotationAdmin(rotationCode);
       }
 

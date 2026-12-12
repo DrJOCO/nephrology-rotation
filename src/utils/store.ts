@@ -6,6 +6,7 @@ import {
   mergeWeeklyScores,
   pruneRemovedPatients,
 } from "./progressMerge";
+import { cohortJoinDates, normalizeLearnerRotation, type LearnerRotation } from "./learnerRotation";
 import { captureEvent } from "./telemetry";
 
  
@@ -53,7 +54,7 @@ export interface StudentAssignmentRecord {
 // completed (offline, blocked googleapis.com, auth failure) — it does NOT mean
 // the code is missing. Only `{ ok: true, exists: false }` means "code not found".
 export type RotationCodeCheck =
-  | { ok: true; exists: boolean }
+  | { ok: true; exists: boolean; cohortDates?: LearnerRotation }
   | { ok: false };
 
 interface RotationOwnerSession {
@@ -459,7 +460,7 @@ function getRotationAccessPatch(existing: Record<string, unknown> | null | undef
   return patch;
 }
 
-async function ensureRotationCodeDoc(code: string, owner: RotationOwnerSession): Promise<void> {
+async function ensureRotationCodeDoc(code: string, owner: RotationOwnerSession, cohortDates?: LearnerRotation | null): Promise<void> {
   const { db, fs } = await getFirebase();
   const rotationCodeRef = fs.doc(db, "rotationCodes", code);
   const rotationCodeSnap = await fs.getDoc(rotationCodeRef);
@@ -468,9 +469,21 @@ async function ensureRotationCodeDoc(code: string, owner: RotationOwnerSession):
   await fs.setDoc(rotationCodeRef, {
     rotationCode: code,
     ownerUid: owner.uid,
+    ...(cohortDates !== undefined ? { cohortDates } : {}),
     ...(normalizeRotationOwnerEmail(owner.email) ? { ownerEmail: normalizeRotationOwnerEmail(owner.email) } : {}),
     ...(rotationCodeSnap.exists() ? { updatedAt: now } : { createdAt: now }),
   }, { merge: true });
+}
+
+// Publish just schedule dates (not settings) to the code document, where a signed-in
+// learner can preview them before joining. The roster and rotation stay private.
+async function writeSharedField(fs: FirebaseModules["fs"], db: FirebaseModules["db"], code: string, field: string, value: PendingSyncData) {
+  const rotationRef = fs.doc(db, "rotations", code);
+  if (field !== "settings") return fs.updateDoc(rotationRef, { [field]: value });
+  const batch = fs.writeBatch(db);
+  batch.update(rotationRef, { settings: value });
+  batch.update(fs.doc(db, "rotationCodes", code), { cohortDates: cohortJoinDates(value) });
+  await batch.commit();
 }
 
 // ─── Flush guard: never let stale queued data clobber newer remote data ───
@@ -794,7 +807,7 @@ async function flushPendingSyncQueue(): Promise<number> {
           console.warn(`Dropping queued setShared for unmapped key "${item.key}" — no Firestore field mapping:`, item.data);
           continue;
         }
-        await fs.updateDoc(fs.doc(db, "rotations", item.rotationCode), { [field]: item.data });
+        await writeSharedField(fs, db, item.rotationCode, field, item.data);
       } else if (item.kind === "setStudentData") {
         const result = await commitStudentProgress(fs, db, item);
         if (result.removed) {
@@ -969,7 +982,7 @@ const store = {
       // can never diverge from the sanitized cache/offline-queue payloads.
       const field = KEY_TO_FIELD[key];
       if (field) {
-        await fs.updateDoc(fs.doc(db, "rotations", rotationCode), { [field]: safeValue });
+        await writeSharedField(fs, db, rotationCode, field, safeValue);
         settleQueuedSync(queued, priorQueued);
         return { applied: true, queued: false };
       }
@@ -1056,7 +1069,7 @@ const store = {
       adminUids: [owner.uid],
     };
     await fs.setDoc(fs.doc(db, "rotations", code), payload);
-    await ensureRotationCodeDoc(code, owner);
+    await ensureRotationCodeDoc(code, owner, cohortJoinDates(data.settings));
     rotationCode = code;
     localStorage.setItem("neph_rotationCode", code);
     cacheRotationDoc(code, payload);
@@ -1111,7 +1124,8 @@ const store = {
       }
       try {
         const snap = await fs.getDoc(fs.doc(db, "rotationCodes", code));
-        return { ok: true, exists: snap.exists() };
+        const cohortDates = snap.exists() ? normalizeLearnerRotation(snap.data()?.cohortDates) : null;
+        return { ok: true, exists: snap.exists(), ...(cohortDates ? { cohortDates } : {}) };
       } finally {
         if (createdAnonymousSession && auth.currentUser?.isAnonymous) {
           try {
@@ -1305,6 +1319,37 @@ const store = {
       console.warn("setStudentData failed, queueing for retry:", e);
       return { status: queuePendingSync(queued) ? "queued" : "unsaved", updatedAt: null };
     }
+  },
+
+  // First enrollment is a create, not an upsert. A stale/missing read or a
+  // concurrent login must never reset an existing student's saved work.
+  async createStudentEnrollment(code: string, studentId: string, data: Record<string, unknown>): Promise<void> {
+    if (previewMode || !code || !studentId) throw new Error("student/invalid-enrollment");
+    if (typeof navigator !== "undefined" && !navigator.onLine) throw new Error("student/enrollment-offline");
+    const { db, fs } = await getFirebase();
+    const ref = fs.doc(db, "rotations", code, "students", studentId);
+    const payload = stripUndefinedDeep(withoutLegacyLoginPin(data));
+    await fs.runTransaction(db, async transaction => {
+      const snapshot = await transaction.get(ref);
+      if (snapshot.exists()) throw new Error("student/already-enrolled");
+      transaction.set(ref, payload);
+    });
+    cacheStudentDoc(code, studentId, payload);
+  },
+
+  // Dates are a targeted online-only admin edit. Do not send a roster/progress
+  // snapshot, auto-create a missing student, or queue a stale date override.
+  async setLearnerRotationDates(code: string, studentId: string, dates: LearnerRotation | null): Promise<void> {
+    if (previewMode || !code || !studentId || (dates !== null && !normalizeLearnerRotation(dates))) {
+      throw new Error("A connected student record and valid dates are required.");
+    }
+    if (typeof navigator !== "undefined" && !navigator.onLine) throw new Error("Reconnect to save rotation dates.");
+    const { db, fs } = await getFirebase();
+    await fs.updateDoc(fs.doc(db, "rotations", code, "students", studentId), {
+      learnerRotation: dates,
+      loginPin: fs.deleteField(),
+      updatedAt: new Date().toISOString(),
+    });
   },
 
   // Last updatedAt persisted in the local student-doc cache — the sync hook's

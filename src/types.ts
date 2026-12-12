@@ -1,3 +1,4 @@
+import type { LearnerRotation } from "./utils/learnerRotation";
 import type { InpatientGuideTopic } from "./data/inpatientGuides";
 // Shared type definitions for the Nephrology Rotation Education App
 
@@ -208,6 +209,8 @@ export interface AdminStudent {
   email?: string;
   status: "active" | "completed";
   addedDate: string;
+  startDate?: string; // legacy roster display only
+  learnerRotation?: LearnerRotation | null;
   patients: Patient[];
   weeklyScores: WeeklyScores;
   preScore: QuizScore | null;

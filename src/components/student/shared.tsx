@@ -44,11 +44,12 @@ export function BackButton({
 // ConfirmSheet — accessible replacement for window.confirm.
 // role=dialog + aria-modal + ESC to cancel + focus the confirm button on open.
 export function ConfirmSheet({
-  title, message, confirmLabel, cancelLabel, tone = "brand", onConfirm, onCancel,
+  title, message, confirmLabel, cancelLabel, tone = "brand", onConfirm, onCancel, children, confirmDisabled,
 }: {
   title: string; message: string; confirmLabel: string; cancelLabel: string;
   tone?: "brand" | "danger";
   onConfirm: () => void; onCancel: () => void;
+  children?: ReactNode; confirmDisabled?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
@@ -69,16 +70,17 @@ export function ConfirmSheet({
       <div
         ref={panelRef}
         onClick={e => e.stopPropagation()}
-        style={{ background: T.surface, border: `1px solid ${T.line}`, borderRadius: 14, padding: 20, width: "100%", maxWidth: 420, boxShadow: "0 8px 32px rgba(0,0,0,0.18)" }}
+        style={{ background: T.surface, border: `1px solid ${T.line}`, borderRadius: 14, padding: 20, width: "100%", maxWidth: 420, maxHeight: "calc(100dvh - 32px)", overflowY: "auto", boxSizing: "border-box", boxShadow: "0 8px 32px rgba(0,0,0,0.18)" }}
       >
         <h2 id="confirmsheet-title" style={{ fontFamily: T.serif, fontSize: 20, fontWeight: 600, color: T.ink, margin: "0 0 8px", letterSpacing: -0.2 }}>{title}</h2>
         <p id="confirmsheet-msg" style={{ fontSize: 14, color: T.ink2, margin: "0 0 20px", lineHeight: 1.5 }}>{message}</p>
+        {children && <div style={{ marginBottom: 16 }}>{children}</div>}
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
           <button onClick={onCancel}
             style={{ minHeight: 44, padding: "10px 18px", fontSize: 14, fontWeight: 600, color: T.ink, background: "transparent", border: `1px solid ${T.line}`, borderRadius: 12, cursor: "pointer" }}>
             {cancelLabel}
           </button>
-          <button ref={confirmRef} onClick={onConfirm}
+          <button ref={confirmRef} onClick={onConfirm} disabled={confirmDisabled}
             style={{ minHeight: 44, padding: "10px 18px", fontSize: 14, fontWeight: 600, color: confirmInk, background: confirmBg, border: "none", borderRadius: 12, cursor: "pointer" }}>
             {confirmLabel}
           </button>

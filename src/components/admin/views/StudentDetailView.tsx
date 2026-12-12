@@ -1,3 +1,5 @@
+import { LearnerDatesCard } from "./LearnerDatesCard";
+import { cohortJoinDates, type LearnerRotation } from "../../../utils/learnerRotation";
 import React, { useState, useEffect, useRef } from "react";
 import { T, TOPICS, FEEDBACK_TAGS, COMMON_PATIENT_TOPICS, ADDITIONAL_PATIENT_TOPICS } from "../../../data/constants";
 import { consultDetailLabels } from "../../../data/consultFields";
@@ -24,7 +26,7 @@ import { ConsultDetailPickers, compactConsultDetails } from "../../student/Consu
 
 const ADMIN_YEAR_OPTIONS = ["MS3/MS4", "MS3", "MS4", "PA Student", "NP Student", "Resident"] as const;
 
-export function StudentDetailView({ student: s, students, onBack, setStudents, writeStudentToFirestore, recoverStudentToRecord, deleteStudentRecord, navigate, settings, articles, requestConfirm, showToast }: { student: AdminStudent | undefined; students: AdminStudent[]; onBack: () => void; setStudents: React.Dispatch<React.SetStateAction<AdminStudent[]>>; writeStudentToFirestore: (studentId: string, data: Record<string, unknown>) => void; recoverStudentToRecord: (sourceStudentId: string, targetStudentId: string) => Promise<string>; deleteStudentRecord: (student: AdminStudent) => Promise<void>; navigate: NavigateFn; settings: SharedSettings; articles: ArticlesData; requestConfirm: (options: AdminConfirmOptions) => Promise<boolean>; showToast: (message: string, tone?: AdminToastTone) => void }) {
+export function StudentDetailView({ student: s, students, onBack, setStudents, writeStudentToFirestore, recoverStudentToRecord, deleteStudentRecord, navigate, settings, articles, requestConfirm, showToast, saveRotationDates }: { student: AdminStudent | undefined; students: AdminStudent[]; onBack: () => void; saveRotationDates?: (studentId: string, dates: LearnerRotation | null) => Promise<void>; setStudents: React.Dispatch<React.SetStateAction<AdminStudent[]>>; writeStudentToFirestore: (studentId: string, data: Record<string, unknown>) => void; recoverStudentToRecord: (sourceStudentId: string, targetStudentId: string) => Promise<string>; deleteStudentRecord: (student: AdminStudent) => Promise<void>; navigate: NavigateFn; settings: SharedSettings; articles: ArticlesData; requestConfirm: (options: AdminConfirmOptions) => Promise<boolean>; showToast: (message: string, tone?: AdminToastTone) => void }) {
   const [showScoreEntry, setShowScoreEntry] = useState(false);
   const [scoreType, setScoreType] = useState("pre"); // pre, post, weekly
   const [scoreWeek, setScoreWeek] = useState(1);
@@ -299,6 +301,16 @@ export function StudentDetailView({ student: s, students, onBack, setStudents, w
             </select>
           </div>
 
+          {saveRotationDates && s.studentId && <LearnerDatesCard
+            key={`${s.studentId}:${s.learnerRotation?.start ?? "cohort"}:${s.learnerRotation?.weeks ?? ""}:${settings.rotationStart ?? ""}:${settings.duration ?? ""}`}
+            override={s.learnerRotation ?? null}
+            cohort={cohortJoinDates(settings)}
+            save={async (dates) => {
+              await saveRotationDates(s.studentId, dates);
+              setStudents(prev => prev.map(st => st.studentId === s.studentId ? { ...st, learnerRotation: dates } : st));
+              showToast(dates ? "Student rotation dates saved." : "Student now follows the cohort schedule.", "success");
+            }}
+          />}
           <div style={{ background: T.bg, borderRadius: 12, padding: 14, border: `1px solid ${T.line}` }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: T.sub, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>Competency Overview</div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>

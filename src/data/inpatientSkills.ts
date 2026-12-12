@@ -802,9 +802,9 @@ export const INPATIENT_SKILLS: Record<InpatientGuideTopic, InpatientBedsideSkill
       "# Post-obstructive diuresis — urine output 350–450 mL/h since the Foley; euvolemic and alert",
       "Recommendations:",
       "1. Keep the Foley in; urology consult. Start tamsulosin 0.4 mg nightly. Stop diphenhydramine and other anticholinergics.",
-      "2. Do not replace urine output 1:1 — that keeps the diuresis going. Let him drink to thirst; if output stays >200 mL/h, replace about half of the hourly output with 0.45% saline.",
-      "3. BMP, Mg, and phosphorus every 6–12 h while output is >200 mL/h; orthostatic vitals each shift.",
-      "4. K and acidosis should improve with relief; recheck K in 6 h and treat if ≥6.0 or ECG changes.",
+      "2. Track intake, output, and weight closely. If alert and euvolemic, allow oral fluid intake as tolerated; individualize any IV replacement to perfusion, sodium and ongoing losses rather than matching urine output automatically.",
+      "3. Monitor orthostatic vitals and serial BMP, magnesium and phosphorus. Adjust frequency to the degree of losses, potassium trend and symptoms.",
+      "4. Get an ECG and promptly repeat potassium in this patient with AKI and acidosis. Reassess potassium trends and initiate emergency treatment when indicated; a reassuring ECG alone does not exclude risk.",
       "5. Expect Cr to fall over several days — recovery depends on how long he was obstructed. Repeat the ultrasound if Cr doesn't improve.",
     ],
     practiceSnapshot: [

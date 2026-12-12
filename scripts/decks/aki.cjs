@@ -478,7 +478,7 @@ async function build() {
     references: {
       guidelines: [
         "KDIGO 2012 Clinical Practice Guideline for AKI",
-        "Surviving Sepsis Campaign 2021 sepsis guidelines",
+        "Surviving Sepsis Campaign 2026 adult sepsis guidelines",
         "ACR Manual on Contrast Media (contrast-associated AKI)",
         "ASN educational resources",
       ],

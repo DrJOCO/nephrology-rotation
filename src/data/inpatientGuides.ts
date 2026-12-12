@@ -1269,7 +1269,7 @@ export const INPATIENT_GUIDES: Record<
       "Fever with hydronephrosis → infected obstructed kidney; urgent decompression (urology/IR)",
       "Anuria",
       "Hyperkalemia or severe acidosis",
-      "Post-obstructive diuresis >200 mL/h — risk of dehydration and electrolyte loss",
+      "Post-obstructive diuresis: >200 mL/h for 2 consecutive hours or >3 L/24 h — monitor for dehydration and electrolyte loss",
       "Clots obstructing the Foley",
     ],
 

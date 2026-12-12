@@ -16,6 +16,7 @@ import {
 import { calculatePoints } from "../utils/gamification";
 import { buildTeamSnapshot } from "../utils/teamSnapshots";
 import { normalizePatients } from "../utils/patient";
+import { normalizeLearnerRotation, type LearnerRotation } from "../utils/learnerRotation";
 import { LIMITS } from "../utils/validation";
 import type { Patient, QuizScore, WeeklyScores, Gamification, ActivityLogEntry, SrQueue, CompletedItems, Bookmarks, ReflectionEntry } from "../types";
 import type { User } from "firebase/auth";
@@ -173,6 +174,8 @@ export function useStudentAuth(
   const [joinError, setJoinError] = useState("");
   const [joining, setJoining] = useState(false);
   const [joinedAt, setJoinedAt] = useState<string | null>(null);
+  const [learnerRotation, setLearnerRotation] = useState<LearnerRotation | null>(null);
+  const [joinCohortDates, setJoinCohortDates] = useState<LearnerRotation | null>(null);
   const [joinConfirmOpen, setJoinConfirmOpen] = useState(false);
   const loginAttemptsRef = useRef<{ count: number; lockedUntil: number }>({ count: 0, lockedUntil: 0 });
   const studentSyncIdentity = useMemo(() => {
@@ -210,6 +213,7 @@ export function useStudentAuth(
     setActivityLog([]);
     setReflections([]);
     setJoinedAt(null);
+    setLearnerRotation(null);
   };
 
   const applyStudentUser = async (user: User | null) => {
@@ -564,7 +568,7 @@ export function useStudentAuth(
     });
   };
 
-  const handleJoinRotation = async (skipEmailProfileConfirm = false) => {
+  const handleJoinRotation = async (skipEmailProfileConfirm = false, dates: LearnerRotation | null = null) => {
     const normalizedName = studentName.trim();
     const normalizedJoinCode = joinCode.trim().toUpperCase();
     const normalizedEmail = normalizeEmail(studentEmail);
@@ -713,16 +717,11 @@ export function useStudentAuth(
         return;
       }
       if (!existingData && !skipEmailProfileConfirm) {
+        setJoinCohortDates(codeCheck.cohortDates ?? null);
         setJoinConfirmOpen(true);
         setJoining(false);
         return;
       }
-
-      // Set rotation code first so store methods work
-      store.setRotationCode(effectiveJoinCode);
-      setRotationCodeState(effectiveJoinCode);
-      setJoinCode(effectiveJoinCode);
-      setStudentId(sid);
 
       const localJoinedAt = joinedAt || await store.get<string>(JOINED_AT_KEY);
       const studentIdentity = user.isAnonymous
@@ -731,8 +730,32 @@ export function useStudentAuth(
             authType: "email_link" as const,
             ...(normalizedEmail || user.email ? { email: normalizeEmail(user.email || normalizedEmail) } : {}),
           };
+      const newJoinedAt = new Date().toISOString();
+      if (!existingData) {
+        // Require a verified create; a failed or stale read must not reset an
+        // existing member. First-time enrollment already needs a connection.
+        await store.createStudentEnrollment(effectiveJoinCode, sid, {
+          name: normalizedName,
+          ...(dates ? { learnerRotation: dates } : {}),
+          ...(studentYear ? { year: studentYear } : {}),
+          ...studentIdentity,
+          patients,
+          weeklyScores,
+          preScore,
+          postScore,
+          gamification,
+          joinedAt: newJoinedAt,
+          status: "active",
+        });
+      }
+
+      store.setRotationCode(effectiveJoinCode);
+      setRotationCodeState(effectiveJoinCode);
+      setJoinCode(effectiveJoinCode);
+      setStudentId(sid);
       if (existingData) {
         // Returning student on the same account — restore their data
+        setLearnerRotation(normalizeLearnerRotation(existingData.learnerRotation));
         if (existingData.patients) setPatients(normalizePatients(existingData.patients));
         if (existingData.weeklyScores) setWeeklyScores(existingData.weeklyScores);
         if (existingData.preScore) setPreScore(existingData.preScore);
@@ -763,25 +786,13 @@ export function useStudentAuth(
           updatedAt,
         });
       } else {
-        // First join on this account for this rotation
-        const newJoinedAt = new Date().toISOString();
-        await store.setStudentData(sid, {
-          name: normalizedName,
-          ...(studentYear ? { year: studentYear } : {}),
-          ...studentIdentity,
-          patients,
-          weeklyScores,
-          preScore,
-          postScore,
-          gamification,
-          joinedAt: newJoinedAt,
-          status: "active",
-        });
+        setLearnerRotation(dates);
         setJoinedAt(newJoinedAt);
         await store.set(JOINED_AT_KEY, newJoinedAt);
       }
 
       // Persist locally
+      setJoinConfirmOpen(false);
       setNameSet(true);
       if (!localStorage.getItem("neph_hasSeenOnboarding")) setShowOnboarding(true);
       await store.set("neph_name", (typeof existingData?.name === "string" && existingData.name.trim()) ? existingData.name : normalizedName);
@@ -805,6 +816,8 @@ export function useStudentAuth(
       console.error("Join rotation error:", e);
       if (e instanceof Error && e.message === "student/no-assigned-rotation") {
         setJoinError("We couldn’t find your assigned rotation yet. Use First time with your rotation code if this is a new rotation.");
+      } else if (e instanceof Error && e.message === "student/already-enrolled") {
+        setJoinError("This account already joined the rotation. Try joining again to reopen your saved work.");
       } else {
         setJoinError("Unable to start your student session. Check your internet connection and try again. If it keeps happening, ask your attending for help.");
       }
@@ -833,6 +846,7 @@ export function useStudentAuth(
     joining,
     joinedAt, setJoinedAt,
     joinConfirmOpen, setJoinConfirmOpen,
+    joinCohortDates, learnerRotation, setLearnerRotation,
     studentSyncIdentity,
     bootstrapAuthSession,
     handleLoginModeChange,

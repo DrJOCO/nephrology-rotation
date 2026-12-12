@@ -1,3 +1,5 @@
+import { effectiveLearnerTiming } from "../../../utils/learnerRotation";
+import { getCalendarWeek } from "../../../utils/moduleProgression";
 import { WEEKLY } from "../../../data/constants";
 import { buildCompetencySummary } from "../../../utils/competency";
 import { buildAssessmentSummary } from "../../../utils/assessmentInsights";
@@ -69,7 +71,8 @@ export type AdminAssessmentSignal = {
 };
 
 export function buildAdminCompetencySnapshot(student: AdminStudent, settings: SharedSettings | undefined, articlesByWeek: ArticlesData) {
-  const { currentWeek, totalWeeks } = getRotationTiming(settings);
+  const { rotationStart, totalWeeks } = effectiveLearnerTiming(student.learnerRotation, settings);
+  const currentWeek = student.learnerRotation ? getCalendarWeek(rotationStart, totalWeeks) : getRotationTiming(settings).currentWeek;
   return buildCompetencySummary({
     weeklyScores: student.weeklyScores || {},
     preScore: student.preScore || null,

@@ -10,6 +10,7 @@ import { ensureCurrentClinicGuide } from "../utils/clinicRotation";
 import { resolveRotationContent } from "../utils/contentCustomizations";
 import type { StudySheetsData } from "../utils/studySheets";
 import { buildTeamSnapshot } from "../utils/teamSnapshots";
+import { normalizeLearnerRotation, type LearnerRotation } from "../utils/learnerRotation";
 import { normalizePatients } from "../utils/patient";
 import {
   mergeCompletedItems,
@@ -83,6 +84,7 @@ export function useStudentSync(
   setStudentPin: Dispatch<SetStateAction<string>>,
   setJoinCode: Dispatch<SetStateAction<string>>,
   setJoinedAt: Dispatch<SetStateAction<string | null>>,
+  setLearnerRotation: Dispatch<SetStateAction<LearnerRotation | null>>,
   patients: Patient[],
   setPatients: Dispatch<SetStateAction<Patient[]>>,
   weeklyScores: WeeklyScores,
@@ -247,6 +249,7 @@ export function useStudentSync(
       const guardStudentId = sessionStudentId || sidFromStore || "";
       if (guardStudentId) advanceSyncBase(store.getCachedStudentUpdatedAt(guardStudentId));
       const cachedDoc = guardStudentId ? store.getCachedStudentDoc(guardStudentId) : null;
+      setLearnerRotation(normalizeLearnerRotation(cachedDoc?.learnerRotation));
       if (cachedDoc && isPlainObject(cachedDoc.fieldStamps)) {
         for (const [field, stamp] of Object.entries(cachedDoc.fieldStamps)) {
           if (typeof stamp === "string") fieldStampsRef.current[field] = stamp;
@@ -551,6 +554,9 @@ export function useStudentSync(
     const unsub = store.onStudentDataChanged(studentId, (data) => {
       studentDocRemovedRef.current = false;
       setStudentRemoved(false);
+      // Dates only change at enrollment or through a targeted admin write.
+      // Progress stamps must not suppress a date-only update.
+      setLearnerRotation(normalizeLearnerRotation(data.learnerRotation));
       const incomingUpdatedAt = typeof data.updatedAt === "string" ? data.updatedAt : null;
       if (incomingUpdatedAt) {
         const latestKnownUpdatedAt = latestStudentUpdateRef.current;

@@ -1,3 +1,4 @@
+import { effectiveLearnerTiming } from "../../../utils/learnerRotation";
 import { buildRoundsTeaching } from "../lib/roundsTeaching";
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Check, GraduationCap, MessageCircle, RefreshCw, X } from "lucide-react";
@@ -152,7 +153,6 @@ export function DashboardTab({
 }) {
   const [showInvite, setShowInvite] = useState(false);
   const [inviteCopied, setInviteCopied] = useState(false);
-  const checkInPhase = rotationCheckInPhase(settings.rotationStart, Number(settings.duration || 4));
   const inviteText = rotationCode ? `Join the Nephrology Rotation app: ${window.location.origin}/\nVerify your email and enter rotation code: ${rotationCode}` : "";
   async function copyInvite() {
     try {
@@ -169,8 +169,13 @@ export function DashboardTab({
   const domainNeeds = buildCohortCompetencyNeeds(activeStudents, settings, articles);
   const exposureGap = activeStudents.length > 0 ? buildExposureCurriculumGap(activeStudents, articles) : null;
   const missingPre = activeStudents.filter((student) => !student.preScore);
-  const checkInOpen = checkInPhase === "open" || checkInPhase === "wrap-up";
-  const pendingCheckIn = checkInOpen ? activeStudents.filter((student) => !student.postScore) : [];
+  const eligibleForCheckIn = activeStudents.filter(student => {
+    const timing = effectiveLearnerTiming(student.learnerRotation, settings);
+    const phase = rotationCheckInPhase(timing.rotationStart, timing.totalWeeks);
+    return phase === "open" || phase === "wrap-up";
+  });
+  const checkInOpen = eligibleForCheckIn.length > 0;
+  const pendingCheckIn = eligibleForCheckIn.filter(student => !student.postScore);
   const teachingFollowUps = activeStudents
     .map((student) => ({ student, assessment: buildAdminAssessmentSignal(student) }))
     .filter((entry) => entry.assessment?.summary);
@@ -225,7 +230,7 @@ export function DashboardTab({
             </button>
           </div>
           {checkInOpen && <p style={{ fontSize: 13, color: T.sub, lineHeight: 1.45, margin: "0 0 10px" }}>
-            {MID_ROTATION_CHECK_IN}: {activeStudents.length - pendingCheckIn.length} of {activeStudents.length} active students completed it.
+            {MID_ROTATION_CHECK_IN}: {eligibleForCheckIn.length - pendingCheckIn.length} of {eligibleForCheckIn.length} eligible active students completed it.
           </p>}
 
 
