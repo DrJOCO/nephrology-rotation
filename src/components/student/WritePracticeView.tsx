@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useBackClosesLevel } from "../../hooks/backLevelContext";
 import InpatientGuideView from "./InpatientGuideView";
+import AkiPracticeConsult from "./AkiPracticeConsult";
 import { T } from "../../data/constants";
 import { INPATIENT_GUIDES, INPATIENT_GUIDE_TOPICS, type InpatientGuideTopic } from "../../data/inpatientGuides";
 import { INPATIENT_SKILLS } from "../../data/inpatientSkills";
@@ -176,13 +177,16 @@ function PracticeCase({ topic, onBack, onPickAnother }: { topic: InpatientGuideT
 }
 
 export default function WritePracticeView({ topic, onBack, onSelectTopic, onPickAnother }: Props) {
+  if (topic === "AKI") {
+    return <AkiPracticeConsult onBack={onBack} onPickAnother={onPickAnother || onBack} rubric={WRITE_PRACTICE_RUBRIC} />;
+  }
   if (topic && INPATIENT_SKILLS[topic]) {
     // The topic key drops all private text when changing cases.
     return <PracticeCase key={topic} topic={topic} onBack={onBack} onPickAnother={onPickAnother || onBack} />;
   }
   return (
     <GuideShell onBack={onBack}>
-      <GuideHeader eyebrow="Practice" icon="📝" title="Write It, Then Compare" description="Pick a consult. Read the chart, write your one-liner and assessment & plan, then compare with a model answer." />
+      <GuideHeader eyebrow="Write It, Then Compare" icon="📝" title="Practice Consults" description="Pick a consult. Read the chart, write your one-liner and assessment & plan, then compare with a model answer." />
       <GuideBody>
         <InfoBar label="How it works" tone="info">These are fictional cases. Writing it yourself first — even roughly — is what builds the skill. Nothing you type is saved.</InfoBar>
         <TopicPicker onSelectTopic={onSelectTopic} />

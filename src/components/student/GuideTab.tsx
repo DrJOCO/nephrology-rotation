@@ -170,6 +170,21 @@ export default function GuideTab({ navigate, subView, clinicGuides, clinicGuideT
         Practical tips for consults, rounding, notes, and presentations.
       </p>
 
+      {/* Write It, Then Compare — practice mode */}
+      <div style={{ marginBottom: 14 }}>
+        <button onClick={() => navigate("library", { type: "writePractice" })}
+          style={{ display: "flex", width: "100%", alignItems: "center", gap: 12, padding: 14,
+            background: T.card, borderRadius: 14, border: `1px solid ${T.line}`, borderLeft: `4px solid ${T.success}`,
+            cursor: "pointer", textAlign: "left" }}>
+          <span style={{ fontSize: 22, flexShrink: 0 }}>📝</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 700, color: T.ink, fontSize: 14 }}>Practice Consults</div>
+            <div style={{ fontSize: 13, color: T.sub, marginTop: 2, lineHeight: 1.4 }}>Practice writing a one-liner and assessment & plan on a short case, then compare with a model answer.</div>
+          </div>
+          <span style={{ color: T.muted, fontSize: 16, flexShrink: 0 }}>{"\u203A"}</span>
+        </button>
+      </div>
+
       {/* Inpatient Consult Guides — HERO (flat card + brand accent stripe) */}
       <div style={{ marginBottom: 14 }}>
         <div style={{ background: T.card, borderRadius: 14, border: `1px solid ${T.line}`, borderLeft: `4px solid ${T.brand}`, padding: 14 }}>
@@ -198,21 +213,6 @@ export default function GuideTab({ navigate, subView, clinicGuides, clinicGuideT
             })}
           </div>
         </div>
-      </div>
-
-      {/* Write It, Then Compare — practice mode */}
-      <div style={{ marginBottom: 14 }}>
-        <button onClick={() => navigate("library", { type: "writePractice" })}
-          style={{ display: "flex", width: "100%", alignItems: "center", gap: 12, padding: 14,
-            background: T.card, borderRadius: 14, border: `1px solid ${T.line}`, borderLeft: `4px solid ${T.success}`,
-            cursor: "pointer", textAlign: "left" }}>
-          <span style={{ fontSize: 22, flexShrink: 0 }}>📝</span>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 700, color: T.ink, fontSize: 14 }}>Write It, Then Compare</div>
-            <div style={{ fontSize: 13, color: T.sub, marginTop: 2, lineHeight: 1.4 }}>Practice writing a one-liner and assessment & plan on a short case, then compare with a model answer.</div>
-          </div>
-          <span style={{ color: T.muted, fontSize: 16, flexShrink: 0 }}>{"\u203A"}</span>
-        </button>
       </div>
 
       {/* Clinic Guides */}

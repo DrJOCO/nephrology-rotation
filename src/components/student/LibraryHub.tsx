@@ -67,6 +67,22 @@ export default function LibraryHub({
           )}
         </button>
       </div>
+      <div style={{ padding: "12px 16px 0" }}>
+        <button
+          onClick={() => navigate("library", { type: "writePractice" })}
+          style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", gap: 12,
+            background: T.card, border: `1px solid ${T.line}`, borderLeft: `4px solid ${T.success}`,
+            borderRadius: 12, minHeight: 44, padding: "10px 12px", textAlign: "left", cursor: "pointer" }}
+        >
+          <span>
+            <strong style={{ display: "block", color: T.ink, fontSize: 15 }}>Practice Consults</strong>
+            <span style={{ display: "block", color: T.sub, fontSize: 13, marginTop: 3, lineHeight: 1.4 }}>
+              Write a note on a fictional case, then compare. No grade.
+            </span>
+          </span>
+          <span aria-hidden="true" style={{ fontSize: 20, color: T.sub }}>›</span>
+        </button>
+      </div>
       <section style={{ padding: "16px 16px 4px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 10, flexWrap: "wrap" }}>
           <div>
