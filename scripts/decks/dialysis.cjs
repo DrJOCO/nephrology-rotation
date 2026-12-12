@@ -60,16 +60,16 @@ async function build() {
     const s = newContentSlide(pres, {
       topic: TOPIC, slideNumber: 3, totalSlides: TOTAL,
       title: "AEIOU: the urgent indications",
-      subtitle: "Any one of these → dialysis is not elective.",
-      source: "UpToDate: KRT in AKI — indications and timing (2026).",
+      subtitle: "Look for life-threatening or refractory complications. Do not apply isolated numerical triggers.",
+      source: "KDIGO AKI, Section 5: dialysis interventions. Thresholds vary with the clinical context.",
     });
 
     const aeiou = [
-      { letter: "A", label: "Acidosis", body: "pH < 7.1–7.15 refractory to bicarbonate and ventilation." },
+      { letter: "A", label: "Acidosis", body: "Severe, life-threatening acidemia despite appropriate treatment. No universal pH cutoff." },
       { letter: "E", label: "Electrolytes", body: "Life-threatening or refractory hyperkalemia: often K+ >= 6.5, or any dangerous ECG changes despite temporizing therapy." },
-      { letter: "I", label: "Ingestion", body: "Dialyzable toxin: methanol, ethylene glycol, salicylates, lithium, metformin (metformin-associated lactic acidosis (MALA)), valproate." },
-      { letter: "O", label: "Overload", body: "Refractory pulmonary edema; anuric CHF; need for space for blood products or TPN." },
-      { letter: "U", label: "Uremia", body: "Pericarditis, encephalopathy, bleeding diathesis, intractable nausea or pruritus." },
+      { letter: "I", label: "Ingestion", body: "Selected severe poisonings (consult toxicology): methanol, ethylene glycol, salicylates, lithium, metformin (metformin-associated lactic acidosis (MALA)), valproate." },
+      { letter: "O", label: "Overload", body: "Pulmonary edema with worsening hypoxemia despite appropriate therapy." },
+      { letter: "U", label: "Uremia", body: "Uremic pericarditis, encephalopathy or clinically significant uremic bleeding." },
     ];
 
     aeiou.forEach((row, i) => {
@@ -99,7 +99,7 @@ async function build() {
     });
     s.addText([
       { text: "STARRT-AKI / AKIKI: ", options: { bold: true, color: PALETTE.primary } },
-      { text: "without AEIOU, watchful waiting is safe — ~40% avoid KRT entirely. Don't start for BUN/Cr alone." },
+      { text: "no mortality benefit to earlier KRT without an urgent indication. Monitor closely; reassess trends." },
     ], {
       x: 0.55, y: 4.93, w: 9.0, h: 0.3,
       fontFace: FONT.body, fontSize: 10, color: PALETTE.charcoal, margin: 0, valign: "middle", italic: true,
@@ -240,7 +240,7 @@ async function build() {
       topic: TOPIC, slideNumber: 6, totalSlides: TOTAL,
       title: "Complications during & between treatments",
       subtitle: "Anticipate them — they're common and often preventable.",
-      source: "UpToDate: Intradialytic hypotension; Dialysis-related complications (2026).",
+      source: "UK Kidney Association Haemodialysis guideline, adverse events; KDOQI Vascular Access 2019.",
     });
 
     addCard(s, {
@@ -250,9 +250,9 @@ async function build() {
     s.addText(bulletBlock([
       "Hypotension — most common. Causes: excessive UF, short session, cardiac dysfunction. Management: lower UF rate, cool dialysate, midodrine, reassess dry weight.",
       "Muscle cramps — high UF rate; reduce goal.",
-      "Arrhythmias — sudden cardiac death risk elevated on MWF schedule (long interval).",
+      "Arrhythmias — risk rises after the long interdialytic interval.",
       "Access dysfunction — low flow, recirculation; urgent US / declotting.",
-      "Dialyzer reaction — eosinophilia, bronchospasm (Type A); pre-rinse and alternate dialyzer.",
+      "Suspected severe dialyzer reaction: stop dialysis immediately and manage as anaphylaxis; investigate the trigger before restarting.",
     ], { fontSize: 10, paraSpaceAfter: 5 }), {
       x: 0.7, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
     });
@@ -264,8 +264,8 @@ async function build() {
     s.addText(bulletBlock([
       "Volume gain > 3–5% dry weight → review intake, Na+ diet",
       "Missed dialysis → hyperkalemia, volume overload, uremia",
-      "Access infection → fever, redness; blood cultures + vanco",
-      "Calciphylaxis — painful skin ulcers; low-Ca dialysate, sodium thiosulfate, wound care",
+      "Suspected access bloodstream infection: obtain cultures, cover Gram-positive and Gram-negative organisms empirically per local protocol, and address source control.",
+      "Calciphylaxis — urgent wound, pain and infection care; review warfarin and CKD-MBD",
       "Amyloidosis, RLS, pruritus — chronic complications of long-term HD",
     ], { fontSize: 10, paraSpaceAfter: 5 }), {
       x: 5.4, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
@@ -289,8 +289,8 @@ async function build() {
       "Modes: CAPD (4 manual exchanges/day) or APD (cycler at night)",
       "Prescription: dwell volume, # exchanges, dextrose concentration (1.5/2.5/4.25%)",
       "Icodextrin for long dwell (fewer failures to UF)",
-      "Adequacy: dialysis adequacy (clearance × time / distribution volume) (Kt/V) ≥ 1.7/week (weekly urea clearance)",
-      "Peritonitis: cloudy effluent, fever, abdominal pain; WBC > 100 with > 50% PMN; IP antibiotics",
+      "Assess symptoms, volume, residual function and total weekly Kt/V together; review if below 1.7.",
+      "Cloudy fluid: send effluent studies now; start antibiotics promptly. IP preferred unless septic or delayed.",
       "Contraindications: large hernias, recent abdominal surgery, scarring",
     ], { fontSize: 10, paraSpaceAfter: 4 }), {
       x: 0.7, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
@@ -327,11 +327,11 @@ async function build() {
         { text: "Year", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary }, align: "center" } },
         { text: "Takeaway", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary } } },
       ],
-      ["HEMO",         "2002", "Higher Kt/V or high-flux dialyzer did NOT improve mortality in maintenance HD."],
-      ["ATN Trial",    "2008", "Intensive CRRT (35 mL/kg/h) = standard (20–25) in AKI. Standard is sufficient."],
+      ["HEMO",         "2002", "No mortality gain from higher dose. KDOQI: thrice-weekly spKt/V target 1.4, minimum 1.2."],
+      ["ATN Trial",    "2008", "No 60-day mortality benefit with intensive therapy (CRRT arms: 35 vs 20 mL/kg/h)."],
       ["IDEAL",        "2010", "Planned early vs late dialysis start in CKD 5 — no difference in survival or adverse events; most late starters began early for symptoms."],
-      ["AKIKI",        "2016", "Delayed KRT safe in stage 3 AKI; 49% never needed dialysis."],
-      ["STARRT-AKI",   "2020", "Accelerated KRT did not reduce 90-d mortality; 38% of standard arm avoided KRT."],
+      ["AKIKI",        "2016", "No significant 60-day mortality difference; 49% of delayed arm did not receive KRT."],
+      ["STARRT-AKI",   "2020", "Accelerated KRT did not reduce 90-d mortality; 38% of standard arm did not receive KRT."],
       ["ELAIN",        "2016", "Single-center signal favoring early KRT — not replicated in STARRT-AKI."],
       ["FHN Daily",    "2010", "6× weekly HD improved LVH, BP — no mortality signal."],
       ["PIVOTAL",      "2019", "Proactive IV iron (high-dose) in HD ↓ CV events, ↓ ESA need."],
@@ -397,8 +397,8 @@ async function build() {
   // Clinical case — answer
   addCaseAnswerSlide(pres, {
     topic: TOPIC, slideNumber: 11, totalSlides: TOTAL,
-    answer: "Yes — multiple AEIOU indications (Acidosis, Electrolytes, Overload). Start CRRT given hemodynamic instability.",
-    teaching: "AEIOU triggers: A (pH < 7.15), E (life-threatening or refractory hyperkalemia, often K+ >= 6.5 or any dangerous ECG changes), O (pulmonary edema limiting oxygenation). CRRT preferred over IHD because he's on high-dose pressors; CRRT's gentler solute/fluid removal avoids further hemodynamic collapse. Standard dose 20-25 mL/kg/h effluent (ATN trial — more is not better). Large-bore CVC (usually IJ) for access. Goal is to bridge to renal recovery; ~60% of AKI-KRT patients recover kidney function, so this does NOT mean lifelong dialysis.",
+    answer: "Yes. Persistent severe hyperkalemia despite treatment warrants urgent KRT. CRRT is reasonable given shock on two vasopressors.",
+    teaching: "Treat hyperkalemia immediately while mobilizing dialysis. Volume overload with worsening oxygenation adds urgency. A pH of 7.18 alone is not the indication. Intermittent HD clears potassium faster if tolerated; CRRT permits gradual fluid removal in shock. Choose the fastest effective, tolerable option with the ICU team. If using CRRT, target delivered effluent 20–25 mL/kg/h and account for interruptions. Reassess kidney recovery daily.",
   });
 
   // 11. References

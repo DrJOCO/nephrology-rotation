@@ -4,14 +4,13 @@
 // counts first, must download a backup of exactly what will be removed, and
 // only then can apply. Idempotent — re-running finds nothing left to remove.
 import { legacyPatientDetails, toDeidentifiedPatient } from "../../../utils/patient";
-import type { StudentWriteResult } from "../../../utils/store";
+import type store from "../../../utils/store";
 import type { Patient } from "../../../types";
 
 export interface PatientCleanupStudentPlan {
   studentId: string;
-  // Remote updatedAt the plan was built from — the write is guarded against
-  // it, so consults a student logs mid-cleanup are merged, not overwritten.
-  baseUpdatedAt: string | null;
+  // Only the fresh plan, never React state or storage, holds this snapshot.
+  expectedPatients: string;
   patients: Patient[];
   entryCount: number;
 }
@@ -34,7 +33,7 @@ export interface PatientCleanup {
   totalEntries: number;
 }
 
-// `rawDocs` are student docs exactly as stored (store.getStudentsForRotation),
+// `rawDocs` are student docs exactly as stored (store.readCleanupRoster),
 // NOT the admin's normalized roster — normalization already hid the details.
 export function buildPatientCleanup(rotationCode: string, rawDocs: Array<Record<string, unknown>>, nowIso: string): PatientCleanup {
   const plans: PatientCleanupStudentPlan[] = [];
@@ -68,7 +67,7 @@ export function buildPatientCleanup(rotationCode: string, rawDocs: Array<Record<
     totalEntries += entries.length;
     plans.push({
       studentId,
-      baseUpdatedAt: typeof doc.updatedAt === "string" ? doc.updatedAt : null,
+      expectedPatients: JSON.stringify(doc.patients),
       patients,
       entryCount: entries.length,
     });
@@ -78,48 +77,43 @@ export function buildPatientCleanup(rotationCode: string, rawDocs: Array<Record<
   return { plans, backup, totalEntries };
 }
 
-function entryKey(studentId: string, patientId: unknown): string {
-  return `${studentId}::${String(patientId)}`;
+// Only a SHA-256 digest, cohort and timestamp survive the download step.
+// Re-selecting the file confirms it was saved; a click alone cannot do so.
+export interface BackupReceipt {
+  rotationCode: string;
+  createdAt: string;
+  digest: string;
 }
 
-export function patientCleanupKeys(backup: PatientCleanupBackup): Set<string> {
-  const keys = new Set<string>();
-  for (const student of backup.students) {
-    for (const entry of student.entries) keys.add(entryKey(student.studentId, entry.patientId));
-  }
-  return keys;
+export function backupText(backup: PatientCleanupBackup): string {
+  return JSON.stringify(backup, null, 2);
 }
 
-// Apply re-reads the rotation and rebuilds the plan so it writes fresh data;
-// this confirms that fresh plan removes nothing the downloaded backup lacks.
-export function isCoveredByBackup(cleanup: PatientCleanup, backupKeys: Set<string>): boolean {
-  for (const key of patientCleanupKeys(cleanup.backup)) {
-    if (!backupKeys.has(key)) return false;
-  }
-  return true;
+export async function backupDigest(text: string): Promise<string> {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export interface PatientCleanupResult {
-  applied: number;
-  queued: number;
-  skipped: number;
-}
+type CleanupStore = Pick<typeof store, "readCleanupRoster" | "commitPatientCleanup">;
 
 export async function applyPatientCleanup(
-  syncStore: { setStudentData(studentId: string, data: Record<string, unknown>, options?: { baseUpdatedAt: string | null }): Promise<StudentWriteResult> },
-  plans: PatientCleanupStudentPlan[],
+  syncStore: CleanupStore,
+  code: string,
+  verified: BackupReceipt,
   nowIso: string,
-): Promise<PatientCleanupResult> {
-  const result: PatientCleanupResult = { applied: 0, queued: 0, skipped: 0 };
-  for (const plan of plans) {
-    const write = await syncStore.setStudentData(
-      plan.studentId,
-      { patients: plan.patients, updatedAt: nowIso },
-      { baseUpdatedAt: plan.baseUpdatedAt },
-    );
-    result[write.status] += 1;
+): Promise<number> {
+  if (code !== verified.rotationCode) throw new Error("Backup belongs to another rotation");
+  const fresh = buildPatientCleanup(code, await syncStore.readCleanupRoster(code), nowIso);
+  // Include the actual removed content, duplicate entries, and rotation, not
+  // just IDs. Any disagreement requires a fresh backup and confirmation.
+  const serialized = backupText({ ...fresh.backup, createdAt: verified.createdAt });
+  if (!fresh.totalEntries || await backupDigest(serialized) !== verified.digest) {
+    throw new Error("Consult details changed; refresh the backup");
   }
-  return result;
+  await syncStore.commitPatientCleanup(code, fresh.plans, nowIso);
+  const remaining = buildPatientCleanup(code, await syncStore.readCleanupRoster(code), nowIso);
+  if (remaining.totalEntries) throw new Error("Cleanup not verified");
+  return fresh.totalEntries;
 }
 
 export function patientCleanupBackupFilename(rotationCode: string, nowIso: string): string {

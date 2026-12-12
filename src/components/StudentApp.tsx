@@ -559,28 +559,43 @@ function StudentApp({ onAdminToggle }: { onAdminToggle?: () => void }) {
   // Combined onboarding screen (name + auth choice + rotation code)
   if (!studentReadyForApp) {
     return (
-      <LoginScreen
-        studentName={studentName} setStudentName={setStudentName}
-        studentPin={studentPin} setStudentPin={(value) => setStudentPin(normalizeStudentPinInput(value))}
-        studentPinConfirm={studentPinConfirm} setStudentPinConfirm={(value) => setStudentPinConfirm(normalizeStudentPinInput(value))}
-        studentEmail={studentEmail} setStudentEmail={setStudentEmail}
-        loginMode={loginMode}
-        onLoginModeChange={handleLoginModeChange}
-        authSessionKind={authSessionKind}
-        emailFlowState={emailFlowState}
-        pinFlowMode={pinFlowMode}
-        joinCode={joinCode} setJoinCode={setJoinCode}
-        joinError={joinError} setJoinError={setJoinError}
-        joining={joining}
-        authSubmitting={authSubmitting}
-        authError={authError}
-        authNotice={authNotice}
-        onSendVerificationLink={handleSendStudentSignInLink}
-        onCompleteEmailLinkSignIn={handleCompleteStudentEmailLink}
-        onUseDifferentStudentAccount={handleUseDifferentStudentAccount}
-        onJoinRotation={handleJoinRotation}
-        onAdminToggle={onAdminToggle}
-      />
+      <>
+        <LoginScreen
+          studentName={studentName} setStudentName={setStudentName}
+          studentPin={studentPin} setStudentPin={(value) => setStudentPin(normalizeStudentPinInput(value))}
+          studentPinConfirm={studentPinConfirm} setStudentPinConfirm={(value) => setStudentPinConfirm(normalizeStudentPinInput(value))}
+          studentEmail={studentEmail} setStudentEmail={setStudentEmail}
+          loginMode={loginMode}
+          onLoginModeChange={handleLoginModeChange}
+          authSessionKind={authSessionKind}
+          emailFlowState={emailFlowState}
+          pinFlowMode={pinFlowMode}
+          joinCode={joinCode} setJoinCode={setJoinCode}
+          joinError={joinError} setJoinError={setJoinError}
+          joining={joining}
+          authSubmitting={authSubmitting}
+          authError={authError}
+          authNotice={authNotice}
+          onSendVerificationLink={handleSendStudentSignInLink}
+          onCompleteEmailLinkSignIn={handleCompleteStudentEmailLink}
+          onUseDifferentStudentAccount={handleUseDifferentStudentAccount}
+          onJoinRotation={handleJoinRotation}
+          onAdminToggle={onAdminToggle}
+        />
+        {joinConfirmOpen && (
+          <ConfirmSheet
+            title="Confirm your student account"
+            message={`You're about to create this rotation account as ${studentName.trim()} with ${normalizeEmail(studentEmail)} and join ${joinCode.trim().toUpperCase()}. If the name needs a tweak later, you can update it from Profile.`}
+            confirmLabel="Looks right"
+            cancelLabel="Edit details"
+            onConfirm={() => {
+              setJoinConfirmOpen(false);
+              void handleJoinRotation(true);
+            }}
+            onCancel={() => setJoinConfirmOpen(false)}
+          />
+        )}
+      </>
     );
   }
 
@@ -638,19 +653,6 @@ function StudentApp({ onAdminToggle }: { onAdminToggle?: () => void }) {
           onCancel={() => setLogoutConfirmOpen(false)}
         />
       )}
-      {joinConfirmOpen && (
-        <ConfirmSheet
-          title="Confirm your student account"
-          message={`You're about to create this rotation account as ${studentName.trim()} with ${normalizeEmail(studentEmail)} and join ${joinCode.trim().toUpperCase()}. If the name needs a tweak later, you can update it from Profile.`}
-          confirmLabel="Looks right"
-          cancelLabel="Edit details"
-          onConfirm={() => {
-            setJoinConfirmOpen(false);
-            void handleJoinRotation(true);
-          }}
-          onCancel={() => setJoinConfirmOpen(false)}
-        />
-      )}
       <StudentHeader
         isMobile={isMobile}
         online={online}
@@ -690,6 +692,8 @@ function StudentApp({ onAdminToggle }: { onAdminToggle?: () => void }) {
         <BackLevelProvider value={backLevelValue}>
         <Suspense fallback={<StudentViewFallback />}>
         <StudentViewRouter
+          key={JSON.stringify([activeRotationCode, studentId])}
+          rotationCode={activeRotationCode}
           tab={tab}
           subView={subView}
           navigate={navigate}

@@ -109,18 +109,18 @@ async function build() {
         color: PALETTE.primary,
         items: [
           "First-line for albuminuria",
-          "Titrate to max dose",
-          "Accept Cr ↑ up to 30%",
-          "Hold if K > 5.5",
+          "Titrate to maximally tolerated dose",
+          "Check Cr and K in 2–4 weeks",
+          "Assess and treat hyperkalemia",
         ],
       },
       {
         title: "2.  SGLT2 INHIBITOR",
         color: PALETTE.good,
         items: [
-          "Dapa or empa 10 mg daily",
-          "Start at eGFR ≥ 20",
-          "Expect early eGFR dip — don't stop",
+          "Empa or dapa for eligible CKD",
+          "Empa: eGFR ≥20; dapa: ≥25 (US)",
+          "Assess large or ongoing eGFR dips",
           "DKA watch (T1DM, sick days)",
         ],
       },
@@ -131,14 +131,14 @@ async function build() {
           "T2DM + CKD; K ≤ 5.0 at start",
           "10 mg if eGFR 25 to < 60",
           "20 mg if eGFR ≥ 60",
-          "Additive to ACEi/ARB + SGLT2i",
+          "Check K at baseline and week 4",
         ],
       },
       {
         title: "4.  GLP-1 RA",
         color: PALETTE.secondary,
         items: [
-          "Semaglutide 1.0 mg SQ weekly",
+          "Semaglutide: titrate as tolerated",
           "Kidney + CV benefit (FLOW 2024)",
           "Weight loss + glycemic bonus",
           "GI AEs — titrate slowly",
@@ -206,7 +206,7 @@ async function build() {
     });
     s.addText([
       { text: "Drugs that need adjustment as eGFR falls: ", options: { bold: true, color: PALETTE.primary } },
-      { text: "  • Metformin: stop at eGFR < 30; dose-reduce 30–45  • Sulfonylureas: glipizide preferred (no renal clearance); avoid glyburide  • Insulin: doses often need reduction by 25–50% as eGFR < 30  • dipeptidyl peptidase-4 (DPP-4): OK but dose adjust (except linagliptin)  • SGLT2i: start at ≥ 20, continue to KRT  • GLP-1 RA: OK across eGFR range  • Pioglitazone: avoid if HF risk." },
+      { text: "Metformin: reduce at eGFR 30–44; stop below 30. Review insulin and sulfonylureas for hypoglycemia. Check agent-specific labeling for SGLT2 inhibitors, DPP-4 inhibitors and GLP-1 agonists. Reassess doses as kidney function changes." },
     ], {
       x: 0.6, y: 3.8, w: 8.8, h: 1.15,
       fontFace: FONT.body, fontSize: 10, color: PALETTE.charcoal, margin: 0, valign: "top",
@@ -231,7 +231,7 @@ async function build() {
       "Routine clinic/home targets are individualized, often closer to <130/80",
       "First-line: ACEi/ARB (dual purpose)",
       "Add: thiazide-like if eGFR ≥ 30; loop if < 30; DHP CCB as needed",
-      "Resistant: add spironolactone or finerenone",
+      "Resistant BP: assess spironolactone eligibility",
       { text: "Avoid dual renin-angiotensin-aldosterone system (RAAS) (ONTARGET — harm)", bold: true, color: PALETTE.danger },
       "Salt restriction < 2 g Na/day",
     ], { fontSize: 10.5, paraSpaceAfter: 4 }), {
@@ -321,15 +321,15 @@ async function build() {
         { text: "Takeaway", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary } } },
       ],
       ["Captopril Trial",   "1993", "T1DM: captopril ↓ doubling Cr 48%. Foundation of RAAS in DKD."],
-      ["RENAAL",            "2001", "T2DM: losartan ↓ ESRD/doubling Cr 25%."],
-      ["IDNT",              "2001", "T2DM: irbesartan ↓ progression 20–23%."],
+      ["RENAAL",            "2001", "T2DM: losartan ↓ Cr doubling / ESKD / death composite 16%."],
+      ["IDNT",              "2001", "T2DM: irbesartan ↓ kidney/death composite 20% vs placebo."],
       ["ONTARGET",          "2008", "Dual RAAS harmful — never combine ACEi + ARB."],
       ["CREDENCE",          "2019", "Canagliflozin ↓ ESRD/doubling Cr/renal-CV death 30% in T2DM + CKD."],
-      ["DAPA-CKD",          "2020", "Dapagliflozin ↓ kidney failure 39% across DM + non-DM CKD."],
-      ["EMPA-KIDNEY",       "2023", "Empagliflozin ↓ CKD progression 28% across eGFR 20–90."],
-      ["FIDELIO-DKD",       "2020", "Finerenone ↓ CKD progression 18% on max RAAS."],
+      ["DAPA-CKD",          "2020", "Dapagliflozin ↓ kidney/CV composite 39% across DM + non-DM CKD."],
+      ["EMPA-KIDNEY",       "2023", "Empagliflozin ↓ CKD progression or CV death 28%."],
+      ["FIDELIO-DKD",       "2020", "Finerenone ↓ kidney composite 18% on max RAAS."],
       ["FIGARO-DKD",        "2021", "Finerenone ↓ CV events 13%, HF hosp 29%."],
-      ["FLOW",              "2024", "Semaglutide ↓ kidney disease progression 24% in T2DM + CKD."],
+      ["FLOW",              "2024", "Semaglutide ↓ kidney/CV composite 24% in T2DM + CKD."],
     ];
 
     s.addTable(rows, {
@@ -371,8 +371,8 @@ async function build() {
     });
     s.addText(bulletBlock([
       "Annual UACR + eGFR together",
-      "Accept Cr ↑ up to 30% on RAAS",
-      "SGLT2i at eGFR ≥ 20; continue to KRT",
+      "Check Cr and K in 2–4 weeks on RAAS",
+      "SGLT2i: check drug-specific eGFR",
       "Stop metformin < 30; halve 30–45",
       "Max-titrate one RAAS",
       "Retina referral yearly",
@@ -394,8 +394,8 @@ async function build() {
   // Clinical case — answer
   addCaseAnswerSlide(pres, {
     topic: TOPIC, slideNumber: 11, totalSlides: TOTAL,
-    answer: "(1) Lisinopril at SUB-maximal dose (should be 40), (2) No SGLT2i (start dapagliflozin 10 mg — eGFR qualifies), (3) No finerenone (eligible: K+ 4.5, eGFR 25-60 → start 10 mg), (4) No statin (start moderate-to-high intensity).",
-    teaching: "Classic DKD presentation with retinopathy — diagnosis secure. All 4 pillars should be ON when eligible: ACEi/ARB max dose, SGLT2i, finerenone, GLP-1 RA. The retinopathy supports microvascular disease, but keep an eye out for atypical features. Titrate lisinopril to 40 (accept Cr rise to 30%). Start SGLT2i at eGFR ≥ 20. Finerenone 10 mg with K+ recheck in 1 month if K+ remains acceptable. GLP-1 RA (semaglutide 1 mg weekly per FLOW) adds kidney and CV benefit, also helps A1c and weight. Statin: diabetes age 40-75 is already an indication; CKD pushes intensity higher. BP target is standardized office SBP < 120 when tolerated; routine/home readings are often managed closer to <130/80. A1c 7-8% range given CKD.",
+    answer: "(1) Optimize lisinopril as tolerated. (2) Consider an SGLT2i. (3) Assess finerenone for persistent albuminuria despite optimized RAS blockade. (4) Discuss statin therapy.",
+    teaching: "Retinopathy supports DKD; it does not exclude other causes. At eGFR 42 review the metformin dose and hypoglycemia risk. Recheck creatinine and potassium after RAS titration. If eligible for finerenone for DKD, start 10 mg daily at this eGFR and recheck K at 4 weeks. Discuss a GLP-1 RA given elevated A1c and kidney risk. Individualize BP and glycemic goals.",
   });
 
   // 11. References

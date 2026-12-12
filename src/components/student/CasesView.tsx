@@ -1,3 +1,4 @@
+import { attemptFingerprint } from "../../utils/attemptKey";
 import { useState, useEffect, CSSProperties } from "react";
 import { T } from "../../data/constants";
 import { WEEKLY_CASES } from "../../data/cases";
@@ -29,7 +30,7 @@ interface SavedCaseProgress {
 
 type CaseData = typeof WEEKLY_CASES[1][0];
 
-function CaseDetail({ caseData, onBack, completedItems, onCaseComplete }: { caseData: CaseData; onBack: () => void; completedItems: CompletedItems; onCaseComplete: (caseId: string, result: { score: number; total: number }) => void }) {
+function CaseDetail({ caseKey, caseData, onBack, completedItems, onCaseComplete }: { caseKey: string; caseData: CaseData; onBack: () => void; completedItems: CompletedItems; onCaseComplete: (caseId: string, result: { score: number; total: number }) => void }) {
   const [phase, setPhase] = useState("read"); // read | quiz | results
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<CaseAnswer[]>([]);
@@ -41,9 +42,8 @@ function CaseDetail({ caseData, onBack, completedItems, onCaseComplete }: { case
   const questions = caseData.questions;
   const done = (completedItems?.cases || {})[caseData.id];
 
-  const caseKey = `case_${caseData.id}`;
   // Fingerprint guards against restoring positions into edited case content.
-  const questionsFingerprint = questions.length + ":" + questions.map(q => q.q).join("|");
+  const questionsFingerprint = attemptFingerprint(questions);
 
   // Restore an interrupted attempt on mount (stays on the read screen; the CTA
   // becomes "Resume" so re-reading the scenario first remains possible).
@@ -295,7 +295,7 @@ function CaseDetail({ caseData, onBack, completedItems, onCaseComplete }: { case
   );
 }
 
-export default function CasesView({ week, onBack, completedItems, bookmarks, onToggleBookmark, onCaseComplete }: { week: number; onBack: () => void; completedItems: CompletedItems; bookmarks: Bookmarks; onToggleBookmark: (id: string) => void; onCaseComplete: (caseId: string, result: { score: number; total: number }) => void }) {
+export default function CasesView({ caseDraftKey, week, onBack, completedItems, bookmarks, onToggleBookmark, onCaseComplete }: { caseDraftKey: (id: string) => string; week: number; onBack: () => void; completedItems: CompletedItems; bookmarks: Bookmarks; onToggleBookmark: (id: string) => void; onCaseComplete: (caseId: string, result: { score: number; total: number }) => void }) {
   const [activeCase, setActiveCase] = useState<CaseData | null>(null);
   const cases = WEEKLY_CASES[week] || [];
   const doneCount = cases.filter((item) => completedItems?.cases?.[item.id]).length;
@@ -309,6 +309,8 @@ export default function CasesView({ week, onBack, completedItems, bookmarks, onT
 
   if (activeCase) {
     return <CaseDetail
+      key={activeCase.id}
+      caseKey={caseDraftKey(activeCase.id)}
       caseData={activeCase}
       onBack={closeCase}
       completedItems={completedItems}

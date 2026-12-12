@@ -1,10 +1,14 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useBackClosesLevel } from "../../hooks/backLevelContext";
+import InpatientGuideView from "./InpatientGuideView";
 import { T } from "../../data/constants";
 import { INPATIENT_GUIDES, INPATIENT_GUIDE_TOPICS, type InpatientGuideTopic } from "../../data/inpatientGuides";
 import { INPATIENT_SKILLS } from "../../data/inpatientSkills";
 import { useIsMobile } from "../../utils/helpers";
 import { Button, InfoBar } from "./shared";
 import { GuideBody, GuideExample, GuideHeader, GuideShell } from "./GuideShell";
+
+const RefDetailView = lazy(() => import("./RefDetailView"));
 
 // "Write It, Then Compare": students read a fictional chart snapshot, write a
 // one-liner and an assessment & plan, then compare with the model answer and
@@ -27,7 +31,6 @@ interface Props {
   topic?: InpatientGuideTopic;
   onBack: () => void;
   onSelectTopic: (topic: InpatientGuideTopic) => void;
-  onOpenGuide: (topic: InpatientGuideTopic) => void;
   onPickAnother?: () => void;
 }
 
@@ -67,7 +70,7 @@ function TopicPicker({ onSelectTopic }: { onSelectTopic: (topic: InpatientGuideT
   );
 }
 
-function PracticeCase({ topic, onOpenGuide, onPickAnother }: { topic: InpatientGuideTopic; onOpenGuide: (topic: InpatientGuideTopic) => void; onPickAnother: () => void }) {
+function PracticeCase({ topic, onBack, onPickAnother }: { topic: InpatientGuideTopic; onBack: () => void; onPickAnother: () => void }) {
   const isMobile = useIsMobile();
   const guide = INPATIENT_GUIDES[topic];
   const skills = INPATIENT_SKILLS[topic];
@@ -75,6 +78,34 @@ function PracticeCase({ topic, onOpenGuide, onPickAnother }: { topic: InpatientG
   const [plan, setPlan] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [checked, setChecked] = useState<Set<number>>(() => new Set());
+
+  // Keep the authoring component mounted while a reference is open. Never
+  // send draft text or rubric selections to history, storage or the server.
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [calculator, setCalculator] = useState<string | null>(null);
+  const returnToReview = useRef<HTMLDivElement>(null);
+  const closeGuide = useBackClosesLevel(guideOpen, () => {
+    setCalculator(null);
+    setGuideOpen(false);
+    requestAnimationFrame(() => returnToReview.current?.focus());
+  });
+  useEffect(() => {
+    if (guideOpen) document.getElementById("practice-reference")?.focus();
+  }, [guideOpen, calculator]);
+
+  if (guideOpen) {
+    return (
+      <div id="practice-reference" tabIndex={-1} aria-label="Consult reference" role="region">
+        {calculator ? (
+          <Suspense fallback={<div role="status">Loading calculator...</div>}>
+            <RefDetailView refId={calculator} onBack={() => setCalculator(null)} />
+          </Suspense>
+        ) : (
+          <InpatientGuideView topic={topic} onBack={closeGuide} onOpenCalculator={setCalculator} />
+        )}
+      </div>
+    );
+  }
 
   const toggleCheck = (i: number) => setChecked(prev => {
     const next = new Set(prev);
@@ -84,7 +115,7 @@ function PracticeCase({ topic, onOpenGuide, onPickAnother }: { topic: InpatientG
   });
 
   return (
-    <>
+    <GuideShell onBack={onBack}>
       <GuideHeader eyebrow="Write It, Then Compare" icon={guide.icon} title={guide.title} description="Read the case, write your own one-liner and assessment & plan, then compare." />
       <GuideBody>
         <InfoBar label="Private practice" tone="neutral">Use the fictional case only. Nothing you type here is saved or sent anywhere — it disappears when you leave this page.</InfoBar>
@@ -133,33 +164,29 @@ function PracticeCase({ topic, onOpenGuide, onPickAnother }: { topic: InpatientG
                 ))}
               </div>
             </section>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <Button variant="outline" onClick={() => onOpenGuide(topic)}>Review the {guide.title} guide</Button>
+            <div ref={returnToReview} tabIndex={-1} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <Button variant="outline" onClick={() => setGuideOpen(true)}>Review the {guide.title} guide</Button>
               <Button variant="outline" onClick={onPickAnother}>Try another case</Button>
             </div>
           </>
         )}
       </GuideBody>
-    </>
+    </GuideShell>
   );
 }
 
-export default function WritePracticeView({ topic, onBack, onSelectTopic, onOpenGuide, onPickAnother }: Props) {
-  const valid = topic && INPATIENT_SKILLS[topic] ? topic : undefined;
+export default function WritePracticeView({ topic, onBack, onSelectTopic, onPickAnother }: Props) {
+  if (topic && INPATIENT_SKILLS[topic]) {
+    // The topic key drops all private text when changing cases.
+    return <PracticeCase key={topic} topic={topic} onBack={onBack} onPickAnother={onPickAnother || onBack} />;
+  }
   return (
     <GuideShell onBack={onBack}>
-      {valid ? (
-        // key resets the student's text when switching cases
-        <PracticeCase key={valid} topic={valid} onOpenGuide={onOpenGuide} onPickAnother={onPickAnother || onBack} />
-      ) : (
-        <>
-          <GuideHeader eyebrow="Practice" icon="📝" title="Write It, Then Compare" description="Pick a consult. Read the chart, write your one-liner and assessment & plan, then compare with a model answer." />
-          <GuideBody>
-            <InfoBar label="How it works" tone="info">These are fictional cases. Writing it yourself first — even roughly — is what builds the skill. Nothing you type is saved.</InfoBar>
-            <TopicPicker onSelectTopic={onSelectTopic} />
-          </GuideBody>
-        </>
-      )}
+      <GuideHeader eyebrow="Practice" icon="📝" title="Write It, Then Compare" description="Pick a consult. Read the chart, write your one-liner and assessment & plan, then compare with a model answer." />
+      <GuideBody>
+        <InfoBar label="How it works" tone="info">These are fictional cases. Writing it yourself first — even roughly — is what builds the skill. Nothing you type is saved.</InfoBar>
+        <TopicPicker onSelectTopic={onSelectTopic} />
+      </GuideBody>
     </GuideShell>
   );
 }

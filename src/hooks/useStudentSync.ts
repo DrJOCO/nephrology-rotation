@@ -389,7 +389,7 @@ export function useStudentSync(
         // A queued payload keeps its fields dirty: it is parked in the pending
         // queue, and later payloads must keep carrying the fields (the queue
         // dedup merges same-scope payloads key-wise).
-        if (result.status === "queued") return;
+        if (result.status === "queued" || result.status === "unsaved") return;
         // Clear only fields unchanged since this payload was built — anything
         // re-dirtied mid-flight stays dirty for the next write.
         const current = lastFieldValuesRef.current || {};

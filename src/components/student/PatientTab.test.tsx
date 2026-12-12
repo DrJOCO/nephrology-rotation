@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { useState } from "react";
 import { render, screen, fireEvent, cleanup, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import PatientTab from "./PatientTab";
 import type { Patient } from "../../types";
 
@@ -69,4 +69,14 @@ describe("PatientTab (picklist-only consult log)", () => {
     expect(Object.keys(followUp).sort()).toEqual(["date", "id"]);
     expect(screen.getByRole("button", { name: "Already marked seen today" })).toBeDisabled();
   });
+});
+
+it("opens the fictional case from the Consults confirmation using only a topic", () => {
+  const navigate = vi.fn();
+  const setPatients = vi.fn();
+  render(<PatientTab patients={[]} setPatients={setPatients} navigate={navigate} />);
+  fireEvent.click(screen.getByRole("button", { name: "AKI" }));
+  fireEvent.click(screen.getByRole("button", { name: "Practice this consult (fictional)" }));
+  expect(navigate).toHaveBeenCalledWith("library", { type: "writePractice", topic: "AKI" });
+  expect(setPatients).toHaveBeenCalledOnce();
 });

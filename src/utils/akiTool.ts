@@ -159,8 +159,8 @@ function uopStage(status: AkiUopStatus): number | null {
 function uopLabel(status: AkiUopStatus): string {
   const labels: Record<AkiUopStatus, string> = {
     not_recorded: "UOP not recorded",
-    normal: "UOP >0.5 mL/kg/hr",
-    low_6_12: "UOP <0.5 mL/kg/hr for 6-12 hr",
+    normal: "UOP ≥0.5 mL/kg/hr",
+    low_6_12: "UOP <0.5 mL/kg/hr for 6 to <12 hr",
     low_12: "UOP <0.5 mL/kg/hr for >=12 hr",
     very_low_24: "UOP <0.3 mL/kg/hr for >=24 hr",
     anuria: "Anuria for >=12 hr",
@@ -177,8 +177,7 @@ export interface DerivedUopResult {
 }
 
 // When the user enters a 24-hour UOP volume + weight, derive mL/kg/hr and KDIGO stage.
-// 24-hour collection is already at-or-above the ≥12 h sustained-low threshold (Stage 2)
-// and the ≥24 h sustained-very-low threshold (Stage 3), so categorical mapping simplifies.
+// A full-day average is a signal. It cannot exclude shorter low-output or anuric periods.
 export function deriveUopFrom24h(uop24hMl: string, weightKgStr: string): DerivedUopResult {
   const total = parseNonNegativeNumber(uop24hMl);
   const weight = parsePositiveNumber(weightKgStr);
@@ -187,14 +186,14 @@ export function deriveUopFrom24h(uop24hMl: string, weightKgStr: string): Derived
   }
   const rate = total / weight / 24;
   let stage = 0;
-  if (total === 0) stage = 3;
-  else if (rate < 0.3) stage = 3;
-  else if (rate < 0.5) stage = 2;
+  // Compare the volume at each boundary to avoid repeated division near 0.3.
+  if (total * 10 < 3 * weight * 24) stage = 3;
+  else if (total * 2 < weight * 24) stage = 2;
   const rateStr = rate.toFixed(2).replace(/\.?0+$/, "");
   let label = `UOP ${total.toFixed(0)} mL / 24 h ≈ ${rateStr} mL/kg/hr`;
   if (stage === 3) label += total === 0 ? " (anuria)" : " — meets KDIGO stage 3 UOP";
-  else if (stage === 2) label += " — meets KDIGO stage 2 UOP";
-  else label += " — at or above KDIGO threshold";
+  else if (stage === 2) label += " — stage 2 signal; confirm timed output";
+  else label += " — daily average does not exclude shorter periods of oliguria";
   return { ratePerKgPerHr: rate, totalMl: total, weightKg: weight, stage, label };
 }
 
@@ -262,17 +261,21 @@ export function calculateAkiStage(inputs: Pick<AkiToolInputs, "baselineCr" | "cu
   if (baseline !== null && current !== null) {
     delta = current - baseline;
     ratio = current / baseline;
-    const meetsAkiDefinition = delta >= 0.3 || ratio >= 1.5;
+    // Decimal lab inputs can subtract to just under a cutoff (e.g. 1.4 − 1.1).
+    // Limit tolerance to floating-point noise; never stage on the rounded display.
+    const tolerance = Number.EPSILON * Math.max(1, baseline, current) * 4;
+    const reachesRatio = (multiple: number) => current + tolerance >= multiple * baseline;
+    const meetsAkiDefinition = delta + tolerance >= 0.3 || reachesRatio(1.5);
     creatinineStage = 0;
     if (meetsAkiDefinition) {
       creatinineStage = 1;
-      reasons.push("Creatinine rise meets at least KDIGO stage 1 if timing criteria fit.");
+      reasons.push("Confirm timing: creatinine rise ≥0.3 mg/dL within 48 h or ≥1.5× baseline within 7 days.");
     }
-    if (ratio >= 2) {
+    if (reachesRatio(2)) {
       creatinineStage = 2;
       reasons.push("Creatinine is at least 2x baseline.");
     }
-    if (ratio >= 3 || (current >= 4 && meetsAkiDefinition)) {
+    if (reachesRatio(3) || (current >= 4 && meetsAkiDefinition)) {
       creatinineStage = 3;
       reasons.push("Creatinine meets a stage 3 creatinine signal.");
     }
@@ -280,11 +283,13 @@ export function calculateAkiStage(inputs: Pick<AkiToolInputs, "baselineCr" | "cu
 
   const categoricalUopStage = uopStage(inputs.uop);
   const derivedUop = deriveUopFrom24h(inputs.uop24hVolumeMl, inputs.weightKg);
-  // When a 24-h volume + weight are entered, the derived rate is the higher-resolution signal.
-  const urineStage = derivedUop.stage !== null ? derivedUop.stage : categoricalUopStage;
+  // A 24-hour average can mask 12 hours of anuria. Retain the worst signal.
+  const urineStage = derivedUop.stage === null ? categoricalUopStage
+    : Math.max(derivedUop.stage, categoricalUopStage ?? 0);
   if (derivedUop.stage !== null) {
     reasons.push(`${derivedUop.label}.`);
-  } else if (categoricalUopStage !== null && categoricalUopStage > 0) {
+  }
+  if (categoricalUopStage !== null && categoricalUopStage > 0) {
     reasons.push(`${uopLabel(inputs.uop)}.`);
   }
 
@@ -393,7 +398,9 @@ export function buildAkiAssessment(inputs: AkiToolInputs): AkiAssessmentResult {
   const feureaLow = feurea.value !== null && feurea.value < 35;
   const feureaHigh = feurea.value !== null && feurea.value > 50;
   const derivedUop = deriveUopFrom24h(inputs.uop24hVolumeMl, inputs.weightKg);
-  const uopDescription = derivedUop.stage !== null ? derivedUop.label : uopLabel(inputs.uop);
+  const uopDescription = derivedUop.stage === null ? uopLabel(inputs.uop)
+    : (uopStage(inputs.uop) ?? 0) > derivedUop.stage
+      ? `${uopLabel(inputs.uop)}; ${derivedUop.label}` : derivedUop.label;
   const anyOliguria = ["low_6_12", "low_12", "very_low_24", "anuria"].includes(inputs.uop) || (derivedUop.stage !== null && derivedUop.stage > 0);
   const knownCkd = has(inputs.selectedHistory, "known_ckd");
   const transplantHistory = has(inputs.selectedHistory, "transplant");

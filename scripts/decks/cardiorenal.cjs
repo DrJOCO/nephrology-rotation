@@ -135,7 +135,7 @@ async function build() {
       topic: TOPIC, slideNumber: 5, totalSlides: TOTAL,
       title: "Decongestion — the strategy that works",
       subtitle: "Loop first, sequential nephron blockade if stuck. Watch markers, not just Cr.",
-      source: "DOSE (NEJM 2011). CLOROTIC (JAMA Intern Med 2023). ACC/AHA 2022 HF.",
+      source: "DOSE (NEJM 2011); CLOROTIC (Eur Heart J 2023); ESC 2021; AHA/ACC/HFSA 2022.",
     });
 
     addCard(s, {
@@ -143,12 +143,12 @@ async function build() {
       header: "STEP-UP DIURETICS", body: "",
     });
     s.addText(bulletBlock([
-      { text: "IV loop at 2.5× home oral dose (DOSE)", bold: true, color: PALETTE.primary },
-      "Furosemide 40–80 mg IV q12h or continuous infusion",
-      "Target: ≥ 3 L/24 h UOP; weight down 1–2 kg/day",
-      "If UOP < 100 mL in 2 h → double dose",
-      { text: "Stuck? Add thiazide (metolazone 2.5–10 mg or HCTZ / chlorothiazide) — CLOROTIC: faster decongestion", bold: true },
-      "Add acetazolamide 500 mg IV daily (ADVOR) — augments natriuresis, corrects bicarb rise",
+      { text: "Dose IV loop by prior exposure and response", bold: true, color: PALETTE.primary },
+      "DOSE high-dose arm: 2.5× home total daily loop equivalent",
+      "Individualize fluid goals; reassess BP and congestion",
+      "Check 2-h urine Na and first 6-h urine output; reassess weak response",
+      { text: "Persistent congestion despite adequate loop? Consider thiazide; monitor electrolytes.", bold: true },
+      "ADVOR: IV acetazolamide improved decongestion; monitor renal function",
       "Last: ultrafiltration (NOT first-line; CARRESS-HF)",
     ], { fontSize: 10, paraSpaceAfter: 3 }), {
       x: 0.7, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
@@ -159,13 +159,13 @@ async function build() {
       header: "MARKERS OF EFFECTIVE DECONGESTION", body: "",
     });
     s.addText(bulletBlock([
-      "Daily weight ↓ 0.5–1.5 kg",
-      "Rising hematocrit (hemoconcentration = good)",
+      "Weight decreasing toward euvolemia",
+      "Hematocrit may rise; assess alongside exam",
       "BNP / NT-proBNP trending down",
       "Improving pulmonary exam, saturations, orthopnea",
       "JVP lower; reducing edema",
       "Urine Na > 50 mEq/L within 2 h of loop (good natriuretic response)",
-      { text: "Modest Cr rise OK if all above trending right", bold: true, color: PALETTE.good },
+      { text: "A Cr rise still warrants a perfusion and AKI check", bold: true, color: PALETTE.good },
     ], { fontSize: 10.5, paraSpaceAfter: 4 }), {
       x: 5.4, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
     });
@@ -188,23 +188,23 @@ async function build() {
       ],
       [
         { text: "Cr ↑ 10–30% during active decongestion with weight loss + BNP down", options: { fontFace: FONT.body } },
-        { text: "Hemodynamic; often protective", options: { italic: true, color: PALETTE.good } },
-        "CONTINUE diuresis; do NOT hold ACEi/ARB",
+        { text: "May be hemodynamic", options: { italic: true, color: PALETTE.good } },
+        "Continue if still congested and perfused; monitor",
       ],
       [
         { text: "Cr ↑ with weight UP, worsening exam, rising BNP", options: { fontFace: FONT.body } },
-        { text: "Inadequate decongestion → worse perfusion", options: { italic: true, color: PALETTE.accent } },
-        "ESCALATE diuretics (sequential blockade)",
+        { text: "Reassess congestion and perfusion", options: { italic: true, color: PALETTE.accent } },
+        "Optimize loop if perfused and congested",
       ],
       [
         { text: "Cr ↑ with hypotension, oliguria, lactate up", options: { fontFace: FONT.body } },
         { text: "Low output / shock", options: { italic: true, color: PALETTE.danger } },
-        "Reduce diuresis; consider inotropes, cath lab",
+        "Urgent hemodynamic and shock evaluation",
       ],
       [
         { text: "Cr ↑ > 30%, abrupt, bland UA", options: { fontFace: FONT.body } },
-        { text: "Over-diuresis / prerenal", options: { italic: true, color: PALETTE.warn } },
-        "Pause loop, gentle albumin or NS, reassess volume",
+        { text: "Cause not clear from Cr alone", options: { italic: true, color: PALETTE.warn } },
+        "Recheck volume, BP and other causes before fluids",
       ],
       [
         { text: "Cr ↑ + active sediment / proteinuria", options: { fontFace: FONT.body } },
@@ -238,8 +238,8 @@ async function build() {
       ],
       [
         { text: "ACEi / ARB / angiotensin-neprilysin inhibitor (ARNi)", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "Continue through 20–30% Cr rise; essential in HFrEF + CKD",
-        "K+ > 5.5 after binder, symptomatic hypotension, pregnancy",
+        "Continue if tolerated; monitor K and kidney function",
+        "Symptomatic hypotension, uncontrolled high K, pregnancy",
       ],
       [
         { text: "Beta-blocker (HFrEF)", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
@@ -247,14 +247,14 @@ async function build() {
         "Severe bradycardia; cardiogenic shock",
       ],
       [
-        { text: "MRA (spiro / epler) — HFrEF / heart failure with preserved ejection fraction (HFpEF)", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "eGFR ≥ 30, K+ ≤ 5.0. Monitor q1–2 wk after start",
-        "K+ > 5.5; severe CKD without binder",
+        { text: "Steroidal MRA (HFrEF)", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
+        "Start if eGFR >30 and K <5.0; monitor closely",
+        "Stop if K cannot be kept <5.5",
       ],
       [
         { text: "SGLT2i", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "Start at eGFR ≥ 20 (DAPA-HF, EMPEROR); continue to KRT",
-        "Acute illness, DKA risk in T1DM",
+        "Once stable: empagliflozin studied to eGFR 20; start dapagliflozin at ≥25",
+        "Critical illness, prolonged fasting or DKA risk",
       ],
       [
         { text: "Finerenone (DKD)", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
@@ -291,7 +291,7 @@ async function build() {
         { text: "Year", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary }, align: "center" } },
         { text: "Takeaway", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary } } },
       ],
-      ["DOSE",           "2011", "Low-dose vs high-dose loops, bolus vs continuous — high-dose = better decongestion, similar AKI."],
+      ["DOSE",           "2011", "High-dose loop: more fluid loss and transient renal worsening; no primary endpoint benefit."],
       ["CARRESS-HF",     "2012", "Ultrafiltration NOT superior to stepped diuretics; more AEs. Diuretics first-line."],
       ["CLOROTIC",       "2023", "Add HCTZ to IV loop → faster decongestion and weight loss in ADHF."],
       ["ADVOR",          "2022", "Add IV acetazolamide to loop → greater natriuresis and decongestion."],
@@ -340,12 +340,12 @@ async function build() {
       header: "DO INSTEAD", headerColor: PALETTE.good, body: "",
     });
     s.addText(bulletBlock([
-      "Decongest if weight / BNP improving",
-      "Accept Cr ↑ up to 30% on RAAS",
+      "Treat residual congestion if perfused",
+      "Review BP, K and kidney trajectory",
       "Assess JVP + POCUS IVC",
       "Escalate: loop → thiazide → acetazolamide",
-      "K+ weekly on MRA; binder if > 5",
-      "SGLT2i when eGFR ≥ 20 and stable",
+      "Monitor K and eGFR on MRA",
+      "Start SGLT2i when stable; check label",
       "POCUS / CVP to distinguish shock",
     ], { fontSize: 12, paraSpaceAfter: 7 }), {
       x: 5.4, y: 1.9, w: 4.1, h: 3.0, margin: 0, valign: "top",
@@ -357,15 +357,15 @@ async function build() {
   // Clinical case — question
   addCaseQuestionSlide(pres, {
     topic: TOPIC, slideNumber: 10, totalSlides: TOTAL,
-    vignette: "A 66-year-old man with HFrEF (EF 25%) and CKD 3a admitted with ADHF. On furosemide 40 mg PO daily at home, now on 80 mg IV q12h. Day 3: weight down 4 kg, BNP down from 2800 → 1400, crackles improving, hematocrit up from 36 → 40. Cr rose 1.5 → 1.9 (27% increase). Team wants to hold lisinopril, stop furosemide, give albumin.",
+    vignette: "A 66-year-old man with HFrEF (EF 25%) and CKD 3a admitted with ADHF. On furosemide 40 mg PO daily at home, now on 80 mg IV q12h. Day 3: weight down 4 kg, BNP down from 2800 → 1400, crackles improving, hematocrit up from 36 → 40. Cr rose 1.5 → 1.9 (27% increase). JVP still elevated; BP and potassium stable, extremities warm. Team wants to hold lisinopril, stop furosemide, give albumin.",
     question: "Is this acute kidney injury that needs volume? What do you recommend?",
   });
 
   // Clinical case — answer
   addCaseAnswerSlide(pres, {
     topic: TOPIC, slideNumber: 11, totalSlides: TOTAL,
-    answer: "No — this is hemodynamic Cr rise during effective decongestion. Continue loop diuretic, continue lisinopril. Add acetazolamide or metolazone only if diuresis stalls.",
-    teaching: "Rising Cr during active decongestion (weight down, BNP down, rising hct, improving exam) is usually benign and often PROTECTIVE. Stopping diuretics and 'protecting the kidneys' with saline causes reaccumulation of congestion and worse outcomes. Accept Cr rise of 20-30% on ACEi/ARB — it reflects hemodynamic adaptation, not injury. When truly stuck: sequential nephron blockade — add thiazide (CLOROTIC) or acetazolamide (ADVOR). UF is NOT first-line (CARRESS-HF). Start SGLT2i in HFrEF + CKD: dapagliflozin 10 mg (DAPA-HF) or empagliflozin (EMPEROR-Reduced) — down to eGFR 20.",
+    answer: "No reflex fluid bolus. He is improving but still congested and well perfused. Continue monitored diuresis, review lisinopril tolerance and reassess for other AKI causes.",
+    teaching: "A creatinine rise may be functional during decongestion, but weight loss and falling BNP cannot exclude injury. Follow urine output, BP, volume exam, electrolytes and kidney function. Reassess promptly for hypotension, oliguria or an accelerating rise. The 30% rule after starting or titrating ACEi/ARB is not a fluid trigger. If congestion persists despite adequate loop dosing, consider sequential blockade with close monitoring. Ultrafiltration is not routine first-line therapy.",
   });
 
   // 11. References
@@ -381,8 +381,8 @@ async function build() {
       trials: [
         "DOSE — NEJM 2011",
         "CARRESS-HF — NEJM 2012",
-        "CLOROTIC — JAMA IM 2023",
-        "ADVOR — NEJM 2022",
+        "CLOROTIC — Eur Heart J 2023",
+        "ADVOR — NEJM 2022; renal analysis, Eur Heart J 2023",
         "DAPA-HF — NEJM 2019",
         "EMPEROR-Reduced — NEJM 2020",
         "EMPEROR-Preserved — NEJM 2021",

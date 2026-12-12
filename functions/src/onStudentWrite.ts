@@ -22,19 +22,10 @@ export function studentCountDelta(existedBefore: boolean, existsAfter: boolean):
   return 0;
 }
 
-// Core aggregate update, decoupled from the trigger wrapper so it can be tested
-// against a fake Firestore without booting an emulator. Clamps the count at 0
-// (a stored count can drift, e.g. a delete processed before its create) and
-// no-ops when the rotation doc is gone.
-//
-// Seeding: a rotation that predates this function's deploy (e.g. a live
-// cohort with students already enrolled) has no studentCount field. Applying
-// the ±1 delta to a base of 0 would persist a WRONG count — and once the
-// field exists, the client's missing-field fallback can no longer correct it.
-// So the first write for such a rotation counts the students collection
-// inside the transaction instead; the trigger fires after the student doc
-// write, so the collection size already reflects it and the delta must NOT
-// be applied on top.
+// Firestore can deliver creates/deletes twice or in either order. For a
+// small rotation, recount membership on those transitions (and first seed)
+// rather than applying a non-idempotent delta. Routine progress updates keep
+// the constant-cost path. The activity clock must not regress on replay.
 export async function applyStudentAggregate(
   firestore: Firestore,
   code: string,
@@ -49,13 +40,17 @@ export async function applyStudentAggregate(
     if (!rotationSnap.exists) return;
 
     const prev = rotationSnap.get("studentCount");
-    const next = typeof prev === "number" && prev >= 0
-      ? Math.max(0, prev + delta)
+    const next = delta === 0 && typeof prev === "number" && prev >= 0
+      ? prev
       : (await tx.get(rotationRef.collection("students"))).size;
+
+    const last = rotationSnap.get("lastStudentActivityAt");
+    const activity = typeof last === "string" && Date.parse(last) > Date.parse(nowIso) ? last : nowIso;
+    if (prev === next && last === activity) return;
 
     tx.update(rotationRef, {
       studentCount: next,
-      lastStudentActivityAt: nowIso,
+      lastStudentActivityAt: activity,
     });
   });
 }
@@ -69,9 +64,7 @@ export const onStudentWrite = onDocumentWritten(
       event.data?.after.exists ?? false,
     );
     try {
-      // Transaction (inside applyStudentAggregate) so two concurrent student
-      // writes can't lose an increment.
-      await applyStudentAggregate(db, code, delta, new Date().toISOString());
+      await applyStudentAggregate(db, code, delta, new Date(event.time).toISOString());
     } catch (err) {
       logger.error("onStudentWrite aggregate update failed", { code, err });
     }

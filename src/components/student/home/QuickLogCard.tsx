@@ -1,3 +1,4 @@
+import PracticeConsultButton from "../PracticeConsultButton";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { T, COMMON_PATIENT_TOPICS, TOPICS } from "../../../data/constants";
@@ -67,6 +68,7 @@ export default function QuickLogCard({
     // An undo means the tap was unwanted, not a repeat — let the student
     // deliberately re-log the same topic right away.
     if (confirm) clearQuickLogGuard(confirm.topic);
+    setLockedTopic(null);
     onUndo?.();
   };
 
@@ -101,13 +103,14 @@ export default function QuickLogCard({
           <div style={{ fontSize: 13, color: T.success, fontWeight: 600, lineHeight: 1.4 }}>
             {confirm.topic} logged ✓ — {confirmSummary}
           </div>
-          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
             {onUndo && undoOffered && (
               <button onClick={handleUndo}
                 style={{ background: "none", border: `1px solid ${T.success}`, color: T.success, cursor: "pointer", fontSize: 13, fontWeight: 700, borderRadius: 8, padding: "6px 12px", minHeight: 36 }}>
                 Undo
               </button>
             )}
+            <PracticeConsultButton topic={confirm.topic} navigate={navigate} />
             <button onClick={onDismissConfirm} aria-label="Dismiss confirmation"
               style={{ background: "none", border: "none", color: T.success, cursor: "pointer", fontSize: 16, minWidth: 36, minHeight: 36 }}>
               ×

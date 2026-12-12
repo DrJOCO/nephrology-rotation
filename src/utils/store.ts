@@ -30,9 +30,10 @@ export interface RotationInfo {
 
 // Outcome of a student-doc write: "applied" = Firestore confirmed it,
 // "queued" = offline or failed and parked in the pending-sync queue,
+// "unsaved" = only in this tab until storage or network recovers,
 // "skipped" = nothing was written (no rotation code, or the clobber guard
 // found every field superseded by newer remote data).
-export type StudentWriteStatus = "applied" | "queued" | "skipped";
+export type StudentWriteStatus = "applied" | "queued" | "unsaved" | "skipped";
 export interface StudentWriteResult {
   status: StudentWriteStatus;
   // The updatedAt actually persisted — the merge's fresh stamp when the
@@ -193,11 +194,19 @@ function isPendingSyncItemShaped(value: unknown): value is PendingSyncItem {
   return isPlainObject(value) && typeof value.kind === "string" && typeof value.rotationCode === "string";
 }
 
+// If the browser can't persist a change, keep it in this tab and keep the
+// sync loop alive. Never let "queued" imply a failed local write is durable.
+// A shadow remains authoritative until the next successful save or flush.
+let volatileQueue: PendingSyncItem[] | null = null;
+let volatileBase: string | null | undefined;
 function readPendingSyncQueue(): PendingSyncItem[] {
+  if (volatileQueue) return volatileQueue.slice();
   let raw: string | null = null;
   try {
     raw = localStorage.getItem(PENDING_SYNC_KEY);
+    volatileBase = raw;
   } catch (error) {
+    volatileBase = undefined;
     console.warn(`Failed to read ${PENDING_SYNC_KEY}:`, error);
     return [];
   }
@@ -235,9 +244,29 @@ function stashCorruptPendingSyncQueue(raw: string, reason: string): void {
   }
 }
 
-function writePendingSyncQueue(queue: PendingSyncItem[]): void {
-  writeJson(PENDING_SYNC_KEY, queue);
+function writePendingSyncQueue(queue: PendingSyncItem[]): boolean {
+  try {
+    // Another tab may have written to storage during our quota failure.
+    // Never overwrite that backlog: finish this tab's sync, then pick it up.
+    if (volatileQueue !== null || volatileBase === undefined) {
+      const disk = localStorage.getItem(PENDING_SYNC_KEY);
+      if (disk !== (volatileBase ?? null)) {
+        if (queue.length > 0) throw new Error("Previous queue needs reconciliation");
+        volatileQueue = null;
+        emitPendingSyncChanged(readPendingSyncQueue());
+        return false;
+      }
+    }
+    const encoded = JSON.stringify(queue);
+    localStorage.setItem(PENDING_SYNC_KEY, encoded);
+    volatileBase = encoded;
+    volatileQueue = null;
+  } catch (error) {
+    volatileQueue = queue.slice();
+    console.warn("Pending changes could not be persisted.", error);
+  }
   emitPendingSyncChanged(queue);
+  return volatileQueue === null;
 }
 
 function sameQueueScope(a: PendingSyncItem, b: PendingSyncItem): boolean {
@@ -250,12 +279,11 @@ function sameQueueScope(a: PendingSyncItem, b: PendingSyncItem): boolean {
   return false;
 }
 
-function queuePendingSync(item: PendingSyncItem): void {
+function queuePendingSync(item: PendingSyncItem): boolean {
   const queue = readPendingSyncQueue();
   const existingIndex = queue.findIndex((queued) => sameQueueScope(queued, item));
   if (existingIndex === -1) {
-    writePendingSyncQueue([...queue, item]);
-    return;
+    return writePendingSyncQueue([...queue, item]);
   }
 
   const existing = queue[existingIndex];
@@ -273,7 +301,7 @@ function queuePendingSync(item: PendingSyncItem): void {
 
   const nextQueue = queue.slice();
   nextQueue[existingIndex] = merged;
-  writePendingSyncQueue(nextQueue);
+  return writePendingSyncQueue(nextQueue);
 }
 
 // Serialized snapshot of the queue entry for `item`'s scope, captured BEFORE
@@ -477,16 +505,34 @@ async function readFlushRemoteDoc(
   return isPlainObject(data) ? data : null;
 }
 
-// True when an admin deleted this student (tombstone doc present). Only read
-// in the doc-missing case, so the common write path costs no extra reads.
-async function readStudentTombstone(
+// Keep the read, conflict decision and write together. Firestore can rerun this
+// callback if another device commits before us. Don't settle the queue, update
+// local caches or signal removal until a transaction has actually completed.
+async function commitStudentProgress(
   fs: FirebaseModules["fs"],
   db: FirebaseModules["db"],
-  code: string,
-  studentId: string,
-): Promise<boolean> {
-  const snap = await fs.getDoc(fs.doc(db, "rotations", code, "studentTombstones", studentId));
-  return snap.exists();
+  item: Extract<PendingSyncItem, { kind: "setStudentData" }>,
+) {
+  const { rotationCode: code, studentId } = item;
+  const ref = fs.doc(db, "rotations", code, "students", studentId);
+  const original = withoutLegacyLoginPin(item.data);
+  const base = typeof item.updatedAt === "string" ? item.updatedAt : "";
+  const result = await fs.runTransaction(db, async tx => {
+    const snapshot = await tx.get(ref);
+    const remote = snapshot.data();
+    if (!snapshot.exists()) {
+      const removed = await tx.get(fs.doc(db, "rotations", code, "studentTombstones", studentId));
+      if (removed.exists()) return { removed: true, payload: null };
+    }
+    const payload = remote && isNewerTimestamp(remote.updatedAt, base)
+      ? mergeStudentFlushPayload(remote, original)
+      : original;
+    if (Object.keys(payload).length === 0) return { removed: false, payload: null };
+    tx.set(ref, { ...payload, loginPin: fs.deleteField() }, { merge: true });
+    return { removed: false, payload, merged: payload !== original };
+  });
+  if (result.merged) captureEvent("sync.clobber-guard-merge", { fieldCount: Object.keys(original).length });
+  return result;
 }
 
 function emitStudentRemoved(code: string, studentId: string): void {
@@ -722,7 +768,8 @@ async function flushPendingSyncQueue(): Promise<number> {
   if (queue.length === 0) return 0;
 
   if (typeof navigator !== "undefined" && !navigator.onLine) {
-    emitPendingSyncChanged(queue);
+    if (volatileQueue) writePendingSyncQueue(queue);
+    else emitPendingSyncChanged(queue);
     return queue.length;
   }
 
@@ -749,10 +796,8 @@ async function flushPendingSyncQueue(): Promise<number> {
         }
         await fs.updateDoc(fs.doc(db, "rotations", item.rotationCode), { [field]: item.data });
       } else if (item.kind === "setStudentData") {
-        let payload = withoutLegacyLoginPin(item.data);
-        const studentRef = fs.doc(db, "rotations", item.rotationCode, "students", item.studentId);
-        const remote = await readFlushRemoteDoc(fs, studentRef);
-        if (!remote && await readStudentTombstone(fs, db, item.rotationCode, item.studentId)) {
+        const result = await commitStudentProgress(fs, db, item);
+        if (result.removed) {
           // An admin deleted this student while this device was offline —
           // flushing would resurrect the doc (this was the documented gap the
           // live listener couldn't cover). Drop the payload, purge the
@@ -762,15 +807,6 @@ async function flushPendingSyncQueue(): Promise<number> {
           emitStudentRemoved(item.rotationCode, item.studentId);
           captureEvent("sync.tombstone-hit", { kind: item.kind });
           continue;
-        }
-        // Legacy queue items may lack updatedAt ("" here) — treat them as
-        // stale so the merge guard protects whatever remote already has.
-        if (remote && isNewerTimestamp(remote.updatedAt, typeof item.updatedAt === "string" ? item.updatedAt : "")) {
-          captureEvent("sync.clobber-guard-merge", { fieldCount: Object.keys(payload).length });
-          payload = mergeStudentFlushPayload(remote, payload);
-        }
-        if (Object.keys(payload).length > 0) {
-          await fs.setDoc(studentRef, { ...payload, loginPin: fs.deleteField() }, { merge: true });
         }
       } else if (item.kind === "setTeamSnapshot") {
         const teamRef = fs.doc(db, "rotations", item.rotationCode, "team", item.studentId);
@@ -911,8 +947,7 @@ const store = {
     }
     const queued: PendingSyncItem = { kind: "setShared", rotationCode, key, data: safeValue, updatedAt: new Date().toISOString() };
     if (typeof navigator !== "undefined" && !navigator.onLine) {
-      queuePendingSync(queued);
-      return { applied: false, queued: true };
+      return { applied: false, queued: queuePendingSync(queued) };
     }
     try {
       const priorQueued = readQueuedSyncSnapshot(queued);
@@ -943,8 +978,7 @@ const store = {
       return { applied: false, queued: false };
     } catch (e) {
       console.warn("Firestore setShared failed, queueing for retry:", e);
-      queuePendingSync(queued);
-      return { applied: false, queued: true };
+      return { applied: false, queued: queuePendingSync(queued) };
     }
   },
 
@@ -982,6 +1016,9 @@ const store = {
   },
   getRotationCode(): string | null {
     return rotationCode;
+  },
+  hasUnsavedChanges(): boolean {
+    return !previewMode && !!volatileQueue?.length;
   },
   getPendingSyncCount(): number {
     // The preview session never queues; surface 0 rather than the admin
@@ -1161,7 +1198,8 @@ const store = {
     if (previewMode) return () => {};
     if (!rotationCode || !studentId) return () => {};
     let unsub: (() => void) | null = null;
-    let sawDoc = false;
+    let sawServerDoc = false;
+    let cancelled = false;
     const code = rotationCode;
     // The doc cache proves this student synced before. If the FIRST snapshot
     // already says the doc is gone, the delete happened while this device was
@@ -1170,19 +1208,25 @@ const store = {
     const hadPriorSync = !!readJson(studentDocCacheKey(code, studentId));
     let checkedColdStartTombstone = false;
     getFirebase().then(({ db, fs }) => {
-      unsub = fs.onSnapshot(fs.doc(db, "rotations", code, "students", studentId), (snap) => {
+      if (cancelled) return;
+      unsub = fs.onSnapshot(fs.doc(db, "rotations", code, "students", studentId), { includeMetadataChanges: true }, (snap) => {
+        if (cancelled) return;
+        const serverConfirmed = !snap.metadata.fromCache && !snap.metadata.hasPendingWrites;
         if (snap.exists()) {
-          sawDoc = true;
+          if (serverConfirmed) sawServerDoc = true;
           cacheStudentDoc(code, studentId, snap.data());
           callback(snap.data());
-        } else if (sawDoc) {
-          sawDoc = false;
+        } else if (!serverConfirmed) {
+          // A cache miss or a rolled-back optimistic enrollment is not a removal.
+          return;
+        } else if (sawServerDoc) {
+          sawServerDoc = false;
           onRemoved?.();
         } else if (hadPriorSync && !checkedColdStartTombstone) {
           checkedColdStartTombstone = true;
-          readStudentTombstone(fs, db, code, studentId)
-            .then((tombstonePresent) => {
-              if (tombstonePresent) onRemoved?.();
+          fs.getDoc(fs.doc(db, "rotations", code, "studentTombstones", studentId))
+            .then((tombstone) => {
+              if (!cancelled && tombstone.exists()) onRemoved?.();
             })
             .catch((err) => console.warn("Cold-start tombstone check failed:", err));
         }
@@ -1190,7 +1234,7 @@ const store = {
         console.warn("Student data listener error:", err);
       });
     });
-    return () => { unsub?.(); };
+    return () => { cancelled = true; unsub?.(); };
   },
 
   // ─── Write student data to Firestore directly ────────────────────
@@ -1214,44 +1258,34 @@ const store = {
       updatedAt: options ? options.baseUpdatedAt ?? "" : new Date().toISOString(),
     };
     if (typeof navigator !== "undefined" && !navigator.onLine) {
-      queuePendingSync(queued);
-      return { status: "queued", updatedAt: null };
+      return { status: queuePendingSync(queued) ? "queued" : "unsaved", updatedAt: null };
     }
     try {
       const priorQueued = readQueuedSyncSnapshot(queued);
       const { db, fs } = await getFirebase();
-      const studentRef = fs.doc(db, "rotations", rotationCode, "students", studentId);
       if (options) {
-        const remote = await readFlushRemoteDoc(fs, studentRef);
-        if (!remote) {
-          // Doc missing: one extra read distinguishes "never synced" (proceed
-          // as a first write) from "admin deleted this student" (tombstone) —
-          // a tombstoned device must stop cleanly, not resurrect the doc or
-          // park the payload in the queue to fail forever.
-          if (await readStudentTombstone(fs, db, rotationCode, studentId)) {
-            discardQueuedStudentSyncItems(rotationCode, studentId);
-            emitStudentRemoved(rotationCode, studentId);
-            return { status: "skipped", updatedAt: null };
-          }
-        } else if (isNewerTimestamp(remote.updatedAt, options.baseUpdatedAt ?? "")) {
-          payload = mergeStudentFlushPayload(remote, payload);
-          if (Object.keys(payload).length === 0) {
-            // Every queued field was superseded by newer remote data — the
-            // original payload's fields are settled even though nothing was
-            // written.
-            settleQueuedSync(queued, priorQueued);
-            return { status: "skipped", updatedAt: null };
-          }
-          cacheStudentDoc(rotationCode, studentId, payload);
+        const result = await commitStudentProgress(fs, db, queued);
+        if (result.removed) {
+          discardQueuedStudentSyncItems(queued.rotationCode, studentId);
+          emitStudentRemoved(queued.rotationCode, studentId);
+          return { status: "skipped", updatedAt: null };
         }
+        if (!result.payload) {
+          settleQueuedSync(queued, priorQueued);
+          return { status: "skipped", updatedAt: null };
+        }
+        payload = result.payload;
+        cacheStudentDoc(queued.rotationCode, studentId, payload);
+      } else {
+        // Intentional profile/admin overrides have no student snapshot base.
+        const studentRef = fs.doc(db, "rotations", queued.rotationCode, "students", studentId);
+        await fs.setDoc(studentRef, { ...payload, loginPin: fs.deleteField() }, { merge: true });
       }
-      await fs.setDoc(studentRef, { ...payload, loginPin: fs.deleteField() }, { merge: true });
       settleQueuedSync(queued, priorQueued);
       return { status: "applied", updatedAt: typeof payload.updatedAt === "string" ? payload.updatedAt : null };
     } catch (e) {
       console.warn("setStudentData failed, queueing for retry:", e);
-      queuePendingSync(queued);
-      return { status: "queued", updatedAt: null };
+      return { status: queuePendingSync(queued) ? "queued" : "unsaved", updatedAt: null };
     }
   },
 
@@ -1304,18 +1338,18 @@ const store = {
   },
 
   // ─── Read student data from Firestore (for login/restore) ────────
-  async getStudentData(studentId: string): Promise<FirestoreData | null> {
-    if (!rotationCode) return null;
+  async getStudentData(studentId: string, code = rotationCode): Promise<FirestoreData | null> {
+    if (!code || !studentId) return null;
     try {
       const { db, fs } = await getFirebase();
-      const snap = await fs.getDoc(fs.doc(db, "rotations", rotationCode, "students", studentId));
+      const snap = await fs.getDoc(fs.doc(db, "rotations", code, "students", studentId));
       if (!snap.exists()) return null;
       const data = snap.data();
-      cacheStudentDoc(rotationCode, studentId, data);
+      cacheStudentDoc(code, studentId, data);
       return data;
     } catch (e) {
       console.warn("getStudentData failed:", e);
-      return readJson<FirestoreData>(studentDocCacheKey(rotationCode, studentId));
+      return readJson<FirestoreData>(studentDocCacheKey(code, studentId));
     }
   },
 
@@ -1356,6 +1390,36 @@ const store = {
     } catch (error) {
       console.warn("setStudentAssignment failed:", error);
     }
+  },
+
+  // Cleanup must not interpret read failure, latency-compensated data or
+  // stale cache as evidence that no sensitive entries remain.
+  async readCleanupRoster(code: string): Promise<FirestoreData[]> {
+    if (previewMode || !code || rotationCode !== code) throw new Error("Rotation unavailable");
+    const { db, fs } = await getFirebase();
+    const roster = await fs.getDocsFromServer(fs.collection(db, "rotations", code, "students"));
+    if (roster.metadata.hasPendingWrites) throw new Error("Wait for local changes to sync");
+    return roster.docs.map(doc => ({ ...doc.data(), studentId: doc.id }));
+  },
+
+  // A cleanup is never sent to the offline queue. Use one transaction for
+  // the cohort: verify every input before staging even the first update.
+  async commitPatientCleanup(code: string, plans: ReadonlyArray<{
+    studentId: string; expectedPatients: string; patients: unknown[];
+  }>, nowIso: string): Promise<void> {
+    if (previewMode || !code || rotationCode !== code) throw new Error("Rotation unavailable");
+    const { db, fs } = await getFirebase();
+    const refs = plans.map(plan => fs.doc(db, "rotations", code, "students", plan.studentId));
+    await fs.runTransaction(db, async tx => {
+      const snapshots = await Promise.all(refs.map(ref => tx.get(ref)));
+      if (previewMode || rotationCode !== code || snapshots.some((snap, i) =>
+        !snap.exists() || JSON.stringify(snap.data()?.patients) !== plans[i].expectedPatients)) {
+        throw new Error("Consult data changed; refresh the backup");
+      }
+      plans.forEach((plan, i) => {
+        tx.update(refs[i], { patients: plan.patients, updatedAt: nowIso });
+      });
+    });
   },
 
   // ─── Read all students for any rotation (historical analytics) ──

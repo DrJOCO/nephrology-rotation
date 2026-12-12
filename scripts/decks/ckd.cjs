@@ -137,10 +137,10 @@ async function build() {
         title: "ACEi / ARB",
         color: PALETTE.primary,
         items: [
-          "First-line for UACR > 30",
+          "Albuminuric CKD: assess eligibility",
           "Max tolerated dose",
-          "Accept Cr ↑ up to 30%",
-          "Hold if K > 5.5",
+          "Check Cr and K in 2–4 weeks",
+          "Assess and treat hyperkalemia",
           "RENAAL, IDNT, Captopril, AASK",
         ],
       },
@@ -148,8 +148,8 @@ async function build() {
         title: "SGLT2 INHIBITOR",
         color: PALETTE.good,
         items: [
-          "Dapa or empa 10 mg daily",
-          "Start at eGFR ≥ 20; continue to KRT",
+          "Empa or dapa for eligible CKD",
+          "Empa: eGFR ≥20; dapa: ≥25 (US)",
           "Benefit independent of DM",
           "Expect eGFR dip ~4 mL/min",
           "DAPA-CKD, EMPA-KIDNEY, CREDENCE",
@@ -162,7 +162,7 @@ async function build() {
           "Non-steroidal MRA; T2DM + albuminuric CKD",
           "10 mg if eGFR 25–<60; 20 mg if ≥60",
           "K+ ≤ 5.0 at start",
-          "Additive to ACEi/ARB + SGLT2i",
+          "Check K at baseline and week 4",
           "FIDELIO, FIGARO",
         ],
       },
@@ -170,7 +170,7 @@ async function build() {
         title: "GLP-1 RA",
         color: PALETTE.secondary,
         items: [
-          "Semaglutide 1.0 mg SQ weekly",
+          "Semaglutide: titrate as tolerated",
           "T2DM + CKD with CV/kidney risk",
           "Weight loss bonus",
           "FLOW (2024) — 24% RRR",
@@ -244,12 +244,12 @@ async function build() {
       header: "MEASUREMENT MATTERS", body: "",
     });
     s.addText(bulletBlock([
-      "Use attended automated office BP (AOBP) when possible",
+      "Use a validated automated office device with standardized technique",
       "Home BP: AM + PM, 2 readings each, 1 min apart",
       "Correct cuff size; arm at heart level; quiet 5 min",
       "White-coat HTN is real — home/ambulatory BP catches it",
       "Masked HTN: normal in clinic, elevated at home",
-      { text: "'120' target was derived from AOBP in SPRINT — not routine office BP", bold: true, color: PALETTE.primary },
+      { text: "SPRINT used standardized BP, with staff attendance varying by site. Do not use a fixed conversion to routine readings.", bold: true, color: PALETTE.primary },
     ], { fontSize: 11, paraSpaceAfter: 5 }), {
       x: 0.7, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
     });
@@ -288,12 +288,12 @@ async function build() {
       ],
       [
         { text: "Anemia", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "Hgb, ferritin, TSAT (q6–12 mo stage 3+)",
-        "Iron if ferritin < 100 (TSAT < 40%) or ferritin 100–300 with TSAT < 25%. ESA after iron by shared decision (~Hb 8.5–10); keep Hb < 11.5 (KDIGO 2026).",
+        "Hb, ferritin, TSAT: at least yearly in G3, twice yearly in G4, and q3 mo in G5 or dialysis",
+        "Non-HD CKD or PD: iron if ferritin <100 ng/mL with TSAT <40%, or ferritin ≥100 and <300 with TSAT <25%. Individualize ESA initiation; target Hb <11.5 g/dL on ESA in adults (KDIGO 2026).",
       ],
       [
         { text: "CKD-MBD", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "Ca, PO4, PTH, 25-OH D (q6–12 mo stage 3b+)",
+        "Ca, PO4 and PTH from G3a; frequency follows stage, values and trends",
         "Treat persistent hyperphosphatemia with diet ± binders. Cholecalciferol for low 25-OH D. Reserve calcitriol/paricalcitol for severe progressive 2° HPT in G4–G5.",
       ],
       [
@@ -304,12 +304,12 @@ async function build() {
       [
         { text: "Hyperkalemia", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
         "BMP q visit; symptoms; diet hx",
-        "Diet first. Binder (SZC, patiromer) lets you keep RAAS (AMBER). Avoid Kayexalate.",
+        "Review contributors; consider a potassium binder for persistent hyperkalemia to support indicated RAAS therapy. Emergencies need separate treatment.",
       ],
       [
         { text: "CVD risk", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
         "Lipid panel, HbA1c, smoking",
-        "Statin in most CKD (SHARP — not in dialysis). ASA if ASCVD. BP to target. Smoking cessation.",
+        "Use statin-based therapy in eligible non-dialysis CKD; do not routinely start it on dialysis. Consider continuation if already taking it.",
       ],
     ];
 
@@ -376,15 +376,15 @@ async function build() {
         { text: "Year", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary }, align: "center" } },
         { text: "Takeaway", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary } } },
       ],
-      ["RENAAL",       "2001", "Losartan ↓ ESRD/doubling Cr 25–28% in T2DM nephropathy."],
+      ["RENAAL",       "2001", "Losartan ↓ Cr doubling / ESKD / death composite 16%."],
       ["IDNT",         "2001", "Irbesartan — renoprotection independent of BP lowering."],
       ["ONTARGET",     "2008", "Dual RAAS (ACEi+ARB) → harm, more hyperK and AKI."],
       ["SPRINT",       "2015", "Intensive SBP < 120 ↓ CV events 25% (non-diabetic)."],
-      ["CREDENCE",     "2019", "Canagliflozin ↓ kidney failure 30% in DKD."],
-      ["DAPA-CKD",     "2020", "Dapagliflozin ↓ kidney failure 39% (incl. non-DM)."],
-      ["EMPA-KIDNEY",  "2023", "Empagliflozin ↓ CKD progression 28% across broad eGFR."],
-      ["FIDELIO-DKD",  "2020", "Finerenone ↓ CKD progression 18% in T2DM on max RAAS."],
-      ["FLOW",         "2024", "Semaglutide ↓ kidney disease progression 24% in T2DM + CKD."],
+      ["CREDENCE",     "2019", "Canagliflozin ↓ kidney/CV composite 30%."],
+      ["DAPA-CKD",     "2020", "Dapagliflozin ↓ kidney/CV composite 39% (incl. non-DM)."],
+      ["EMPA-KIDNEY",  "2023", "Empagliflozin ↓ CKD progression or CV death 28%."],
+      ["FIDELIO-DKD",  "2020", "Finerenone ↓ kidney composite 18% in T2DM on max RAAS."],
+      ["FLOW",         "2024", "Semaglutide ↓ kidney/CV composite 24% in T2DM + CKD."],
     ];
 
     s.addTable(rows, {

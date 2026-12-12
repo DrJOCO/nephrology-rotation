@@ -131,7 +131,7 @@ async function build() {
       "Back supported, arm at heart level, uncovered",
       "No talking during measurement",
       "Average 2 readings at least 1 min apart",
-      { text: "Automated office BP (AOBP) = unattended, automated; most aligned with SPRINT", bold: true, color: PALETTE.primary },
+      { text: "SPRINT standardized automated BP measurement; staff attendance varied across sites.", bold: true, color: PALETTE.primary },
     ], { fontSize: 10.5, paraSpaceAfter: 5 }), {
       x: 0.7, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
     });
@@ -332,8 +332,9 @@ async function build() {
       ],
       ["ALLHAT",       "2002", "Chlorthalidone as good as ACEi or CCB for HTN — cheaper first-line option."],
       ["HOPE",         "2000", "Ramipril ↓ CV events in high-risk non-HTN patients — BP-independent benefit."],
-      ["ACCORD-BP",    "2010", "Intensive BP (< 120) in T2DM — no CV benefit, more AE. Called SPRINT into question."],
-      ["SPRINT",       "2015", "SBP < 120 (by AOBP) ↓ CV 25% and mortality 27% vs < 140 in non-DM high-risk."],
+      ["ACCORD-BP",    "2010", "T2DM: no significant reduction in the primary CV composite; more treatment-related serious adverse events."],
+      ["SPRINT",       "2015", "Standardized SBP <120 vs <140 reduced major CV events 25% and mortality 27% in high-risk adults without diabetes."],
+      ["BPROAD",       "2025", "SBP <120 vs <140 reduced major CV events (HR 0.79) in high-risk T2DM; assess tolerability."],
       ["PATHWAY-2",    "2015", "Spironolactone > bisoprolol, doxazosin for resistant HTN. NNT = 4."],
       ["HOT",          "1998", "DBP target: < 80 = < 85 = < 90 in most, but DM benefited from < 80."],
       ["SYST-EUR",     "1997", "CCB reduced stroke in elderly isolated systolic HTN."],
@@ -420,7 +421,7 @@ async function build() {
       trials: [
         "ALLHAT — JAMA 2002",
         "HOPE — NEJM 2000",
-        "ACCORD-BP — NEJM 2010",
+        "ACCORD-BP — NEJM 2010; BPROAD — NEJM 2025",
         "SPRINT — NEJM 2015",
         "PATHWAY-2 — Lancet 2015",
         "HOT — Lancet 1998",

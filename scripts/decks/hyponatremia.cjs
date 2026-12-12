@@ -119,14 +119,14 @@ async function build() {
           "Glucocorticoid deficiency",
           "Low solute intake (tea & toast, beer potomania)",
           "Primary polydipsia",
-          "Management differs: fluid restriction ± salt tabs ± vaptan",
+          "Match treatment to cause; water restriction for stable SIADH",
         ] },
       { color: PALETTE.secondary, title: "HYPERVOLEMIC  (impaired free water excretion)",
         items: [
           "Heart failure, cirrhosis, nephrotic syndrome, advanced CKD",
           "All share low effective arterial blood volume → ADH on despite expansion",
           "Fluid + Na⁺ restriction; treat underlying disease",
-          "Tolvaptan in hospitalized HF / cirrhosis with caution",
+          "Avoid tolvaptan in cirrhosis (US SAMSCA label)",
         ] },
     ];
 
@@ -185,35 +185,35 @@ async function build() {
     const s = newContentSlide(pres, {
       topic: TOPIC, slideNumber: 6, totalSlides: TOTAL,
       title: "Correction rate — the central safety question",
-      subtitle: "Goal: rise the Na by the right amount in the right time frame — no more.",
-      source: "UpToDate: Overview of the treatment of hyponatremia in adults (2026). Hoorn & Zietse, JASN 2017.",
+      subtitle: "Treat severe symptoms first, then reassess sodium, symptoms and urine output.",
+      source: "US expert panel, Am J Med 2013; European hyponatraemia guideline, 2014. US bolus protocol shown.",
     });
 
     // Two columns: Acute vs Chronic
     addCard(s, {
       x: 0.4, y: 1.4, w: 4.5, h: 3.6, accent: PALETTE.accent,
-      header: "ACUTE  ( < 48 h or severe symptoms )", body: "",
+      header: "SEVERE SYMPTOMS • ANY DURATION", body: "",
     });
     s.addText(bulletBlock([
-      "Seizure, coma, respiratory arrest = brain swelling",
-      { text: "3% saline 100 mL bolus IV over 10 min (may repeat ×2 until symptoms resolve)", bold: true, color: PALETTE.accent },
-      "Goal: raise Na⁺ by 4–6 mEq/L quickly",
-      "Then cap at ≤ 8 mEq/L in 24 h unless clearly acute (< 48 h)",
-      "Use 3% infusion 0.5–2 mL/kg/h after bolus",
+      "Seizure, coma or respiratory compromise: emergency care",
+      { text: "3% saline 100 mL IV over 10 min. Reassess symptoms and Na⁺ after each dose; may repeat twice if needed.", bold: true, color: PALETTE.accent },
+      "Aim for a prompt 4–6 mEq/L rise, not normalization.",
+      "Count that rise toward the 24-hour total.",
+      "Stop boluses at goal; reassess if symptoms persist.",
     ], { fontSize: 11, paraSpaceAfter: 5 }), {
       x: 0.7, y: 1.85, w: 4.1, h: 3.0, margin: 0, valign: "top",
     });
 
     addCard(s, {
       x: 5.1, y: 1.4, w: 4.5, h: 3.6, accent: PALETTE.primary,
-      header: "CHRONIC  ( > 48 h or unknown duration )", body: "",
+      header: "CHRONIC OR UNKNOWN DURATION", body: "",
     });
     s.addText(bulletBlock([
-      "Brain has adapted — correcting fast causes ODS",
-      { text: "Target: ≤ 8 mEq/L per 24 h  (6 if high risk: alcoholism, malnutrition, hypoK)", bold: true, color: PALETTE.primary },
+      "Overcorrection risks osmotic demyelination.",
+      { text: "Conservative goal: 4–6 mEq/L in 24 h. Ceiling: 8 in any 24 h, especially with high ODS risk.", bold: true, color: PALETTE.primary },
       "Check Na⁺ every 2 h initially",
-      "If overshooting: DDAVP 2–4 µg IV q6h + D5W",
-      "'DDAVP clamp' — pre-empt overcorrection in high-risk patients",
+      "If overshooting: stop active correction, seek expert help.",
+      "Consider desmopressin and D5W per local protocol.",
     ], { fontSize: 11, paraSpaceAfter: 5 }), {
       x: 5.4, y: 1.85, w: 4.1, h: 3.0, margin: 0, valign: "top",
     });
@@ -225,7 +225,7 @@ async function build() {
       topic: TOPIC, slideNumber: 7, totalSlides: TOTAL,
       title: "Treatment — match the tool to the phenotype",
       subtitle: "Volume status drives the choice as much as the Na⁺ value.",
-      source: "UpToDate: Treatment of hyponatremia: syndrome of inappropriate antidiuretic hormone secretion (2026).",
+      source: "US SAMSCA prescribing information §5.2; AGA Clinical Practice Update on cirrhosis, 2025; US expert panel, 2013.",
     });
 
     const rows = [
@@ -236,8 +236,8 @@ async function build() {
         { text: "Avoid", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary }, fontFace: FONT.body, valign: "middle" } },
       ],
       [
-        { text: "Severe symptomatic (acute)", options: { bold: true, color: PALETTE.accent, fontFace: FONT.body } },
-        "3% saline 100 mL bolus × up to 3", "Continuous 3% at 0.5–2 mL/kg/h; re-check q2h",
+        { text: "Severe symptoms (any duration)", options: { bold: true, color: PALETTE.accent, fontFace: FONT.body } },
+        "3% saline 100 mL IV over 10 min; reassess", "Repeat up to twice if needed. Stop at goal and reassess.",
         { text: "Isotonic saline (may worsen if SIADH)", options: { italic: true, color: PALETTE.danger } },
       ],
       [
@@ -254,14 +254,14 @@ async function build() {
       ],
       [
         { text: "Hypervolemic (HF/cirrhosis)", options: { bold: true, color: PALETTE.secondary, fontFace: FONT.body } },
-        "Fluid + Na⁺ restriction; loop diuretic",
-        "HF: selected inpatient tolvaptan. Cirrhosis/liver disease: generally avoid or use only with hepatology input",
-        { text: "Large volumes of saline; vaptans in liver failure", options: { italic: true, color: PALETTE.danger } },
+        "Fluid + sodium restriction; review diuretics",
+        "Selected HF patients only: inpatient tolvaptan with monitoring",
+        { text: "Tolvaptan in liver disease, including cirrhosis", options: { italic: true, color: PALETTE.danger } },
       ],
       [
         { text: "Drug-induced (thiazide, SSRI)", options: { bold: true, color: PALETTE.good, fontFace: FONT.body } },
         "Stop the drug",
-        "Fluid restriction until Na normalizes; expect brisk rise → DDAVP if overcorrecting",
+        "Assess volume and symptoms. Watch for brisk correction after stopping the drug.",
         { text: "Resuming thiazide without reassessment", options: { italic: true, color: PALETTE.danger } },
       ],
     ];
@@ -288,7 +288,7 @@ async function build() {
       header: "HIGH-RISK PATIENTS", body: "",
     });
     s.addText(bulletBlock([
-      "Baseline Na⁺ < 120",
+      "Very low baseline Na⁺, especially ≤105",
       "Chronic hyponatremia (unknown duration = assume chronic)",
       "Alcohol use disorder",
       "Malnutrition / cachexia",
@@ -304,10 +304,10 @@ async function build() {
       header: "PREVENTION / RESCUE", body: "",
     });
     s.addText(bulletBlock([
-      { text: "Prevention: limit Na⁺ rise to ≤ 8 mEq/L/24 h (6 in high risk)", bold: true },
+      { text: "Conservative goal 4–6 mEq/L; ceiling 8 in any 24 h", bold: true },
       "Check Na⁺ q2h during active correction",
       "Replete K⁺ into the Na budget (K rises raise Na too)",
-      { text: "Rescue: if overshooting, DDAVP 2–4 µg IV + D5W 3 mL/kg over 1 h", bold: true, color: PALETTE.primary },
+      { text: "Overshooting: stop correction and urgently discuss desmopressin + D5W per protocol.", bold: true, color: PALETTE.primary },
       "Goal: re-lower Na⁺ to stay under threshold",
       "Clinical ODS may not appear for 2–6 days — act on labs, not symptoms",
     ], { fontSize: 11, paraSpaceAfter: 5 }), {
@@ -367,8 +367,8 @@ async function build() {
   // Clinical case — answer
   addCaseAnswerSlide(pres, {
     topic: TOPIC, slideNumber: 11, totalSlides: TOTAL,
-    answer: "SIADH secondary to small-cell lung cancer; chronic hyponatremia (> 48 h); target Na+ rise ≤ 6–8 mEq/L per 24 h to avoid ODS.",
-    teaching: "Classic SIADH: hypotonic hyponatremia, inappropriately concentrated urine, urine Na > 30, euvolemic, normal TSH/cortisol. Isotonic saline can worsen SIADH via desalination. Treatment: fluid restriction (800-1000 mL/day) ± salt tabs; consider inpatient tolvaptan only if refractory and closely monitored. Na+ q2h during correction. If overcorrecting, rescue with DDAVP 2-4 µg IV + D5W 3 mL/kg. High-risk for ODS: alcoholism, malnutrition, hypokalemia, Na+ < 120.",
+    answer: "Likely SIADH. Exact duration is uncertain; use chronic limits. Aim for a rise of 4–6 mEq/L, with a conservative ceiling of 8 in 24 h.",
+    teaching: "Hypotonic hyponatremia, concentrated urine, urine Na above 30 and euvolemia support SIADH. Lung cancer and sertraline are possible triggers. Confusion at Na 114 needs urgent monitored assessment, not fluid restriction alone. Consider 3% saline per symptom protocol; reassess neurologic status, Na and urine output closely. Stop active correction at goal. Address the cause and prevent overcorrection.",
   });
 
   // 11. References
@@ -383,7 +383,7 @@ async function build() {
       ],
       trials: [
         "SALT-1 / SALT-2 — tolvaptan in SIADH, HF, cirrhosis",
-        "SALTWATER — long-term tolvaptan safety",
+        "SAMSCA US label §5.2: avoid in underlying liver disease",
         "Sterns et al. — ODS risk and correction pacing",
         "Garrahy et al. — empiric fluid restriction success rates",
       ],

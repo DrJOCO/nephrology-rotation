@@ -51,7 +51,7 @@ Ultrasound first if patient is asymptomatic with normal GFR and a known family h
 | ≥60 y | ≥4 in **each** kidney |
 
 ### No family history
-Diagnose if **≥10 cysts (≥5 mm) in each kidney**, especially with enlarged kidneys or liver cysts, and no features of an alternate cystic disorder. Offer **genetic testing** in these patients.
+No known family history: assess bilateral cyst burden, kidney size, liver cysts and alternative causes. No universal ultrasound count alone establishes ADPKD. Consider MRI and/or genetic testing if uncertain.
 
 ### When to use genetic testing (next-gen PKD panel)
 - Equivocal imaging (e.g., evaluating a living donor).
@@ -77,12 +77,12 @@ Diagnose if **≥10 cysts (≥5 mm) in each kidney**, especially with enlarged k
 ### Mayo Clinic Imaging Classification (preferred)
 - Based on **age, height, and total kidney volume (TKV)** from CT (no contrast) or MRI (no gadolinium).
 - Class 1A–1E: typical bilateral disease, stratified by height-adjusted TKV.
-- **Classes 1C, 1D, 1E = high risk** for progression to ESKD → tolvaptan candidates.
+- Mayo 1C–1E suggests rapid progression in typical ADPKD. Corroborate borderline 1C with eGFR trajectory or other risk markers.
 - Class 2 = atypical imaging (asymmetric, unilateral, segmental) — usually slower progression.
 
 ### Alternative predictors if TKV not available
 - PROPKD score (genotype, sex, early HTN, early urologic events)
-- Rapid eGFR decline (≥2.5–3 mL/min/1.73 m²/yr)
+- Alternatively, look for historical eGFR loss ≥3 mL/min/1.73 m²/year due to ADPKD. Exclude AKI and other causes of decline.
 - Early-onset HTN (<35 y), early-onset gross hematuria
 
 ---
@@ -95,22 +95,22 @@ Diagnose if **≥10 cysts (≥5 mm) in each kidney**, especially with enlarged k
   - If BP is already 110/75 to 130/85, or the patient is older / lower eGFR / orthostatic, individualize toward standard CKD BP targets with ACEi/ARB first.
 - **Sodium** restriction: <2 g/day.
 - **Fluid intake**: individualize to suppress vasopressin when safe; KDIGO frames this as liberal water intake, often at least 2-3 L/day when eGFR ≥30 and there is no hyponatremia risk. Avoid fixed blanket targets in older patients, CKD G3b-G4, or anyone prone to hyponatremia.
-- SGLT2 inhibitors and GLP-1 RAs are **not ADPKD-specific therapy** yet because pivotal CKD trials largely excluded ADPKD; use them when a standard co-indication exists, such as diabetes or heart failure.
+- Neither SGLT2 inhibitors nor GLP-1 RAs are established ADPKD treatments. The KDIGO 2025 work group identified heart failure, not diabetes alone, as a potential reason to use an SGLT2 inhibitor in ADPKD.
 - Statins per usual CKD indications; smoking cessation; avoid nephrotoxins and prolonged NSAIDs.
 
 ### Tolvaptan (V2 receptor antagonist) — the only disease-modifying drug
-- **Who**: high-risk adults with eGFR **≥25 mL/min/1.73 m²** (Mayo 1C/1D/1E or equivalent).
+- **Who**: Consider initiation in adults with eGFR ≥25 mL/min/1.73 m² and risk of rapid progression. Individualize the decision especially after age 55.
 - **Effect**: slows rate of eGFR decline and TKV growth; does not cure.
 - **Key side effects**: aquaresis → polyuria, nocturia, thirst; **hepatotoxicity** (idiosyncratic, can be severe).
-- **Contraindicated** with liver impairment (except uncomplicated polycystic liver disease).
-- **REMS program** required — prescriber must enroll; monthly LFTs for first 18 months, then q3 months.
+- Contraindications include history, signs or symptoms of significant liver impairment or injury (not uncomplicated polycystic liver disease).
+- U.S. tolvaptan REMS: check ALT, AST and total bilirubin before starting, at weeks 2 and 4, monthly for the first 18 months, then every 3 months.
 - Counsel: expensive; adherence limited by polyuria.
 
 ### Managing specific complications
 - **Cyst pain**: stepwise — acetaminophen, tramadol, avoid chronic NSAIDs; cyst decompression (aspiration/sclerosis, laparoscopic fenestration) in refractory cases.
 - **Hematuria**: usually self-limited; bed rest, hydration; rule out stone, infection, malignancy.
 - **Stones**: standard management; uric acid stones common → alkalinize urine.
-- **Cyst infection**: lipophilic antibiotics (fluoroquinolone, TMP-SMX) for weeks; imaging to guide duration.
+- Kidney cyst infection: KDIGO suggests 4–6 weeks of systemic antibiotics. Prefer a lipid-soluble agent if appropriate for susceptibility and safety.
 - **ESKD**: all modalities work. Peritoneal dialysis is feasible despite large kidneys. Transplant outcomes equal to or better than non-ADPKD.
 - **Nephrectomy**: reserved for disabling mass symptoms, abdominal wall hernias from mass, suspected RCC, recurrent infection, or to make room for a transplant.
 
@@ -121,13 +121,8 @@ Diagnose if **≥10 cysts (≥5 mm) in each kidney**, especially with enlarged k
 ### Intracranial aneurysms — the most feared
 - Prevalence in ADPKD: **~8–12%** (vs ~2% general population).
 - Ruptures: larger aneurysms, often <50 y old, poorly controlled HTN, family history.
-- **Screening indications** (CTA or time-of-flight MRA — no gadolinium needed):
-  - Prior SAH
-  - Family history of aneurysm, SAH, or unexplained sudden death (esp. 1st-degree relative)
-  - Upcoming major elective surgery
-  - High-risk occupations (pilots, etc.)
-  - Chronic anticoagulation
-- **Rescreening**: individualize after a negative screen; KDIGO 2025 suggests roughly every 5-10 years, sooner with strong family history or higher-risk features.
+- Screen for intracranial aneurysm with noncontrast time-of-flight MRA if prior SAH or family history of intracranial aneurysm, SAH or unexplained sudden death, provided treatment is feasible and life expectancy reasonable.
+- Discuss screening before major elective surgery or transplant evaluation. After a negative high-risk screen, individualize repeat imaging (possibly in 5–10 years).
 - Small unruptured aneurysms → surveillance imaging per general neurovascular guidelines.
 
 ### Hepatic cysts
@@ -140,7 +135,7 @@ Diagnose if **≥10 cysts (≥5 mm) in each kidney**, especially with enlarged k
 - **Valvular**: mitral valve prolapse/regurgitation and aortic regurgitation have been reported, but newer cohorts suggest MVP prevalence is far lower than older 20-30% estimates.
 - Coronary artery aneurysms (rare).
 - Asymptomatic pericardial effusions can occur.
-- Echo only if murmur or symptoms — not routine.
+- Offer baseline and periodic echo for severe or uncontrolled HTN, murmur, signs or symptoms of cardiac dysfunction, other cardiovascular manifestations or family history of thoracic aortic aneurysm or nonischemic cardiomyopathy.
 
 ### Other
 - **Colonic diverticula** (more common, more likely to perforate — esp. post-transplant).
@@ -163,4 +158,4 @@ Diagnose if **≥10 cysts (≥5 mm) in each kidney**, especially with enlarged k
 
 ---
 
-*Source: KDIGO 2025 ADPKD guideline plus point-of-care references. Confirm medication dosing and current guidelines at point of care.*
+**Sources:** [KDIGO 2025 ADPKD guideline](https://kdigo.org/wp-content/uploads/2026/04/KDIGO-2025-ADPKD-Guideline.pdf) (Figures 2, 25, 29; Recommendations 2.6.5, 4.1.1.1, 6.1.2; Practice Point 6.3.1); [U.S. Jynarque prescribing information](https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/204441s016lbl.pdf) (§§4–5); [TEMPO 3:4](https://pubmed.ncbi.nlm.nih.gov/23121377/); [REPRISE](https://pubmed.ncbi.nlm.nih.gov/29105594/).

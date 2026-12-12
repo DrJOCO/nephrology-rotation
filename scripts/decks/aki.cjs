@@ -77,7 +77,7 @@ async function build() {
     const s = newContentSlide(pres, {
       topic: TOPIC, slideNumber: 3, totalSlides: TOTAL,
       title: "KDIGO staging: creatinine or urine output",
-      subtitle: "Stage by WHICHEVER is worse — the UOP criterion is often the first to trip.",
+      subtitle: "Confirm AKI first. Use the highest stage met by creatinine or urine output.",
       source: "Kidney Disease: Improving Global Outcomes (KDIGO) AKI Work Group. Kidney Int Suppl. 2012;2:1–138.",
     });
 
@@ -89,17 +89,17 @@ async function build() {
       ],
       [
         { text: "1", options: { bold: true, color: PALETTE.primary, align: "center", valign: "middle", fontFace: FONT.title, fontSize: 20 } },
-        { text: "1.5–1.9× baseline  OR  ↑ ≥ 0.3 mg/dL within 48 h", options: { fontFace: FONT.body, fontSize: 11 } },
-        { text: "< 0.5 mL/kg/h for 6–12 h", options: { fontFace: FONT.body, fontSize: 11 } },
+        { text: "1.5 to <2× in 7 days OR ↑ ≥0.3 mg/dL in 48 h", options: { fontFace: FONT.body, fontSize: 11 } },
+        { text: "< 0.5 mL/kg/h for 6 to <12 h", options: { fontFace: FONT.body, fontSize: 11 } },
       ],
       [
         { text: "2", options: { bold: true, color: PALETTE.primary, align: "center", valign: "middle", fontFace: FONT.title, fontSize: 20 } },
-        { text: "2.0–2.9× baseline", options: { fontFace: FONT.body, fontSize: 11 } },
+        { text: "2 to <3× baseline", options: { fontFace: FONT.body, fontSize: 11 } },
         { text: "< 0.5 mL/kg/h for ≥ 12 h", options: { fontFace: FONT.body, fontSize: 11 } },
       ],
       [
         { text: "3", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.accent }, align: "center", valign: "middle", fontFace: FONT.title, fontSize: 20 } },
-        { text: "≥ 3× baseline  OR  Cr ≥ 4.0 mg/dL  OR  initiation of KRT", options: { fontFace: FONT.body, fontSize: 11, bold: true } },
+        { text: "≥ 3× baseline  OR  acute rise to ≥4 mg/dL  OR  initiation of KRT", options: { fontFace: FONT.body, fontSize: 11, bold: true } },
         { text: "< 0.3 mL/kg/h for ≥ 24 h  OR  anuria ≥ 12 h", options: { fontFace: FONT.body, fontSize: 11, bold: true } },
       ],
     ];
@@ -233,7 +233,7 @@ async function build() {
     });
     s.addText([
       { text: "FeNa is unreliable on diuretics. ", options: { bold: true, color: PALETTE.warn } },
-      { text: "Use FeUrea instead (urea reabsorption is not blocked by loop/thiazide)." },
+      { text: "Loop diuretics can also alter FeUrea. Neither index is diagnostic." },
     ], {
       x: 5.35, y: 4.22, w: 4.1, h: 0.75,
       fontFace: FONT.body, fontSize: 10.5, color: PALETTE.charcoal, margin: 0, valign: "middle",
@@ -307,7 +307,7 @@ async function build() {
       { letter: "A", label: "Acidosis", body: "pH < 7.1–7.15 refractory to bicarbonate/ventilation." },
       { letter: "E", label: "Electrolytes", body: "K⁺ > 6.5 or with ECG changes refractory to medical therapy." },
       { letter: "I", label: "Ingestion", body: "Dialyzable toxin: methanol, ethylene glycol, salicylates, lithium, metformin (MALA)." },
-      { letter: "O", label: "Overload", body: "Refractory pulmonary edema; need for aggressive nutrition or blood products." },
+      { letter: "O", label: "Overload", body: "Refractory volume overload with respiratory compromise." },
       { letter: "U", label: "Uremia", body: "Pericarditis, encephalopathy, bleeding, intractable nausea/pruritus." },
     ];
 
@@ -339,7 +339,7 @@ async function build() {
     });
     s.addText([
       { text: "STARRT-AKI & AKIKI: ", options: { bold: true, color: PALETTE.primary } },
-      { text: "without a clear AEIOU indication, watchful waiting is safe — ~40% of delayed-strategy patients recovered without ever needing KRT." },
+      { text: "If no urgent indication, monitor closely and reassess. Not receiving KRT is not proof of recovery." },
     ], {
       x: 0.55, y: 4.93, w: 9.0, h: 0.3,
       fontFace: FONT.body, fontSize: 10, color: PALETTE.charcoal, margin: 0, valign: "middle", italic: true,
@@ -358,7 +358,7 @@ async function build() {
     // 4 column card grid
     const cards = [
       { header: "STOP NEPHROTOXINS", body: "Hold ACEi/ARB, NSAIDs, aminoglycosides. Renal-dose the rest. Defer contrast if possible.", accent: PALETTE.accent },
-      { header: "RESTORE PERFUSION", body: "Volume only if depleted. Balanced crystalloids > NS (SMART). Sepsis: MAP ≥ 65.", accent: PALETTE.primary },
+      { header: "RESTORE PERFUSION", body: "Volume only if depleted. Individualize fluid choice. Sepsis: MAP ≥ 65.", accent: PALETTE.primary },
       { header: "TREAT THE CAUSE", body: "Abx for sepsis. Relieve obstruction. Stop AIN trigger. Immunosuppression for GN/vasculitis.", accent: PALETTE.good },
       { header: "SUPPORT, DON'T OVERCORRECT", body: "Watch K, HCO3, PO4. Diurese only if overloaded — not to chase Cr.", accent: PALETTE.secondary },
     ];
@@ -385,11 +385,11 @@ async function build() {
         { text: "Year", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary }, align: "center" } },
         { text: "Takeaway", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary }, align: "left" } },
       ],
-      ["ATN Trial",   "2008", "Intensive CRRT (35 mL/kg/h) = standard (20–25). Ended 'more is better.'"],
-      ["AKIKI",       "2016", "Delayed KRT safe in stage 3 AKI; 49% never needed dialysis."],
-      ["STARRT-AKI",  "2020", "Accelerated KRT did not reduce 90-d mortality; 38% of standard arm avoided KRT entirely."],
+      ["ATN Trial",   "2008", "Intensive support did not lower mortality (continuous arm: 35 vs 20 mL/kg/h)."],
+      ["AKIKI",       "2016", "No clear mortality benefit to early KRT; 49% of the delayed arm did not receive KRT."],
+      ["STARRT-AKI",  "2020", "Accelerated KRT did not reduce 90-d mortality; 38% of the standard arm did not receive KRT."],
       ["SMART",       "2018", "Balanced crystalloids reduced major adverse kidney events at 30 days (MAKE30) vs NS in ICU (NNT ~91); BaSICS and PLUS were neutral."],
-      ["BICAR-ICU",   "2018", "IV HCO₃⁻ for pH ≤ 7.20 reduced mortality in the AKI subgroup; BICARICU-2 (2025): no survival benefit, but less KRT."],
+      ["BICAR-ICU",   "2018", "An AKI subgroup suggested benefit. BICARICU-2 (2025): no 90-day mortality benefit, but less KRT."],
       ["PRESERVE",    "2018", "NAC does NOT prevent contrast AKI; bicarbonate is not superior to isotonic saline. Debunked two dogmas."],
     ];
 
@@ -469,8 +469,8 @@ async function build() {
   // Clinical case — answer
   addCaseAnswerSlide(pres, {
     topic: TOPIC, slideNumber: 12, totalSlides: TOTAL,
-    answer: "KDIGO stage 2 AKI (Cr 2× baseline); most likely ATN from sepsis ± piperacillin-tazobactam synergistic nephrotoxicity.",
-    teaching: "Muddy-brown casts and a non-response to volume point to intrinsic ATN rather than pre-renal. Stage is driven by both Cr (2× baseline = stage 2) and UOP (< 0.5 for ≥ 12 h = stage 2). Plan: continue holding RAAS + nephrotoxins, optimize MAP ≥ 65, watch K+/HCO3 closely, daily UA, consider biopsy only if sediment unusual or failure to recover by day 7.",
+    answer: "KDIGO stage 2 AKI by creatinine and urine output. Muddy brown casts favor acute tubular injury in the setting of infection.",
+    teaching: "Creatinine doubled and urine output was <0.5 mL/kg/h for 12 h. Reassess perfusion and congestion, review drugs and dosing, and monitor output, potassium, acid-base status and urgent indications for KRT. The antibiotic exposure alone does not establish causality.",
   });
 
   addReferencesSlide(pres, {

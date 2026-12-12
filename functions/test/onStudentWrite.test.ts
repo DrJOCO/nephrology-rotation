@@ -65,6 +65,7 @@ describe("applyStudentAggregate", () => {
   it("increments an existing count", async () => {
     const fake = new FakeFirestore();
     fake.store.set("rotations/GS", { name: "GS", studentCount: 3 });
+    for (const id of ["a", "b", "c", "d"]) fake.store.set("rotations/GS/students/" + id, {});
     await applyStudentAggregate(asDb(fake), "GS", 1, NOW);
     expect(fake.store.get("rotations/GS")?.studentCount).toBe(4);
   });
@@ -72,8 +73,20 @@ describe("applyStudentAggregate", () => {
   it("decrements on delete", async () => {
     const fake = new FakeFirestore();
     fake.store.set("rotations/GS", { name: "GS", studentCount: 3 });
+    fake.store.set("rotations/GS/students/a", {});
+    fake.store.set("rotations/GS/students/b", {});
     await applyStudentAggregate(asDb(fake), "GS", -1, NOW);
     expect(fake.store.get("rotations/GS")?.studentCount).toBe(2);
+  });
+
+  it("counts the current roster even if join and leave events are replayed out of order", async () => {
+    const fake = new FakeFirestore();
+    fake.store.set("rotations/GS", { studentCount: 8 });
+    fake.store.set("rotations/GS/students/current", {});
+    await applyStudentAggregate(asDb(fake), "GS", -1, NOW);
+    await applyStudentAggregate(asDb(fake), "GS", 1, "2026-07-06T11:59:00.000Z");
+    await applyStudentAggregate(asDb(fake), "GS", 1, "2026-07-06T11:59:00.000Z");
+    expect(fake.store.get("rotations/GS")).toEqual({ studentCount: 1, lastStudentActivityAt: NOW });
   });
 
   it("clamps at 0 — never goes negative even if the stored count drifted low", async () => {

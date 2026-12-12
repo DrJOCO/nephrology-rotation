@@ -16,7 +16,7 @@ export const WEEKLY_CASES = {
 
 On exam, he is tachycardic (HR 112), hypotensive (BP 88/54), and has right costovertebral angle tenderness. Urinalysis shows pyuria and bacteriuria. Blood cultures are drawn.
 
-Labs: Cr 3.8 mg/dL (baseline 1.1), BUN 62 mg/dL, K+ 5.1 mEq/L, bicarb 18 mEq/L, lactate 4.2 mmol/L. Urine output over the past 6 hours is 80 mL.`,
+Labs: Cr 3.8 mg/dL (1.1 four days ago), BUN 62 mg/dL, K+ 5.1 mEq/L, bicarb 18 mEq/L, lactate 4.2 mmol/L. Urine output over the past 6 hours is 80 mL.`,
       questions: [
         {
           q: "What KDIGO stage of AKI does this patient have based on the serum creatinine criteria?",
@@ -27,7 +27,7 @@ Labs: Cr 3.8 mg/dL (baseline 1.1), BUN 62 mg/dL, K+ 5.1 mEq/L, bicarb 18 mEq/L, 
             "Cannot be staged without a prior 48-hour creatinine"
           ],
           answer: 2,
-          explanation: "Baseline Cr is 1.1, and current Cr is 3.8 — this is a 3.45x increase from baseline, meeting KDIGO Stage 3 criteria (≥3x baseline). The urine output criterion (< 0.3 mL/kg/hr for ≥24h) would also qualify for Stage 3 if sustained, but creatinine alone is sufficient for staging."
+          explanation: "Cr 1.1 to 3.8 in four days is a rise to 3.45× baseline, meeting stage 3. Six hours of urine output without a weight cannot establish stage 3 by urine criteria."
         },
         {
           q: "What is the most appropriate initial fluid resuscitation strategy?",
@@ -85,18 +85,18 @@ The cardiology fellow asks for your recommendations on preventing contrast-induc
             "Oral mannitol to promote osmotic diuresis"
           ],
           answer: 1,
-          explanation: "For patients at high risk (AKI, eGFR <30, or selected high-risk intra-arterial procedures), IV volume expansion with isotonic saline is the best-supported preventive strategy. PRESERVE showed no benefit of NAC over placebo and no benefit of sodium bicarbonate over normal saline, so bicarbonate should not be treated as superior or routinely added. Prophylactic dialysis has not prevented contrast-induced AKI and may worsen outcomes. The key interventions are indicated hydration and minimizing contrast volume."
+          explanation: "Proceed with urgent catheterization; do not delay NSTEMI care. At eGFR 25, individualize IV isotonic saline to hemodynamics and congestion, minimize unnecessary contrast and monitor kidney function. PRESERVE found no superiority of bicarbonate over saline or NAC over placebo. Do not dialyze solely to remove contrast."
         },
         {
-          q: "Which of this patient's medications should be held periprocedurally?",
+          q: "Which medication is contraindicated at her baseline eGFR of 25, irrespective of the procedure?",
           choices: [
             "Lisinopril only",
             "Metformin only",
             "Metformin and furosemide",
             "All three medications"
           ],
-          answer: 2,
-          explanation: "Metformin should be held before contrast procedures in patients with eGFR <30 (or significant AKI risk) due to the risk of lactic acidosis if AKI develops, and resumed 48 hours post-procedure only if kidney function is stable. At an eGFR of 25, metformin is contraindicated anyway (FDA labeling: do not use below eGFR 30), so it should really be stopped, not just held — flag this for the primary team. Furosemide (diuretic) should be held to avoid volume depletion, which increases AKI risk. ACE inhibitors are controversial — some hold them periprocedurally, but this is less well-established than metformin/diuretic cessation."
+          answer: 1,
+          explanation: "Stop metformin: it is contraindicated below eGFR 30. Do not restart automatically at 48 hours if eGFR remains below 30. Furosemide and lisinopril are not routinely stopped solely because contrast is planned. Review perfusion, volume status, electrolytes and AKI risk individually."
         },
         {
           q: "Which factor most increases this patient's risk for contrast-associated AKI?",
@@ -179,7 +179,7 @@ His Foley catheter was just flushed and is patent. Current IVF: D5 0.45% NaCl at
 
 On exam, he is afebrile, BP 88/52, HR 104. He has jaundice, spider angiomata, tense ascites, and asterixis. There is no peripheral edema.
 
-Labs: Cr 3.8 mg/dL (baseline 1.0 three months ago), BUN 48, Na 126 mEq/L, K 4.8 mEq/L. UA shows no protein, no blood, bland sediment. Urine Na 4 mEq/L. Renal ultrasound shows normal-sized kidneys without hydronephrosis.
+Labs: Cr 3.8 mg/dL (baseline 1.0 five days ago), BUN 48, Na 126 mEq/L, K 4.8 mEq/L. UA shows no protein, no blood, bland sediment. Urine Na 4 mEq/L. Renal ultrasound shows normal-sized kidneys without hydronephrosis.
 
 A diagnostic paracentesis shows 380 PMNs/\u03bcL in the ascitic fluid.`,
       questions: [
@@ -192,10 +192,10 @@ A diagnostic paracentesis shows 380 PMNs/\u03bcL in the ascitic fluid.`,
             "ATN from aminoglycoside exposure",
           ],
           answer: 1,
-          explanation: "The ascitic fluid PMN count >250/\u03bcL confirms SBP, which is the most common precipitant of HRS-AKI. Additionally, large-volume paracentesis without albumin replacement causes effective hypovolemia and is another known HRS trigger. Always perform a diagnostic paracentesis in cirrhotic patients with AKI \u2014 even if they appear asymptomatic.",
+          explanation: "The ascitic PMN count of 380/µL exceeds the SBP threshold (≥250/µL). Treat infection and assess for shock promptly. A recent 6 L paracentesis without albumin also raises concern for circulatory dysfunction. Neither trigger alone proves HRS-AKI.",
         },
         {
-          q: "After treating the SBP with ceftriaxone, giving adequate IV albumin volume resuscitation, and holding diuretics, the Cr remains at 3.5 mg/dL. What criteria have been met?",
+          q: "After antibiotics and adequate resuscitation for suspected depletion, perfusion is stable without vasopressors. At 24 hours Cr remains 3.8 and urine output has not improved. No stronger primary AKI cause is found. What criteria have been met?",
           choices: [
             "KDIGO Stage 1 AKI only \u2014 too early to diagnose HRS",
             "ICA diagnostic criteria for HRS-AKI",
@@ -203,18 +203,18 @@ A diagnostic paracentesis shows 380 PMNs/\u03bcL in the ascitic fluid.`,
             "Post-renal AKI requiring urologic intervention",
           ],
           answer: 1,
-          explanation: "This patient meets the ICA/ADQI 2024 HRS-AKI criteria: (1) Cirrhosis + ascites, (2) AKI by KDIGO criteria (Cr 1.0\u21923.8, >3\u00d7 baseline = Stage 3), (3) No shock, nephrotoxins, obstruction, or glomerular disease, (4) No improvement after adequate volume resuscitation and diuretic withdrawal. The 2024 update dropped the rigid 48-hour 1 g/kg/day albumin challenge in favor of clinically adequate volume resuscitation. The very low urine Na (4 mEq/L) and bland sediment are characteristic but not required.",
+          explanation: "Cirrhosis with ascites, stage 3 AKI (Cr 1.0 to 3.8 in five days), no improvement within 24 hours after indicated resuscitation and no stronger primary explanation support HRS-AKI. The 2024 ICA-ADQI consensus does not require a 48-hour albumin trial. Low urine sodium is not diagnostic; tubular injury can coexist.",
         },
         {
-          q: "What is the most appropriate next step in management?",
+          q: "He now has SpO₂ 97% on room air, no worsening respiratory symptoms, fluid overload or active ischemia, and no ACLF grade 3. Terlipressin is available. What is the preferred next step?",
           choices: [
             "Start norepinephrine drip for vasopressor support",
             "Initiate hemodialysis via tunneled catheter",
-            "Start terlipressin plus continue IV albumin",
+            "Start terlipressin with volume-adjusted albumin and continuous pulse oximetry",
             "Increase the IV albumin dose and wait another 48 hours",
           ],
           answer: 2,
-          explanation: "Terlipressin + albumin is the standard treatment for HRS-AKI (CONFIRM trial: 32% vs 17% HRS reversal). Terlipressin causes splanchnic vasoconstriction, counteracting the vasodilation that drives HRS pathophysiology. Important caveat: assess for volume overload before starting terlipressin (respiratory failure risk). Norepinephrine + albumin is an alternative if terlipressin is unavailable. Dialysis is reserved for standard indications (AEIOU). Liver transplant remains the definitive treatment.",
+          explanation: "CONFIRM found more verified HRS reversal (32% vs 17%) but no proven survival benefit. Monitor SpO₂ continuously; discontinue for hypoxia (including SpO₂ <90%) or worsening respiratory symptoms. Do not use in ongoing coronary, peripheral or mesenteric ischemia. Reassess volume daily; withhold albumin if overloaded. ICU norepinephrine is an alternative when terlipressin is unsuitable. Involve transplant hepatology early.",
         },
         {
           q: "The patient's MELD score is 28. Why is this relevant to HRS management?",
@@ -307,23 +307,23 @@ Physical exam: Appears euvolemic, no edema, JVP normal, mucous membranes moist.`
           q: "Given that this patient is having seizures, what is the correct initial management?",
           choices: [
             "Fluid restriction to 1L/day and recheck sodium in 24 hours",
-            "3% hypertonic saline 100-150 mL bolus over 10-20 minutes, may repeat x2 if symptoms persist",
+            "3% saline 100 mL IV over 10 minutes; reassess and repeat up to twice if needed",
             "Normal saline infusion at 150 mL/hr with serial sodium checks",
             "Tolvaptan 15 mg orally"
           ],
           answer: 1,
-          explanation: "Symptomatic hyponatremia with seizures is a medical emergency. Current guidelines recommend a bolus of 100-150 mL of 3% hypertonic saline over 10-20 minutes, which can be repeated up to 2 additional times if severe symptoms persist. The goal is to raise sodium by 4-6 mEq/L in the first few hours to stop seizures, NOT to normalize sodium. Fluid restriction and tolvaptan are too slow for acute symptoms. Tolvaptan should not be used in severe symptomatic hyponatremia."
+          explanation: "Severe neurologic symptoms (e.g., seizure), any duration: US protocol uses 3% saline 100 mL IV over 10 min. Reassess symptoms and Na after each dose; repeat up to twice as needed for an early 4–6 mEq/L rise. Do not normalize Na acutely. European guidance uses a different protocol (150 mL over 20 min); follow one local protocol. Do not use tolvaptan for urgent neurologic rescue."
         },
         {
-          q: "What is the maximum safe rate of sodium correction to avoid osmotic demyelination syndrome (ODS)?",
+          q: "For chronic or unknown-duration hyponatremia, which conservative 24-hour ceiling is used in this course to limit osmotic demyelination risk?",
           choices: [
             "4-6 mEq/L per 24 hours",
-            "6-8 mEq/L per 24 hours",
+            "8 mEq/L in any 24 hours",
             "12-14 mEq/L per 24 hours",
             "No limit if the patient is symptomatic"
           ],
           answer: 1,
-          explanation: "Current guidelines recommend limiting sodium correction to ≤8 mEq/L in any 24-hour period, for chronic (>48h or unknown duration) hyponatremia, aiming for 4–6 mEq/L and staying lower in high-risk patients (Na ≤105, advanced liver disease, alcohol use disorder, malnutrition, hypokalemia). Overcorrection risks osmotic demyelination syndrome (ODS, formerly central pontine myelinolysis), which can cause devastating neurological injury. If overcorrection occurs, D5W or DDAVP can be used to re-lower sodium."
+          explanation: "Aim for 4–6 mEq/L in 24 h, counting the early rise toward that total. Use 8 mEq/L in any 24 h as a conservative ceiling, not a target. Risk is especially high with Na ≤105, advanced liver disease, alcohol use disorder, malnutrition or hypokalemia. Monitor closely and address overcorrection urgently with expert guidance."
         },
         {
           q: "After initial stabilization, which long-term management strategy is most appropriate for this patient?",
@@ -467,7 +467,7 @@ The primary team pages nephrology because they are concerned about "acute kidney
             "This represents contrast-induced nephropathy from a recent CT scan",
           ],
           answer: 1,
-          explanation: "The Cr rise is occurring in the context of effective decongestion: weight down 4 kg, NT-proBNP improving (12,000\u21926,500), and hemoconcentration (Hct 32\u219237%). Multiple studies show that a Cr rise with concomitant decongestion is NOT associated with worse outcomes \u2014 it's hemodynamic, not true kidney injury. Stopping diuretics here would be harmful because the patient is still 4 kg above dry weight.",
+          explanation: "Weight loss, lower NT-proBNP and hemoconcentration support a response to diuresis. They cannot exclude kidney injury. Reassess perfusion, urine output, electrolytes, sediment, medications and residual congestion. If still congested and adequately perfused, continue monitored decongestion rather than stopping solely because Cr rose.",
         },
         {
           q: "The patient is still 4 kg above dry weight with JVP of 12 cm and 2+ edema. By day 5, urine output has dropped to 1L/day despite furosemide 80mg IV BID. Cr is now 2.4 mg/dL. Serum chloride is 88 mEq/L (low). What is the best next step?",
@@ -478,7 +478,7 @@ The primary team pages nephrology because they are concerned about "acute kidney
             "Discontinue lisinopril to improve renal perfusion",
           ],
           answer: 1,
-          explanation: "This is diuretic resistance with persistent volume overload. Sequential nephron blockade (adding a thiazide like metolazone to a loop diuretic) is the standard escalation strategy. The hypochloremia (Cl 88) is contributing to diuretic resistance and metabolic alkalosis. Stopping diuretics would worsen congestion. Doubling the loop dose (guided by spot urine sodium) is an equally reasonable first move, and acetazolamide (ADVOR) is an option when contraction alkalosis is present; with metolazone, watch closely for hyponatremia, hypokalemia, and a further creatinine rise (CLOROTIC). Ultrafiltration is reserved for truly refractory cases (CARRESS-HF favored stepped diuretic therapy). Don't stop ACEi/ARB unless there's hypotension or severe AKI.",
+          explanation: "Persistent congestion with inadequate loop response supports optimizing the loop dose or adding a thiazide-type diuretic. Reassess perfusion, urine sodium, electrolytes, acid-base status and kidney function. Low chloride alone does not diagnose alkalosis. Monitor Na, K and Cr closely with metolazone. CLOROTIC tested hydrochlorothiazide, not metolazone. CARRESS-HF favored stepped pharmacologic therapy over routine ultrafiltration.",
         },
         {
           q: "What is the most important hemodynamic driver of kidney dysfunction in this patient?",
@@ -489,7 +489,7 @@ The primary team pages nephrology because they are concerned about "acute kidney
             "NSAID-induced afferent arteriolar vasoconstriction",
           ],
           answer: 1,
-          explanation: "Hemodynamic studies (Mullens et al., JACC 2009; the ESCAPE catheter analysis) consistently show that elevated CVP (venous congestion) is more strongly associated with worsening kidney function in HF than low cardiac output. Elevated CVP increases renal venous pressure, which directly reduces the transrenal pressure gradient and GFR. This is why aggressive decongestion (reducing CVP) often IMPROVES kidney function, even though it may transiently raise Cr.",
+          explanation: "Elevated JVP and edema support venous congestion. In advanced decompensated HF, higher CVP correlated with worsening kidney function (Mullens et al., JACC 2009). High renal venous pressure reduces the filtration gradient. Low output and other AKI drivers can coexist; reassess perfusion.",
         },
       ],
     }
@@ -577,7 +577,7 @@ CXR shows bilateral pulmonary infiltrates. Anti-MPO (p-ANCA) is strongly positiv
             "Lupus nephritis (Class IV)"
           ],
           answer: 2,
-          explanation: "The combination of rapidly progressive GN (Cr 0.9 → 4.8 in 3 months with RBC casts), hemoptysis (pulmonary-renal syndrome), and strongly positive p-ANCA (anti-MPO) is classic for ANCA-associated vasculitis, specifically microscopic polyangiitis (MPA). GPA (granulomatosis with polyangiitis) is associated with c-ANCA (anti-PR3). Anti-GBM disease was ruled out by negative anti-GBM antibodies. Normal complements argue against lupus."
+          explanation: "The combination of rapidly progressive GN (Cr 0.9 → 4.8 in 3 months with RBC casts), hemoptysis (pulmonary-renal syndrome), and strongly positive p-ANCA (anti-MPO) is classic for ANCA-associated vasculitis, specifically microscopic polyangiitis (MPA). GPA (granulomatosis with polyangiitis) is associated with c-ANCA (anti-PR3). Negative anti-GBM serology makes anti-GBM disease less likely but does not exclude it. Normal complements argue against lupus."
         },
         {
           q: "What does the finding of RBC casts on urinalysis indicate?",
@@ -588,7 +588,7 @@ CXR shows bilateral pulmonary infiltrates. Anti-MPO (p-ANCA) is strongly positiv
             "Rhabdomyolysis"
           ],
           answer: 1,
-          explanation: "RBC casts are pathognomonic of glomerulonephritis. They form when red blood cells are trapped in Tamm-Horsfall protein (uromodulin) within the renal tubules, indicating that blood is entering the tubular lumen from the glomerulus. Dysmorphic RBCs (especially acanthocytes) also suggest glomerular origin. In contrast, isomorphic (normal-shaped) RBCs suggest lower urinary tract bleeding. RBC casts are one of the most important urine findings in nephrology."
+          explanation: "RBC casts strongly suggest glomerulonephritis. They form when red blood cells are trapped in Tamm-Horsfall protein (uromodulin) within the renal tubules, indicating that blood is entering the tubular lumen from the glomerulus. Dysmorphic RBCs (especially acanthocytes) also suggest glomerular origin. In contrast, isomorphic (normal-shaped) RBCs suggest lower urinary tract bleeding. RBC casts are one of the most important urine findings in nephrology."
         },
         {
           q: "What is the appropriate initial treatment for this patient?",
@@ -599,7 +599,7 @@ CXR shows bilateral pulmonary infiltrates. Anti-MPO (p-ANCA) is strongly positiv
             "Supportive care and monitoring, as ANCA vasculitis is self-limited"
           ],
           answer: 1,
-          explanation: "Severe ANCA vasculitis with organ-threatening disease (RPGN + pulmonary hemorrhage) requires aggressive immunosuppression: (1) Pulse IV methylprednisolone (500-1000 mg x 3 days) followed by a reduced-dose oral prednisone taper \u2014 PEXIVAS showed the reduced-dose schedule was non-inferior and had less serious infection. (2) KDIGO 2024 recommends initial induction with glucocorticoids PLUS rituximab OR cyclophosphamide (both acceptable). Rituximab is preferred in specific settings \u2014 relapsing disease, PR3-ANCA, fertility concerns, frail older adults; cyclophosphamide (or a RTX + CYC combined approach) remains reasonable for severe GN or alveolar hemorrhage at many centers. (3) Plasma exchange: PEXIVAS did NOT show an overall mortality or ESRD benefit, so PLEX was removed from routine use \u2014 it remains a 'consider' decision for hypoxemic diffuse alveolar hemorrhage, very severe kidney involvement (eg, Cr >5.7 / dialysis-requiring), or concurrent anti-GBM antibodies. (4) Add avacopan to allow rapid steroid taper (ADVOCATE). Without treatment, RPGN progresses to ESRD within weeks."
+          explanation: "Organ-threatening ANCA vasculitis warrants urgent glucocorticoids plus rituximab or cyclophosphamide; high-dose IV pulses are often used in severe presentations. PEXIVAS supports a reduced-dose oral taper with fewer serious infections. It did not show a significant overall reduction in death or ESKD with routine plasma exchange. KDIGO 2024: consider plasma exchange for SCr >3.4 mg/dL, dialysis requirement, rapidly rising SCr, or diffuse alveolar hemorrhage with hypoxemia. Add plasma exchange for ANCA/anti-GBM overlap. Here, Cr 4.8 warrants discussion; plasma exchange is not automatic."
         },
         {
           q: "The renal biopsy shows crescentic glomerulonephritis with pauci-immune (no or scant immunoglobulin/complement) staining on immunofluorescence. This pattern is most consistent with:",
@@ -636,7 +636,7 @@ His renal function has been stable over the past year. He asks about "new kidney
           explanation: "SGLT2 inhibitors have revolutionized CKD management. The DAPA-CKD trial demonstrated that dapagliflozin reduced the composite of sustained eGFR decline, ESRD, and renal/CV death by 39% in patients with CKD (eGFR 25-75) regardless of diabetes status. The CREDENCE trial showed similar benefits with canagliflozin. KDIGO 2024 recommends an SGLT2i (1A) for adults with CKD and eGFR ≥20 who have type 2 diabetes, UACR ≥200 mg/g, or heart failure — this patient qualifies on the first two. Dual RAAS blockade is harmful (ONTARGET, VA NEPHRON-D)."
         },
         {
-          q: "When starting an SGLT2 inhibitor, an initial dip in eGFR of 10-15% is expected. What is the mechanism?",
+          q: "When starting an SGLT2 inhibitor, a small initial eGFR dip can occur. What is the mechanism?",
           choices: [
             "Direct tubular toxicity",
             "Acute interstitial nephritis",
@@ -650,12 +650,12 @@ His renal function has been stable over the past year. He asks about "new kidney
           q: "What other interventions should be optimized for this patient's CKD management? (Select the best answer)",
           choices: [
             "Apply a standardized-office SBP <120 target automatically to every clinic reading",
-            "Add finerenone (non-steroidal MRA) for additional cardiorenal protection",
+            "Consider finerenone if potassium is normal and persistent albuminuria is confirmed",
             "Restrict dietary protein to 0.6 g/kg/day",
             "Start erythropoietin-stimulating agent prophylactically"
           ],
           answer: 1,
-          explanation: "Finerenone, a non-steroidal mineralocorticoid receptor antagonist, showed significant kidney and cardiovascular benefit in the FIDELIO-DKD and FIGARO-DKD trials in patients with diabetic kidney disease already on RAAS blockade. KDIGO-aligned DKD care layers ACEi/ARB + SGLT2i + finerenone when eligible. The SBP <120 target applies to standardized office measurement and should be individualized; routine clinic/home readings are often managed closer to <130/80. Protein restriction to 0.8 g/kg/day (not 0.6) is reasonable. ESAs are for established anemia, not prophylaxis."
+          explanation: "FIDELIO-DKD reduced the kidney composite, and FIGARO-DKD reduced the CV composite. Finerenone: consider in T2D with persistent albuminuria despite maximally tolerated ACEi/ARB and normal potassium. US CKD label: initiation not recommended at eGFR <25; do not start if K⁺ >5.0 mEq/L. Recheck K⁺ at 4 weeks after starting or adjusting and periodically. A standardized office BP target is not directly transferable to routine readings. Do not start an ESA prophylactically."
         }
       ]
     },
@@ -685,18 +685,18 @@ She has not been started on an SGLT2 inhibitor, finerenone, or GLP-1 RA.`,
             "Cannot determine without a kidney biopsy",
           ],
           answer: 1,
-          explanation: "This is classic DKD: 18-year diabetes history, progressive albuminuria (A2\u2192A3), declining eGFR (~10 mL/min/year \u2014 aggressive but not atypical for unoptimized DKD), diabetic retinopathy (strongly supports DKD), and bland UA without hematuria. A biopsy is not required when the clinical picture is this consistent. Red flags that would prompt biopsy: active sediment, no retinopathy, very rapid decline, or onset <5 years after T1DM.",
+          explanation: "Longstanding diabetes, progressive albuminuria, retinopathy and bland urine support DKD. However, eGFR fell from 62 to 42 over two years: investigate the rapid decline, medication effects and superimposed disease. Consider biopsy if the course remains unexplained.",
         },
         {
-          q: "She is already on max-dose lisinopril (Pillar 1). What should be started NEXT?",
+          q: "Which option has a strong KDIGO recommendation for T2D with CKD at her eGFR of 42 and does not require a potassium threshold for initiation?",
           choices: [
-            "Finerenone \u2014 start the third pillar before the second",
-            "An SGLT2 inhibitor (dapagliflozin or empagliflozin) \u2014 the second pillar of DKD therapy",
+            "Finerenone",
+            "An SGLT2 inhibitor (dapagliflozin or empagliflozin)",
             "Hydrochlorothiazide for additional BP control",
             "Cyclophosphamide for immunosuppression of the proteinuria",
           ],
           answer: 1,
-          explanation: "SGLT2i is the second pillar and should be started next. DAPA-CKD showed a 39% reduction in kidney events (including non-diabetics). EMPA-KIDNEY confirmed benefits down to eGFR 20. With her eGFR of 42, she is an excellent candidate. Also reduce metformin to ≤1000 mg/day now that eGFR is <45 (KDIGO 2022). After starting SGLT2i, consider adding finerenone (Pillar 3, per FIDELIO-DKD) and semaglutide (Pillar 4, per FLOW trial). Each pillar adds incremental benefit on top of the others.",
+          explanation: "An SGLT2i is strongly recommended here. DAPA-CKD reduced its kidney/CV composite by 39%; EMPA-KIDNEY enrolled down to eGFR 20. This is not a mandatory drug sequence. Finerenone eligibility also depends on potassium. Reduce metformin to 1000 mg/day at her eGFR of 42.",
         },
         {
           q: "Two weeks after starting empagliflozin, her eGFR drops from 42 to 38. She feels fine. Her K+ is 4.6 and BP is 120/72. What do you tell the patient?",
@@ -707,7 +707,7 @@ She has not been started on an SGLT2 inhibitor, finerenone, or GLP-1 RA.`,
             "\"You should increase your salt intake to compensate\"",
           ],
           answer: 1,
-          explanation: "The initial eGFR dip of 3-5 mL/min with SGLT2i is hemodynamic \u2014 it reflects reduced intraglomerular pressure from restored tubuloglomerular feedback. This is the SAME mechanism that provides long-term nephroprotection (analogous to the ACEi/ARB dip). eGFR typically stabilizes by 3 months and then declines MORE SLOWLY than without the drug. Stopping the medication would remove this protection. Counsel patients about this expected dip at the time of prescribing.",
+          explanation: "The fall from 42 to 38 is about 10% in a clinically stable patient. A small early eGFR dip can be hemodynamic and usually does not require withdrawal. Assess volume status, symptoms and other causes if the decline is large or progressive.",
         },
         {
           q: "After optimizing ACEi/ARB + SGLT2i, what additional agents should be considered for this patient's DKD?",
@@ -718,7 +718,7 @@ She has not been started on an SGLT2 inhibitor, finerenone, or GLP-1 RA.`,
             "IV iron and erythropoietin",
           ],
           answer: 1,
-          explanation: "The 4 pillars of DKD therapy (2024): (1) ACEi/ARB \u2014 max dose \u2713, (2) SGLT2i \u2713, (3) Finerenone \u2014 FIDELIO-DKD showed 18% kidney risk reduction on top of ACEi/ARB, with dedicated CKD outcome data but ongoing hyperkalemia risk, (4) GLP-1 RA (semaglutide) \u2014 FLOW trial showed 24% kidney risk reduction. Each pillar provides additive benefit. This patient should be considered for finerenone after checking potassium (trial entry used K+ \u22644.8; labeling generally avoids initiation if K+ >5.0) and discussed for semaglutide (also helps with weight and HbA1c).",
+          explanation: "Consider finerenone for persistent albuminuria with normal potassium and semaglutide for additional kidney, metabolic and cardiovascular benefit. FIDELIO-DKD reduced the kidney composite by 18%; FLOW reduced its kidney/CV death composite by 24%. These separate relative effects cannot be added together. Check baseline K⁺ and eGFR before finerenone and repeat K⁺ at 4 weeks.",
         },
       ],
     }
@@ -815,10 +815,10 @@ Tacrolimus trough level: 3.2 ng/mL (goal: 6-10). Urinalysis: trace protein, no b
             "Renal transplant ultrasound with Doppler"
           ],
           answer: 1,
-          explanation: "Transplant kidney biopsy with Banff classification is the gold standard for diagnosing rejection. The Banff system classifies rejection into: T-cell mediated (TCMR) — tubulitis and interstitial inflammation, and antibody-mediated (ABMR) — peritubular capillaritis, C4d deposition, and donor-specific antibodies. Biopsy also helps differentiate rejection from other causes (BK virus, CNI toxicity, recurrent disease). DSA testing complements biopsy but is not sufficient alone."
+          explanation: "Allograft biopsy with Banff classification is central to diagnosis. Evaluate inflammation, tubulitis and arteritis for TCMR. For antibody-mediated rejection, integrate tissue injury, evidence of antibody-endothelial interaction and donor-specific antibody testing. C4d may be negative; donor-specific antibodies alone do not diagnose rejection. Consider mimics such as BK nephropathy."
         },
         {
-          q: "The biopsy confirms Banff grade IB acute TCMR (interstitial inflammation in >25% of cortex with severe tubulitis). What is the first-line treatment?",
+          q: "The biopsy confirms Banff grade IB acute TCMR (interstitial inflammation in >25% of nonscarred cortex with severe tubulitis). What is the first-line treatment?",
           choices: [
             "Increase tacrolimus dose and observe",
             "Pulse IV methylprednisolone (500 mg daily x 3 days)",
@@ -851,7 +851,7 @@ Vitals: BP 142/88 (likely pain), HR 92, temp 37.0°C. Labs: Cr 1.0, Ca2+ 10.8 (s
             "Nephrostomy tube placement"
           ],
           answer: 1,
-          explanation: "For a 6 mm ureteral stone at the UVJ without signs of infection, conservative management with medical expulsive therapy (MET) is first-line. This includes: (1) NSAIDs (ketorolac) if kidney function and bleeding/GI risk allow — more effective than opioids for renal colic and reduce ureteral smooth muscle spasm, (2) antiemetics and normal hydration/euvolemia, not forced IV fluids, and (3) tamsulosin — improves spontaneous passage rates, especially for distal ureteral stones 5-10 mm. Stones <5 mm pass spontaneously most of the time; 5-10 mm stones pass less reliably."
+          explanation: "For a 6 mm ureteral stone at the UVJ without signs of infection, observation with analgesia and optional medical expulsive therapy is reasonable if pain is controlled, kidney function is stable and follow-up is arranged. Infected obstruction instead requires urgent drainage and antibiotics. This includes: (1) NSAIDs (ketorolac) if kidney function and bleeding/GI risk allow — more effective than opioids for renal colic and reduce ureteral smooth muscle spasm, (2) antiemetics and normal hydration/euvolemia, not forced IV fluids, and (3) tamsulosin — improves spontaneous passage rates, especially for distal ureteral stones 5-10 mm. Stones <5 mm pass spontaneously most of the time; 5-10 mm stones pass less reliably."
         },
         {
           q: "The elevated calcium (10.8) and PTH (78) suggest which underlying diagnosis?",
@@ -887,7 +887,7 @@ Vitals: BP 142/88 (likely pain), HR 92, temp 37.0°C. Labs: Cr 1.0, Ca2+ 10.8 (s
 
 On exam in the ED: T 37.9\u00b0C, BP 128/78, HR 92. Abdomen is mildly tender diffusely without rebound or guarding. The PD catheter exit site is clean with no erythema, drainage, or tunnel tenderness.
 
-She drains 2L of cloudy effluent. Effluent studies: WBC 650/\u03bcL with 90% PMNs. Gram stain shows gram-positive cocci in clusters. Cultures are pending. Her labs: WBC 9.2, Cr 8.4 (her usual baseline on PD), K+ 4.8, Albumin 3.0.`,
+After a 3-hour dwell she drains 2 L of cloudy effluent. Effluent studies: WBC 650/\u03bcL with 90% PMNs. Gram stain shows gram-positive cocci in clusters. Cultures are pending. Her labs: WBC 9.2, Cr 8.4 (her usual baseline on PD), K+ 4.8, Albumin 3.0.`,
       questions: [
         {
           q: "Does this patient meet the diagnostic criteria for PD peritonitis?",
@@ -898,7 +898,7 @@ She drains 2L of cloudy effluent. Effluent studies: WBC 650/\u03bcL with 90% PMN
             "Yes \u2014 but only if the gram stain is positive",
           ],
           answer: 2,
-          explanation: "ISPD 2022 diagnoses PD peritonitis when the effluent WBC is >100/\u03bcL with >50% PMNs, after a dwell time of at least 2 hours (in APD/short dwells the absolute WBC can be falsely low \u2014 lean on the PMN percentage). This patient has WBC 650 with 90% PMNs \u2014 clearly meets criteria. Cloudy effluent is the most reliable clinical sign. Fever is NOT required (many PD peritonitis patients are afebrile). Gram stain positivity is helpful but not required \u2014 it's positive in only ~40% of cases. Culture-negative peritonitis is still treated as peritonitis.",
+          explanation: "ISPD 2022: require ≥2 of 3: (1) abdominal pain or cloudy effluent, (2) effluent WBC >100/µL with >50% PMNs after a dwell ≥2 h, (3) positive effluent culture. In short APD dwells, >50% PMNs can be diagnostic evidence even with a lower WBC. Pain/cloudy fluid and the elevated neutrophilic effluent cell count satisfy two criteria here. Fever and a positive Gram stain are not required.",
         },
         {
           q: "What is the BEST initial antibiotic regimen?",
@@ -909,7 +909,7 @@ She drains 2L of cloudy effluent. Effluent studies: WBC 650/\u03bcL with 90% PMN
             "IP fluconazole empirically to cover fungal peritonitis",
           ],
           answer: 1,
-          explanation: "ISPD 2022 empiric therapy is center-specific and covers BOTH gram-positive and gram-negative organisms intraperitoneally. Common IP regimens: (a) vancomycin OR a first-generation cephalosporin for gram-positive, PLUS (b) a third-generation cephalosporin (eg, ceftazidime) OR an aminoglycoside (eg, gentamicin) for gram-negative. IP cefepime monotherapy is also acceptable. Pick based on local sensitivities and MRSA rates. IP administration is essential because IV antibiotics alone do NOT achieve adequate peritoneal concentrations. Tailor when cultures return.",
+          explanation: "After obtaining effluent specimens, start empiric gram-positive and gram-negative coverage promptly. For this stable patient, IP vancomycin plus gentamicin is one option, guided by local susceptibility and prior cultures. IP antibiotics are preferred. If there is systemic sepsis or IP delivery would delay treatment, start systemic antibiotics promptly and coordinate IP treatment with the PD team. Narrow therapy when cultures return.",
         },
         {
           q: "After 5 days of appropriate IP antibiotics, the effluent remains cloudy and cultures now grow Candida albicans. What is the next step?",

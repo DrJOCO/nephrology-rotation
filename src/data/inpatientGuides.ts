@@ -108,7 +108,7 @@ export const INPATIENT_GUIDES: Record<
       "Not knowing baseline creatinine",
       "Not reporting urine output",
       "Calling everything ATN",
-      "Overusing FENa (unreliable with diuretics — use FEUrea)",
+      "Overinterpreting FENa or FEUrea — loop diuretics can alter either index.",
       "Forgetting obstruction",
       "Not reviewing meds for nephrotoxins",
       "Recommending dialysis from a number alone",
@@ -273,7 +273,7 @@ export const INPATIENT_GUIDES: Record<
       "A patient with CKD stage 4 on lisinopril and spironolactone presents with potassium 7.1 and peaked T waves. Walk through your management in order.",
       "After treating hyperkalemia with insulin/glucose, the potassium drops from 6.8 to 5.9. Is the patient safe? What happens next?",
       "When should you reach for a K⁺ binder (patiromer or SZC) instead of stopping a RAAS blocker or MRA? AMBER showed patiromer kept 86% of CKD patients on spironolactone vs 66% on placebo — what does that mean for your discharge plan?",
-      "POTCAST (NEJM 2025) targeted plasma K⁺ 4.5–5.0 in ICD patients and reduced arrhythmia/death by 24%. How should that change your reflex to hold MRA at K⁺ 5.0 in cardiomyopathy patients?",
+      "POTCAST enrolled ICD recipients with baseline K⁺ ≤4.3 mmol/L. Why can’t we use its 4.5–5.0 target to set MRA stopping rules for someone already hyperkalemic?",
     ],
   },
 
@@ -539,11 +539,11 @@ export const INPATIENT_GUIDES: Record<
     topic: "HRS",
     icon: "🫀",
     title: "HRS-AKI Consult",
-    subtitle: "Cirrhosis + AKI = exclude everything, then diagnose HRS",
+    subtitle: "AKI with ascites: assess the primary driver and look for mixed causes",
     whyWeGetConsulted:
       "AKI in a cirrhotic patient with ascites. The primary team wants to know: Is this HRS? Should we start terlipressin? Does this patient need dialysis?",
     teachingPearl:
-      "HRS-AKI is a diagnosis of exclusion. Your job is to systematically rule out prerenal, ATN, obstruction, and GN before making this diagnosis. Always do a diagnostic paracentesis — SBP is the most common precipitant.",
+      "Assess hemodynamics and volume promptly. In a hospitalized patient with cirrhosis and ascites, perform diagnostic paracentesis for SBP. CKD or tubular injury may coexist with HRS-AKI.",
     beforeRounds: [
       "Baseline and current creatinine",
       "Liver disease severity (MELD score, Child-Pugh)",
@@ -552,14 +552,14 @@ export const INPATIENT_GUIDES: Record<
       "Signs of infection (SBP, UTI, pneumonia)",
       "Volume status and hemodynamics",
       "Urine Na, urine output, UA with microscopy",
-      "Whether adequate IV albumin volume resuscitation has been given (ICA/ADQI 2024 no longer mandates a fixed 48h 1 g/kg/day albumin protocol — use clinical judgment)",
+      "Volume assessment and response within 24 h after resuscitation if indicated. Do not require routine albumin for diagnosis.",
       "Renal ultrasound to rule out obstruction",
       "Whether patient is listed for liver transplant",
     ],
     thirtySecondSummary:
-      "\"AKI in a cirrhotic with ascites, Cr from __ to __, urine Na __, no evidence of shock/nephrotoxins/obstruction. No improvement after adequate volume resuscitation with albumin and withdrawal of diuretics. This is consistent with HRS-AKI by ICA/ADQI 2024 criteria. MELD is __.\"",
+      "“Cirrhosis with ascites, AKI by __, perfusion __. Cr and urine output after volume assessment and indicated resuscitation: __. Stronger alternative causes: __. HRS-AKI is __.”",
     howToPresent:
-      "\"This is a __-year-old with decompensated cirrhosis (etiology __), MELD __, admitted for __, now with AKI (Cr __ from baseline __). We have ruled out prerenal (no improvement after adequate albumin resuscitation), obstruction (normal US), nephrotoxins (none), and GN (bland sediment, no significant proteinuria). Diagnostic paracentesis showed __. This meets the ICA/ADQI 2024 criteria for HRS-AKI.\"",
+      "“This patient has cirrhosis with ascites and AKI over __ days. Volume and perfusion: __. Response within 24 h after clinically indicated resuscitation: __. Diagnostic tap: __. Competing causes including shock, obstruction, medication effects, GN and tubular injury: __. I favor __ because __.”",
     topDifferentialBuckets: [
       "Prerenal / volume-responsive AKI (most common in cirrhotics — 44%)",
       "ATN (from sepsis, hemorrhage, nephrotoxins — 30%)",
@@ -568,26 +568,26 @@ export const INPATIENT_GUIDES: Record<
       "Glomerular disease (IgA nephropathy, hepatitis-associated GN)",
     ],
     redFlags: [
-      "SBP on paracentesis (PMN >250/μL) — treat immediately, this may have precipitated HRS",
+      "Ascitic PMN ≥250/µL: treat suspected SBP promptly and assess for a secondary source.",
       "Active GI bleeding — correct hemodynamics before diagnosing HRS",
-      "Shock / pressors — this is septic/hemorrhagic AKI, not HRS",
+      "Septic or hemorrhagic shock is a competing primary explanation; stabilize and reassess.",
       "Severe hyponatremia (<125) — marker of advanced portal hypertension",
       "ACLF (acute-on-chronic liver failure) — multiorgan failure with extremely high mortality",
     ],
     commonMistakes: [
-      "Diagnosing HRS without first giving adequate volume resuscitation (the 2024 ADQI/ICA update focuses on clinically adequate resuscitation rather than a rigid 2-day 1 g/kg/day protocol)",
+      "Requiring a fixed albumin challenge even when euvolemic or overloaded",
       "Missing SBP as the precipitant (always paracentese!)",
-      "Stopping diuretics too late — hold them early when AKI develops",
+      "Stopping diuretics automatically: hold in hypovolemia, reassess if overloaded",
       "Using FENa to differentiate HRS from ATN (unreliable in cirrhotics)",
       "Forgetting that HRS-AKI requires BOTH cirrhosis AND ascites",
-      "Starting terlipressin in a volume-overloaded patient (respiratory failure risk)",
+      "Missing terlipressin contraindications: hypoxia, worsening respiratory symptoms or ongoing coronary, peripheral or mesenteric ischemia",
     ],
     assessmentFramework: [
-      "1. Confirm AKI by KDIGO criteria (Cr rise ≥0.3 or ≥1.5× baseline)",
+      "1. Cirrhosis plus ascites with AKI: Cr rise ≥0.3 mg/dL in 48 h or ≥50% in 7 days, or urine output ≤0.5 mL/kg/h for ≥6 h (ICA-ADQI 2024).",
       "2. Rule out nephrotoxins, shock, obstruction (US), and GN (UA/sediment)",
       "3. Diagnostic paracentesis to rule out SBP",
-      "4. Give adequate volume resuscitation with IV albumin + hold diuretics (ICA/ADQI 2024 no longer requires a rigid 1 g/kg/day × 2-day protocol — judge adequacy clinically)",
-      "5. If Cr does not improve with adequate volume + no other cause → diagnose HRS-AKI → start terlipressin + albumin (check for volume overload first)",
+      "4. Correct hypovolemia if present. Assess for improvement in Cr and/or urine output within 24 h after indicated resuscitation.",
+      "5. No improvement and no stronger primary cause: consider HRS-AKI. If eligible, initiate terlipressin plus volume-adjusted albumin. Continuous pulse oximetry; stop for hypoxia or worsening respiratory symptoms. Withhold albumin in overload.",
       "6. Assess transplant candidacy — definitive treatment is liver transplant",
     ],
     discussionQuestions: [
@@ -741,7 +741,7 @@ export const INPATIENT_GUIDES: Record<
     whyWeGetConsulted:
       "Rising creatinine in a heart failure patient being diuresed. The team is worried about 'kidney injury' and wants to know if they should back off diuretics.",
     teachingPearl:
-      "Rising Cr during decongestion is NOT the same as acute kidney injury. If the patient is decongesting (weight down, BNP improving, hemoconcentrating), a Cr bump is hemodynamic and often acceptable. The bigger danger is UNDER-diuresing.",
+      "Cr may rise during effective decongestion and can still meet AKI criteria. Reassess perfusion, volume, urine output and other causes. Do not reflexively stop treatment of persistent congestion.",
     beforeRounds: [
       "Baseline creatinine and current Cr trend",
       "Daily weights and net fluid balance (I&Os)",
@@ -768,7 +768,7 @@ export const INPATIENT_GUIDES: Record<
     ],
     redFlags: [
       "Hypotension (SBP <90) — reduced renal perfusion, may need to decrease diuretics or add inotropes",
-      "Rising Cr WITHOUT any evidence of decongestion — this is real kidney injury",
+      "Rising Cr without decongestion: reassess hemodynamics, diuretic response and other AKI causes.",
       "New oliguria (<0.5 mL/kg/h) — more concerning than Cr alone",
       "Metabolic alkalosis + hypochloremia — marker of chloride depletion, may worsen diuretic resistance",
       "RV failure with severe TR — venous congestion is the main driver, not low output",
@@ -777,14 +777,14 @@ export const INPATIENT_GUIDES: Record<
       "Stopping diuretics because of a Cr rise when the patient is still volume overloaded — this is the #1 mistake",
       "Attributing all Cr rises to 'prerenal' when venous congestion is often the real problem",
       "Not checking BNP trend and hematocrit to contextualize the Cr rise",
-      "Reflexively holding ACEi/ARB — small Cr rises (up to 30%) are acceptable and expected",
+      "Reflexively holding ACEi/ARB or applying a 30% cutoff to every creatinine rise during diuresis. Assess timing, volume, perfusion, BP, potassium and the creatinine trajectory.",
       "Calling for ultrafiltration too early (CARRESS-HF showed diuretics are better)",
       "Ignoring chloride levels — hypochloremia drives diuretic resistance and alkalosis",
     ],
     assessmentFramework: [
       "1. Is the patient DECONGESTING? (Weight trend, BNP trend, hemoconcentration, exam)",
-      "2. If decongesting + Cr rising: Likely hemodynamic — continue diuresis with monitoring",
-      "3. If NOT decongesting + Cr rising: True WRF — escalate diuretics, add metolazone, check hemodynamics",
+      "2. Still congested and well perfused? Continue monitored decongestion while evaluating the Cr rise.",
+      "3. Inadequate response? Check perfusion and alternate AKI causes before increasing loop dose or adding sequential blockade.",
       "4. If hypotensive + Cr rising: May need to reduce diuretics, consider inotropes",
       "5. Check chloride — if hypochloremic, may need acetazolamide or IV chloride replacement",
       "6. Ultrafiltration/CRRT reserved for diuretic-refractory volume overload",
@@ -830,7 +830,7 @@ export const INPATIENT_GUIDES: Record<
       "Diabetic kidney disease (classic: proteinuria + retinopathy + bland sediment)",
       "Non-diabetic CKD in a diabetic (IgA, membranous, FSGS, hypertensive nephrosclerosis)",
       "Superimposed AKI on DKD (nephrotoxins, dehydration, contrast)",
-      "Medication-related GFR change (ACEi/ARB initiation, SGLT2i dip — both hemodynamic, not injury)",
+      "Medication-related GFR change (ACEi/ARB or SGLT2i); assess timing, perfusion and volume before attributing a decline to hemodynamics.",
     ],
     redFlags: [
       "Active urine sediment (hematuria, RBC casts) in a diabetic — this is NOT DKD, consider biopsy",
@@ -841,8 +841,8 @@ export const INPATIENT_GUIDES: Record<
     ],
     commonMistakes: [
       "Not maximizing ACEi/ARB dose before adding other agents",
-      "Stopping ACEi/ARB for a 20-30% Cr rise (this is expected and nephroprotective)",
-      "Not starting SGLT2i because 'eGFR is too low' — can start down to eGFR 20",
+      "Assuming a creatinine rise on ACEi/ARB is always protective or always harmful. Assess volume, BP, K⁺ and timing.",
+      "Missing an SGLT2i indication in stable CKD. Check drug-specific initiation thresholds and withhold during critical illness, surgery or prolonged fasting.",
       "Forgetting to screen for DKD annually (UACR + eGFR in every diabetic)",
       "Assuming all kidney disease in a diabetic is DKD without checking UA/sediment",
       "Not discussing finerenone (3rd pillar) or GLP-1 RA (4th pillar) as add-ons",
@@ -858,7 +858,7 @@ export const INPATIENT_GUIDES: Record<
     discussionQuestions: [
       "What are the 4 pillars of DKD therapy and the key trial supporting each?",
       "When should you biopsy a diabetic patient with kidney disease?",
-      "Why does the initial eGFR dip from SGLT2i and ACEi/ARB represent protection, not injury?",
+      "When is a small early eGFR dip expected, and what findings warrant evaluation for AKI?",
       "How does finerenone differ from spironolactone?",
       "What is the role of the KFRE (Kidney Failure Risk Equation) in managing DKD?",
       "CONFIDENCE (NEJM 2025) showed simultaneous initiation of finerenone + empagliflozin reduced UACR more than either alone (-29% vs finerenone, -32% vs empagliflozin). Should you start both pillars at once instead of stepwise — and what are the safety considerations?",
@@ -876,7 +876,7 @@ export const INPATIENT_GUIDES: Record<
     whyWeGetConsulted:
       "PD patient admitted with cloudy effluent ± abdominal pain. Team wants guidance on diagnosis confirmation, empiric antibiotics, and whether the catheter needs to come out.",
     teachingPearl:
-      "Cloudy effluent is peritonitis until proven otherwise. The single most important step is sending the effluent for cell count and culture (in blood culture bottles!) before starting antibiotics. IP antibiotics are the standard — not IV.",
+      "Cloudy effluent warrants empiric treatment until peritonitis is excluded. Immediately obtain cell count, differential, Gram stain and culture in blood culture bottles. IP antibiotics are preferred. If there is systemic sepsis or IP delivery would delay treatment, start systemic antibiotics promptly and coordinate IP treatment with the PD team.",
     beforeRounds: [
       "Effluent appearance (cloudy = #1 sign)",
       "Effluent cell count (ISPD 2022: >100 WBC/μL with >50% PMNs, after a dwell ≥2 h — in APD/short dwells, lean on the PMN percentage)",
@@ -910,7 +910,7 @@ export const INPATIENT_GUIDES: Record<
       "Peritoneal membrane failure after repeated episodes — may need to transition to HD permanently",
     ],
     commonMistakes: [
-      "Using only IV antibiotics — IP dosing is essential for adequate peritoneal concentrations",
+      "Delaying antibiotics for IP access, especially with systemic sepsis.",
       "Not sending effluent in blood culture bottles (higher culture yield than standard tubes)",
       "Starting antibiotics BEFORE collecting the effluent sample — always culture first",
       "Missing exit site or tunnel infection as the source",
@@ -918,13 +918,13 @@ export const INPATIENT_GUIDES: Record<
       "Sampling after too short a dwell — aim for effluent after a dwell ≥2 h; if the abdomen is dry, instill dialysate and allow a dwell before sampling",
     ],
     assessmentFramework: [
-      "1. Confirm peritonitis: Cloudy effluent + WBC >100/μL with >50% PMNs",
+      "1. ISPD 2022: require ≥2 of 3: (1) abdominal pain or cloudy effluent, (2) effluent WBC >100/µL with >50% PMNs after a dwell ≥2 h, (3) positive effluent culture. In short APD dwells, >50% PMNs can be diagnostic evidence even with a lower WBC.",
       "2. SEND CULTURES (in blood culture bottles) before antibiotics",
-      "3. Start empiric IP antibiotics per ISPD 2022 — regimen should be center-specific and cover gram-positive plus gram-negative. Common choices: IP vancomycin (or first-gen cephalosporin) + IP ceftazidime (or IP aminoglycoside such as gentamicin). IP cefepime monotherapy is also acceptable.",
+      "3. Promptly cover gram-positive and gram-negative organisms per local regimen (e.g., vancomycin plus ceftazidime). IP antibiotics are preferred. If there is systemic sepsis or IP delivery would delay treatment, start systemic antibiotics promptly and coordinate IP treatment with the PD team.",
       "4. Examine exit site and tunnel for concurrent infection",
       "5. Tailor antibiotics to culture results at 48-72h",
       "6. Duration: 14-21 days. If not clinically improving by day 5 → consider catheter removal, but ISPD 2022 allows expectant management beyond day 5 if effluent WBC is clearly trending toward normal",
-      "7. Catheter removal: Fungal, refractory (no improvement by day 5 with rising/plateaued effluent WBC), relapsing, peritonitis with tunnel/exit-site infection",
+      "7. Remove the catheter immediately for fungal peritonitis. If effluent has not cleared after 5 days of appropriate therapy, removal is recommended; consider observation if clinically improving with WBC falling toward normal. Escalate earlier for deterioration. Discuss timely removal for relapse or concomitant catheter infection.",
     ],
     discussionQuestions: [
       "Why are IP antibiotics preferred over IV for PD peritonitis?",
@@ -1053,7 +1053,7 @@ export const INPATIENT_GUIDES: Record<
           "3. Compensation — metabolic acidosis: Winter's formula, expected pCO2 = 1.5 × HCO3 + 8 ± 2. Metabolic alkalosis: pCO2 rises ~0.7 per 1 mEq/L rise in HCO3. Respiratory acidosis: HCO3 rises 1 (acute) or 3.5 (chronic) per 10 mmHg pCO2. Respiratory alkalosis: HCO3 falls 2 (acute) or 5 (chronic) per 10 mmHg.",
           "4. Anion gap, corrected for albumin — every time.",
           "5. High gap: add back the delta gap, and check the osmolar gap if the cause is unclear (measured osm − [2 × Na + glucose/18 + BUN/2.8]; >10 is abnormal).",
-          "6. Non-gap acidosis: urine anion gap (Na + K − Cl). Negative → GI losses (kidneys excreting acid normally); positive → a kidney cause (RTA).",
+          "6. Non-gap acidosis: urine anion gap (Na + K − Cl) is an indirect clue, not a diagnosis. A negative value can suggest intact ammonium excretion. In CKD, prefer direct urine ammonium when available.",
           "7. Metabolic alkalosis: urine Cl <20 → vomiting, NG suction, or prior diuretics (saline-responsive); >20 → current diuretics or mineralocorticoid excess (check BP, renin, aldosterone).",
         ],
       },
@@ -1073,7 +1073,7 @@ export const INPATIENT_GUIDES: Record<
       "Hypernatremia almost always means the patient lost water and couldn't drink enough to replace it — usually because they are sick, sedated, intubated, or elderly. Nephrology helps find where the water is going (kidneys or elsewhere), rule out diabetes insipidus, and plan how much free water to give and how fast.",
 
     teachingPearl:
-      "Hypernatremia is a water problem, not a sodium problem. Someone with intact thirst and access to water almost never stays hypernatremic — so always ask why this patient couldn't drink.",
+      "Usually, hypernatremia means too little water relative to solute. Ask about access to water, ongoing losses and, less commonly, hypertonic sodium gain.",
 
     beforeRounds: [
       "Na trend and how fast it rose (acute <48 h vs chronic)",
@@ -1107,15 +1107,15 @@ export const INPATIENT_GUIDES: Record<
       "Confusion, seizures, or coma",
       "Polyuria >3 L/day with dilute urine (diabetes insipidus) — Na can climb fast",
       "Shock — restore circulation with isotonic fluid before free water",
-      "Correcting chronic hypernatremia too fast (cerebral edema)",
+      "A rapid unexpected sodium change during therapy requires reassessment of intake, losses and the treatment plan.",
     ],
 
     commonMistakes: [
-      "Giving normal saline when the patient isn't in shock (it keeps the Na high)",
+      "Not reassessing perfusion and fluid choice after initial resuscitation.",
       "Calculating the deficit but forgetting ongoing losses (urine, stool, insensible)",
       "Not checking urine osm — it separates water loss from diabetes insipidus",
       "Using a TBW factor of 0.6 for everyone (older women are ~0.45)",
-      "Lowering chronic hypernatremia faster than ~10 mEq/L in 24 h",
+      "Treating an estimated deficit as a fixed prescription rather than following serial Na and accounting for acuity.",
       "Forgetting free water flushes in tube-fed patients",
     ],
 

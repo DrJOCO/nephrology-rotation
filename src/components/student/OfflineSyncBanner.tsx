@@ -1,3 +1,5 @@
+import { useEffect, useSyncExternalStore } from "react";
+import store from "../../utils/store";
 import { Activity, WifiOff } from "lucide-react";
 import { T } from "../../data/constants";
 
@@ -7,7 +9,24 @@ import { T } from "../../data/constants";
 // Pure move of the banner block that previously lived inline in StudentApp.
 // ─────────────────────────────────────────────────────────────────────────
 function OfflineSyncBanner({ online, pendingSyncCount }: { online: boolean; pendingSyncCount: number }) {
-  if (!(!online || pendingSyncCount > 0)) return null;
+  const unsaved = useSyncExternalStore(store.onPendingSyncChanged, store.hasUnsavedChanges);
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
+
+  if (unsaved) return (
+    <div role="alert" style={{ background: T.warning, color: T.warningInk, padding: "10px 16px", fontSize: 14 }}>
+      <strong>Not saved.</strong> Keep this tab open. Reconnect or free up device storage.{" "}
+      <button type="button" onClick={() => void store.flushPendingSyncQueue()}>Retry save</button>
+    </div>
+  );
+  if (online && pendingSyncCount === 0) return null;
   return (
     <div
       role="status" aria-live="polite"

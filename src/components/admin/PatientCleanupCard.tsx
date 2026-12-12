@@ -7,13 +7,14 @@ import { Button } from "./ui/Button";
 import {
   applyPatientCleanup,
   buildPatientCleanup,
-  isCoveredByBackup,
+  backupText,
+  backupDigest,
   patientCleanupBackupFilename,
-  patientCleanupKeys,
+  type BackupReceipt,
 } from "./lib/patientCleanup";
 
-function downloadJson(filename: string, data: unknown): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+function downloadJson(filename: string, data: string): void {
+  const blob = new Blob([data], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -24,8 +25,8 @@ function downloadJson(filename: string, data: unknown): void {
   URL.revokeObjectURL(url);
 }
 
-// Data-health card for the D1 privacy cleanup. Two deliberate steps: download
-// a backup of exactly what will be removed, then remove it. Shown only while
+// Data-health card for the D1 privacy cleanup. Three deliberate steps: download
+// a backup, verify the saved copy locally, then remove the old details. Shown only while
 // the connected rotation still stores pre-redesign free text.
 export function PatientCleanupCard({ rotationCode, students, requestConfirm, showToast }: {
   rotationCode: string;
@@ -34,28 +35,33 @@ export function PatientCleanupCard({ rotationCode, students, requestConfirm, sho
   showToast: (message: string, tone?: AdminToastTone) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [backupKeys, setBackupKeys] = useState<Set<string> | null>(null);
+  const [receipt, setReceipt] = useState<BackupReceipt | null>(null);
+  const [verified, setVerified] = useState(false);
 
   const affected = students.filter(student => (student.legacyPatientDetailCount || 0) > 0);
   const entryTotal = affected.reduce((sum, student) => sum + (student.legacyPatientDetailCount || 0), 0);
   if (!rotationCode || affected.length === 0) return null;
 
   const readCleanup = async () => {
-    const rawDocs = await store.getStudentsForRotation(rotationCode);
+    const rawDocs = await store.readCleanupRoster(rotationCode);
     return buildPatientCleanup(rotationCode, rawDocs, new Date().toISOString());
   };
 
   const downloadBackup = async () => {
     setBusy(true);
+    setReceipt(null);
+    setVerified(false);
     try {
       const cleanup = await readCleanup();
       if (cleanup.totalEntries === 0) {
         showToast("Couldn't read the stored consult entries. Check your connection and try again.", "error");
         return;
       }
-      downloadJson(patientCleanupBackupFilename(rotationCode, cleanup.backup.createdAt), cleanup.backup);
-      setBackupKeys(patientCleanupKeys(cleanup.backup));
-      showToast(`Backup downloaded (${cleanup.totalEntries} entr${cleanup.totalEntries === 1 ? "y" : "ies"}). Step 2 is now available.`, "success");
+      const text = backupText(cleanup.backup);
+      const digest = await backupDigest(text);
+      downloadJson(patientCleanupBackupFilename(rotationCode, cleanup.backup.createdAt), text);
+      setReceipt({ rotationCode, createdAt: cleanup.backup.createdAt, digest });
+      showToast("Select the downloaded file to verify your backup locally.", "info");
     } catch (error) {
       console.warn("Consult cleanup backup failed:", error);
       showToast("The backup could not be created. Nothing was changed.", "error");
@@ -64,8 +70,25 @@ export function PatientCleanupCard({ rotationCode, students, requestConfirm, sho
     }
   };
 
+  const verifyFile = async (file: File) => {
+    setBusy(true);
+    setVerified(false);
+    try {
+      if (!receipt || receipt.rotationCode !== rotationCode || await backupDigest(await file.text()) !== receipt.digest) {
+        showToast("That file does not match this backup. Select the file you just saved.", "error");
+        return;
+      }
+      setVerified(true);
+      showToast("Backup verified on this device.", "success");
+    } catch {
+      showToast("Could not verify the file. Nothing was changed.", "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const removeDetails = async () => {
-    if (!backupKeys) return;
+    if (!verified || !receipt || receipt.rotationCode !== rotationCode) return;
     const confirmed = await requestConfirm({
       title: "Remove old consult details?",
       message: `This permanently deletes initials, room numbers, diagnoses, and notes from ${entryTotal} stored consult entr${entryTotal === 1 ? "y" : "ies"} in ${rotationCode}. Topics, dates, and status are kept. Your downloaded backup is the only copy of the removed text.`,
@@ -78,30 +101,13 @@ export function PatientCleanupCard({ rotationCode, students, requestConfirm, sho
 
     setBusy(true);
     try {
-      // Re-read so the write starts from current data, and refuse to remove
-      // anything the downloaded backup doesn't hold.
-      const cleanup = await readCleanup();
-      if (cleanup.totalEntries === 0) {
-        showToast("Nothing left to remove — the stored entries are already clean.", "success");
-        setBackupKeys(null);
-        return;
-      }
-      if (!isCoveredByBackup(cleanup, backupKeys)) {
-        setBackupKeys(null);
-        showToast("New entries with details appeared since your backup. Download a fresh backup, then try again.", "error");
-        return;
-      }
-      const result = await applyPatientCleanup(store, cleanup.plans, cleanup.backup.createdAt);
-      setBackupKeys(null);
-      if (result.queued > 0) {
-        showToast(`Cleaned ${result.applied} student record${result.applied === 1 ? "" : "s"}; ${result.queued} will finish when the connection recovers. Keep this tab open.`, "info");
-      } else {
-        showToast(`Removed old details from ${cleanup.totalEntries} consult entr${cleanup.totalEntries === 1 ? "y" : "ies"}.`, "success");
-      }
-    } catch (error) {
-      console.warn("Consult cleanup failed:", error);
-      showToast("The cleanup stopped partway. Reload the Students tab to see what is left, then run it again.", "error");
+      const count = await applyPatientCleanup(store, rotationCode, receipt, new Date().toISOString());
+      showToast(`Verified removal of old details from ${count} consult entr${count === 1 ? "y" : "ies"}.`, "success");
+    } catch {
+      showToast("Cleanup could not be verified. Keep your backup, refresh Students, and download a new backup if needed.", "error");
     } finally {
+      setVerified(false);
+      setReceipt(null);
       setBusy(false);
     }
   };
@@ -117,10 +123,19 @@ export function PatientCleanupCard({ rotationCode, students, requestConfirm, sho
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
         <Button onClick={downloadBackup} disabled={busy}>1. Download backup</Button>
-        <Button variant="primary" onClick={removeDetails} disabled={busy || !backupKeys}>2. Remove old details</Button>
+        {receipt?.rotationCode === rotationCode && (
+          <label>2. Verify saved backup
+            <input type="file" accept=".json" disabled={busy} onChange={event => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) void verifyFile(file);
+            }} />
+          </label>
+        )}
+        <Button variant="primary" onClick={removeDetails} disabled={busy || !verified || receipt?.rotationCode !== rotationCode}>3. Remove old details</Button>
       </div>
       <div style={{ color: T.muted, fontSize: 12, lineHeight: 1.5, marginTop: 8 }}>
-        The backup file contains the removed text. Keep it somewhere private and delete it once you have checked the cleanup.
+        The backup contains sensitive plain text. Save only to approved encrypted storage, never a shared device. Delete it after verification per your retention policy.
       </div>
     </div>
   );

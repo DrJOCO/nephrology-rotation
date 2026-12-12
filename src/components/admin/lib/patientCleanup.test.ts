@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { applyPatientCleanup, buildPatientCleanup, isCoveredByBackup, patientCleanupBackupFilename, patientCleanupKeys } from "./patientCleanup";
-import type { StudentWriteResult } from "../../../utils/store";
+// @vitest-environment node
+import { describe, expect, it, vi } from "vitest";
+import { applyPatientCleanup, buildPatientCleanup, backupDigest, backupText, patientCleanupBackupFilename } from "./patientCleanup";
+
 
 const NOW = "2026-09-26T12:00:00.000Z";
 
@@ -33,7 +34,7 @@ describe("buildPatientCleanup", () => {
     const cleanup = buildPatientCleanup("GS-26", docs(), NOW);
     expect(cleanup.totalEntries).toBe(1);
     expect(cleanup.plans.map(plan => plan.studentId)).toEqual(["s1"]);
-    expect(cleanup.plans[0].baseUpdatedAt).toBe("2026-07-10T00:00:00.000Z");
+    expect(cleanup.plans[0].expectedPatients).toBe(JSON.stringify(docs()[0].patients));
   });
 
   it("scrubs and restamps changed entries, leaving clean entries' stamps alone", () => {
@@ -62,42 +63,55 @@ describe("buildPatientCleanup", () => {
   });
 });
 
-describe("isCoveredByBackup", () => {
-  it("accepts a fresh plan that removes only backed-up entries", () => {
-    const keys = patientCleanupKeys(buildPatientCleanup("GS-26", docs(), NOW).backup);
-    expect(isCoveredByBackup(buildPatientCleanup("GS-26", docs(), NOW), keys)).toBe(true);
-  });
-
-  it("rejects a fresh plan that would remove text the backup lacks", () => {
-    const keys = patientCleanupKeys(buildPatientCleanup("GS-26", docs(), NOW).backup);
-    const newer = docs();
-    newer[1].patients = [legacy(9, "A.B.")];
-    expect(isCoveredByBackup(buildPatientCleanup("GS-26", newer, NOW), keys)).toBe(false);
-  });
-});
-
 describe("applyPatientCleanup", () => {
-  it("writes each plan guarded by its base stamp and tallies results", async () => {
-    const calls: Array<{ studentId: string; data: Record<string, unknown>; options?: { baseUpdatedAt: string | null } }> = [];
-    const statuses: StudentWriteResult["status"][] = ["applied", "queued"];
-    const fakeStore = {
-      async setStudentData(studentId: string, data: Record<string, unknown>, options?: { baseUpdatedAt: string | null }): Promise<StudentWriteResult> {
-        calls.push({ studentId, data, options });
-        return { status: statuses[calls.length - 1] ?? "applied", updatedAt: null };
-      },
+  const code = "GS-26";
+  const next = "2026-09-26T12:05:00.000Z";
+  const cleanup = buildPatientCleanup(code, docs(), NOW);
+  async function receipt() {
+    return { rotationCode: code, createdAt: NOW, digest: await backupDigest(backupText(cleanup.backup)) };
+  }
+  function fakeStore() {
+    return {
+      readCleanupRoster: vi.fn().mockResolvedValue(docs()),
+      commitPatientCleanup: vi.fn().mockResolvedValue(undefined),
     };
-    const extra = docs();
-    extra[1].patients = [legacy(9, "A.B.")];
-    const cleanup = buildPatientCleanup("GS-26", extra, NOW);
+  }
 
-    const result = await applyPatientCleanup(fakeStore, cleanup.plans, NOW);
+  it("checks the actual removed contents, even when an entry keeps its ID", async () => {
+    const store = fakeStore();
+    const changed = docs();
+    changed[0].patients = [legacy(1, "Different")];
+    store.readCleanupRoster.mockResolvedValue(changed);
+    await expect(applyPatientCleanup(store, code, await receipt(), next)).rejects.toThrow("changed");
+    expect(store.commitPatientCleanup).not.toHaveBeenCalled();
+  });
 
-    expect(result).toEqual({ applied: 1, queued: 1, skipped: 0 });
-    expect(calls.map(call => call.studentId)).toEqual(["s1", "s2"]);
-    expect(calls[0].options).toEqual({ baseUpdatedAt: "2026-07-10T00:00:00.000Z" });
-    expect(calls[1].options).toEqual({ baseUpdatedAt: null });
-    expect(Object.keys(calls[0].data).sort()).toEqual(["patients", "updatedAt"]);
-    expect(JSON.stringify(calls.map(call => call.data))).not.toMatch(/initials|room|"dx"|notes/);
+  it("requires the same rotation and the saved file contents", async () => {
+    const store = fakeStore();
+    await expect(applyPatientCleanup(store, "OTHER", await receipt(), next)).rejects.toThrow("rotation");
+    await expect(applyPatientCleanup(store, code, { ...await receipt(), digest: "different" }, next)).rejects.toThrow("changed");
+    expect(store.commitPatientCleanup).not.toHaveBeenCalled();
+  });
+
+  it("confirms a fresh server read is clean before reporting success", async () => {
+    const store = fakeStore();
+    store.readCleanupRoster.mockResolvedValueOnce(docs()).mockResolvedValueOnce([
+      { studentId: "s1", patients: cleanup.plans[0].patients },
+    ]);
+    expect(await applyPatientCleanup(store, code, await receipt(), next)).toBe(1);
+    expect(store.commitPatientCleanup).toHaveBeenCalledWith(code, buildPatientCleanup(code, docs(), next).plans, next);
+    expect(store.readCleanupRoster).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports unverified instead of success if fresh data still contains details", async () => {
+    await expect(applyPatientCleanup(fakeStore(), code, await receipt(), next)).rejects.toThrow("not verified");
+  });
+
+  it("stops when a transactional precondition changes and never queues cleanup", async () => {
+    const store = fakeStore();
+    store.commitPatientCleanup.mockRejectedValueOnce(new Error("stale plan"));
+    await expect(applyPatientCleanup(store, code, await receipt(), next)).rejects.toThrow("stale");
+    expect(store.commitPatientCleanup).toHaveBeenCalledTimes(1);
   });
 });
 

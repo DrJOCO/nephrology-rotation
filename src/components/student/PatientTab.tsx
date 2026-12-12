@@ -1,3 +1,4 @@
+import PracticeConsultButton from "./PracticeConsultButton";
 import { useState, useEffect, CSSProperties } from "react";
 import { Pencil, RotateCcw, Check, X, Plus, ChevronRight } from "lucide-react";
 import { T, TOPICS, TOPIC_RESOURCE_MAP, STUDY_SHEETS, COMMON_PATIENT_TOPICS, ADDITIONAL_PATIENT_TOPICS, TOPIC_KEYWORDS, labelChip } from "../../data/constants";
@@ -580,13 +581,14 @@ export default function PatientTab({ patients, setPatients, navigate, completedI
               <div style={{ fontSize: 13, color: T.success, fontWeight: 600, lineHeight: 1.4 }}>
                 {quickLogConfirm.topic} logged ✓ — {quickLogConfirm.summary}
               </div>
-              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                 {undoOffered && (
                   <button onClick={undoQuickLog}
                     style={{ padding: "6px 12px", minHeight: 36, background: "none", color: T.success, border: `1px solid ${T.success}`, borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
                     Undo
                   </button>
                 )}
+                {navigate && <PracticeConsultButton topic={quickLogConfirm.topic} navigate={navigate} />}
                 {navigate && (
                   <button onClick={() => navigate("today")}
                     style={{ padding: "6px 12px", minHeight: 36, background: T.success, color: T.successInk, border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>

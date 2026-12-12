@@ -1,3 +1,4 @@
+import { attemptFingerprint } from "../../utils/attemptKey";
 import { useState, useEffect, useRef } from "react";
 import { T } from "../../data/constants";
 import { useIsMobile } from "../../utils/helpers";
@@ -32,7 +33,7 @@ function generateChoiceOrders(questions: QuizQuestion[]) {
   return questions.map(q => shuffleIndices(q.choices.length));
 }
 
-export default function QuizEngine({ questions, title, onBack, onFinish, questionCount }: { questions: QuizQuestion[]; title: string; onBack: () => void; onFinish: (score: QuizScore) => void; questionCount?: number }) {
+export default function QuizEngine({ quizKey, questions, title, onBack, onFinish, questionCount }: { quizKey: string; questions: QuizQuestion[]; title: string; onBack: () => void; onFinish: (score: QuizScore) => void; questionCount?: number }) {
   const isMobile = useIsMobile();
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -62,7 +63,6 @@ export default function QuizEngine({ questions, title, onBack, onFinish, questio
   };
 
   // Quiz persistence
-  const quizKey = "quiz_" + title.replace(/[^a-zA-Z0-9]/g, "_");
   const [restored, setRestored] = useState(false);
   const [restartConfirmOpen, setRestartConfirmOpen] = useState(false);
 
@@ -84,7 +84,7 @@ export default function QuizEngine({ questions, title, onBack, onFinish, questio
 
   // Fingerprint the question set so we detect when the *content* changes
   // (handles dynamic quizzes like Review Missed / SR Review whose length can stay the same)
-  const questionsFingerprint = questions.length + ":" + questions.map(q => q.q).join("|");
+  const questionsFingerprint = attemptFingerprint(questions, questionCount);
 
   // Restore saved progress on mount, or create new shuffled order + choice orders
   useEffect(() => {

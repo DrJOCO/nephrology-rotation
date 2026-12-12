@@ -45,8 +45,8 @@ const BP_OPTIONS: Option<AkiBpPattern>[] = [
 
 const UOP_OPTIONS: Option<AkiUopStatus>[] = [
   { id: "not_recorded", label: "Not recorded" },
-  { id: "normal", label: ">0.5 mL/kg/hr" },
-  { id: "low_6_12", label: "<0.5 x 6-12 hr" },
+  { id: "normal", label: "≥0.5 mL/kg/hr" },
+  { id: "low_6_12", label: "<0.5 x 6 to <12 hr" },
   { id: "low_12", label: "<0.5 x >=12 hr" },
   { id: "very_low_24", label: "<0.3 x >=24 hr" },
   { id: "anuria", label: "Anuria >=12 hr" },
@@ -278,9 +278,13 @@ export default function AkiToolView({ onBack, onOpenCalculator }: { onBack: () =
         <div>
           <Panel icon={Activity} title="Creatinine, BP, UOP">
             <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 10, marginBottom: 12 }}>
-              <NumberInput label="Baseline Cr" value={inputs.baselineCr} placeholder="e.g. 1.0" onChange={(value) => updateField("baselineCr", value)} />
-              <NumberInput label="Current Cr" value={inputs.currentCr} placeholder="e.g. 2.4" onChange={(value) => updateField("currentCr", value)} />
+              <NumberInput label="Baseline Cr (mg/dL)" value={inputs.baselineCr} placeholder="e.g. 1.0" onChange={(value) => updateField("baselineCr", value)} />
+              <NumberInput label="Current Cr (mg/dL)" value={inputs.currentCr} placeholder="e.g. 2.4" onChange={(value) => updateField("currentCr", value)} />
             </div>
+            <p style={{ color: T.sub, fontSize: 13, lineHeight: 1.5 }}>
+              Verify timing separately: a rise of ≥0.3 mg/dL within 48 hours or ≥1.5× baseline within 7 days.
+              A chronically high creatinine alone is not AKI.
+            </p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
               <ResultBadge tone={creatinineTone}>{assessment.stage.label}</ResultBadge>
               {assessment.stage.delta !== null && <ResultBadge tone="info">Delta Cr {assessment.stage.delta.toFixed(2)}</ResultBadge>}
@@ -295,7 +299,7 @@ export default function AkiToolView({ onBack, onOpenCalculator }: { onBack: () =
               <SegmentedGroup options={BP_OPTIONS} value={inputs.bpPattern} onChange={(value) => updateField("bpPattern", value)} />
             </div>
             <div style={{ marginBottom: 12 }}>
-              <label style={inputLabel}>Urine output category (use when no 24-h total)</label>
+              <label style={inputLabel}>Worst timed urine output (mL/kg/hr), even if the 24-h average is normal</label>
               <SegmentedGroup options={UOP_OPTIONS} value={inputs.uop} onChange={(value) => updateField("uop", value)} />
             </div>
             <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "1fr 1fr", gap: 10, marginBottom: 8 }}>
@@ -307,7 +311,7 @@ export default function AkiToolView({ onBack, onOpenCalculator }: { onBack: () =
               const wt = Number(inputs.weightKg);
               if (!Number.isFinite(total) || !Number.isFinite(wt) || wt <= 0 || inputs.uop24hVolumeMl === "" || inputs.weightKg === "") return null;
               const rate = total / wt / 24;
-              const tone = rate < 0.3 || total === 0 ? "danger" : rate < 0.5 ? "warning" : "success";
+              const tone = total * 10 < 3 * wt * 24 ? "danger" : total * 2 < wt * 24 ? "warning" : "info";
               return (
                 <div style={{ marginBottom: 12 }}>
                   <ResultBadge tone={tone}>

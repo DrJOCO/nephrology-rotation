@@ -123,7 +123,7 @@ export function StudentsTab({ students, setStudents, navigate, rotationCode, set
         </div>
       )}
 
-      <PatientCleanupCard rotationCode={rotationCode} students={students} requestConfirm={requestConfirm} showToast={showToast} />
+      <PatientCleanupCard key={rotationCode} rotationCode={rotationCode} students={students} requestConfirm={requestConfirm} showToast={showToast} />
 
       {studentsWithDupAttempts.length > 0 && (
         <div style={{ background: T.infoBg, border: `1px solid ${T.info}55`, borderRadius: 14, padding: 14, marginBottom: 16 }}>

@@ -10,7 +10,7 @@ decommissions the Node 20 runtime on 2026-10-30),
 | Function | Trigger | Purpose |
 |---|---|---|
 | `onRotationDeleted` | `rotations/{code}` delete | Best-effort cleanup backstop: batched delete of `students`, `team`, `studentTombstones`, `feedback`, `feedbackAbuse` subcollections. Deleting a doc does NOT cascade in Firestore, and the client loop in `store.deleteRotation` never touched `feedback` — this closes that gap. |
-| `onStudentWrite` | `rotations/{code}/students/{id}` write | Maintains `studentCount` and `lastStudentActivityAt` aggregate fields on the rotation doc (transaction, clamped at 0). The client reads `studentCount` to avoid an N+1 fan-out. |
+| `onStudentWrite` | `rotations/{code}/students/{id}` write | Maintains `studentCount` and `lastStudentActivityAt` aggregate fields on the rotation doc (transactional recount on enrollment/removal or first seed, constant-time on ordinary updates). The client reads `studentCount` to avoid an N+1 fan-out. |
 | `onFeedbackCreate` | `rotations/{code}/feedback/{id}` create | Re-validates shape/length server-side; enforces a per-student daily rate limit (>20/day → deletes the excess entry, writes a `feedbackAbuse/{studentId}` marker). |
 | `onAdminInviteCreated` | `adminInvites/{emailKey}` create | Writes a `mail/{autoId}` doc in the **Firebase "Trigger Email" extension** contract (`{ to, message: { subject, html } }`) to send the invite email. |
 

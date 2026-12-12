@@ -261,15 +261,9 @@ export function useStudentAuth(
     throw new Error("student/no-assigned-rotation");
   };
 
-  const loadStudentDataForRotation = async (code: string, studentIdToLoad: string) => {
-    const previousRotationCode = store.getRotationCode();
-    store.setRotationCode(code);
-    try {
-      return await store.getStudentData(studentIdToLoad);
-    } finally {
-      store.setRotationCode(previousRotationCode);
-    }
-  };
+  // Read the selected cohort without activating it before the student confirms enrollment.
+  const loadStudentDataForRotation = (code: string, studentIdToLoad: string) =>
+    store.getStudentData(studentIdToLoad, code);
 
   // Mount-time auth bootstrap, called once from useStudentSync's load effect so the
   // overall load sequence (auth session first, then stored data) stays unchanged.

@@ -17,7 +17,7 @@ export const QUICK_REFS: QuickRef[] = [
       const fena = calculateFenaPercent({ urineNa: uNa, serumNa: pNa, urineCr: uCr, serumCr: pCr });
       if (fena === null) return null;
       return { value: fena.toFixed(2) + "%", interpretation: interpretFenaPercent(fena),
-        caveat: "⚠️ Unreliable on diuretics — use FEUrea instead. Also unreliable in CKD, contrast nephropathy, myoglobinuria, and early obstruction." };
+        caveat: "Diuretics, CKD and early obstruction can confound FENa. FEUrea is also imperfect." };
     },
   },
   {
@@ -35,7 +35,7 @@ export const QUICK_REFS: QuickRef[] = [
       const fe = calculateFeureaPercent({ urineUrea: uUrea, serumBun: pUrea, urineCr: uCr, serumCr: pCr });
       if (fe === null) return null;
       return { value: fe.toFixed(1) + "%", interpretation: interpretFeureaPercent(fe),
-        caveat: "✅ Often more useful than FENa when diuretics are on board, but still interpret in clinical context rather than in isolation." };
+        caveat: "Loop diuretics can raise FENa and can also change FEUrea. FEUrea <35% may support low effective perfusion but is not diagnostic. Interpret both alongside exam, timing, urine sediment and trajectory." };
     },
   },
   {
@@ -146,17 +146,17 @@ export const QUICK_REFS: QuickRef[] = [
       const fwd = tbw * ((na / 140) - 1);
       let interp = "";
       if (na <= 145) {
-        interp = "Na⁺ is within or near normal range — no significant free water deficit.";
+        interp = "Na⁺ is not elevated. This estimate is for hypernatremia only; do not use it to prescribe fluids here.";
       } else if (na <= 150) {
-        interp = `Mild hypernatremia. Free water deficit ≈ ${fwd.toFixed(1)} L.\nReplace deficit over 48-72 hours. Aim to lower Na⁺ by ≤10 mEq/L per 24h.`;
+        interp = `Mild hypernatremia. Free water deficit ≈ ${fwd.toFixed(1)} L.\nIf chronic or duration unknown, a conservative initial goal is ≤10 mEq/L in 24 h. Follow serial Na⁺.`;
       } else if (na <= 160) {
-        interp = `Moderate hypernatremia. Free water deficit ≈ ${fwd.toFixed(1)} L.\nReplace over 48-72 hours. Lower Na⁺ ≤10 mEq/L per 24h to avoid cerebral edema.`;
+        interp = `Moderate hypernatremia. Free water deficit ≈ ${fwd.toFixed(1)} L.\nIf chronic or duration unknown, a conservative initial goal is ≤10 mEq/L in 24 h. Follow serial Na⁺.`;
       } else {
-        interp = `Severe hypernatremia. Free water deficit ≈ ${fwd.toFixed(1)} L.\nCorrect slowly over 48-72 hours. Rapid correction risks cerebral edema.`;
+        interp = `Severe hypernatremia. Free water deficit ≈ ${fwd.toFixed(1)} L.\nUrgent assessment. Restore perfusion first if unstable. Individualize the rate by acuity, ongoing losses and serial Na⁺.`;
       }
       interp += `\n\nTBW = ${weight} × ${tbwFactor} = ${tbw.toFixed(1)} L`;
       return {
-        value: fwd.toFixed(1) + " L",
+        value: na <= 145 ? "Not applicable" : fwd.toFixed(1) + " L",
         interpretation: interp,
         caveat: "⚠️ TBW factor: 0.6 (young male), 0.5 (young female or elderly male), 0.45 (elderly female). This estimates deficit only — also account for ongoing losses. Check Na⁺ every 4-6h during correction."
       };
@@ -169,10 +169,10 @@ export const QUICK_REFS: QuickRef[] = [
       sections: [
         { heading: "Correction Rate Limits",
           items: [
-            "Target: 4-6 mEq/L rise in 24h (relieves symptoms, avoids ODS)",
-            "Hard cap: ≤8 mEq/L in any 24h period — even if target not reached, do not exceed this",
-            "High-risk for ODS (initial Na ≤120, alcoholism, malnutrition, advanced liver disease, hypokalemia, hypophosphatemia): stay toward the low end (4-6 mEq/L); risk is severe at Na ≤105",
-            "Symptomatic (seizure/herniation): repeated 100-150 mL boluses of 3% saline over 10 min (up to 3 doses) to drive the initial 4-6 mEq/L rise — not a slow hourly drip",
+            "Chronic or unknown duration: target a 4–6 mEq/L rise in 24 h, including any initial bolus response.",
+            "Conservative ceiling: 8 mEq/L in any 24 h, not a target.",
+            "Aim low with high ODS risk: Na ≤105, alcohol use disorder, malnutrition, advanced liver disease or hypokalemia.",
+            "Severe neurologic symptoms (e.g., seizure), any duration: US protocol uses 3% saline 100 mL IV over 10 min. Reassess symptoms and Na after each dose; repeat up to twice as needed for an early 4–6 mEq/L rise. Do not normalize Na acutely.",
             "OVERCORRECTION → Osmotic Demyelination Syndrome (ODS): devastating, often irreversible",
           ]},
         { heading: "Corrected Na⁺ for Hyperglycemia",
@@ -183,15 +183,15 @@ export const QUICK_REFS: QuickRef[] = [
           ]},
         { heading: "If Overcorrecting",
           items: [
-            "Give D5W (free water) to re-lower sodium",
-            "Consider DDAVP (desmopressin) 1-2 mcg IV q8h to prevent further water excretion",
+            "Stop active correction and reassess the sodium trend immediately.",
+            "If overcorrecting, seek urgent nephrology input for desmopressin and D5W per protocol. Monitor urine output closely.",
             "Recheck Na⁺ every 2-4 hours during active correction",
           ]},
         { heading: "Key Treatment by Volume Status",
           items: [
             "Hypovolemic: Normal saline (volume restores → ADH shuts off)",
             "Euvolemic (SIADH): Fluid restriction ± salt tabs/urea; tolvaptan is for selected refractory cases with close inpatient serum Na monitoring and is not for severe symptomatic hyponatremia",
-            "Hypervolemic (CHF/cirrhosis): Fluid + Na restriction, diuretics, treat underlying cause",
+            "Hypervolemic: treat the cause and review diuretics. For stable asymptomatic cirrhosis, restrict sodium and water, monitor labs and avoid tolvaptan (US labeling).",
           ]},
       ],
     },
@@ -267,12 +267,12 @@ export const QUICK_REFS: QuickRef[] = [
       sections: [
         { heading: "GFR Categories (G)",
           items: [
-            "G1: ≥90 mL/min (normal or high)",
+            "G1: ≥90 mL/min/1.73 m². G1 and G2 require another marker of kidney damage. CKD requires abnormalities for ≥3 months.",
             "G2: 60-89 (mildly decreased)",
             "G3a: 45-59 (mild-moderate ↓) — referral depends on albuminuria/risk, not GFR alone",
             "G3b: 30-44 (moderate-severe ↓)",
             "G4: 15-29 (severely ↓) — prep for RRT",
-            "G5: <15 (kidney failure) — dialysis or transplant",
+            "G5: <15 (kidney failure). Dialysis depends on symptoms, complications and goals, not eGFR alone.",
           ]},
         { heading: "Albuminuria Categories (A)",
           items: [
@@ -282,9 +282,9 @@ export const QUICK_REFS: QuickRef[] = [
           ]},
         { heading: "Key Management by Stage",
           items: [
-            "All stages: ACEi/ARB if proteinuric, SGLT2i if eGFR ≥20, BP control, lifestyle",
+            "KDIGO 2024 recommends an SGLT2i in adults with T2D and CKD at eGFR ≥20, and in adults with CKD and eGFR ≥20 plus UACR ≥200 mg/g, or heart failure regardless of albuminuria. It also suggests one for eGFR 20–45 and UACR <200 mg/g.",
             "G3-G4: Monitor K⁺/bicarb/Ca/PO₄/PTH, adjust drug doses, avoid nephrotoxins",
-            "Refer based on risk: eGFR <30, ACR ≥300 mg/g, rapid sustained decline, resistant HTN, persistent hematuria, refractory electrolyte issues, hereditary disease, or high KFRE risk",
+            "KDIGO 2024 adult CKD referral examples: eGFR <30, sustained GFR fall >20% (>30% after hemodynamically active therapy), persistent ACR >700 mg/g, ACR ≥300 mg/g with hematuria, uncertain cause or resistant hypertension. In G3–G5, a 5-year kidney failure risk threshold of 3–5% can also guide referral.",
             "G4-G5: individualized kidney failure life-plan — transplant evaluation, modality education, and vascular access/PD catheter planning based on trajectory and patient goals",
           ]},
       ],
@@ -330,7 +330,7 @@ export const QUICK_REFS: QuickRef[] = [
       sections: [
         { heading: "Hemodynamic (Pre-Renal Mechanism)",
           items: [
-            "ACEi / ARBs → Reduce efferent arteriolar tone → ↓GFR. Risk ↑ with bilateral RAS, volume depletion, or combined with NSAIDs/diuretics. Cr rise <30% is acceptable and expected — if it rises >30% within ~4 weeks, look for a cause (volume depletion, NSAIDs, renal artery stenosis) and reduce/hold; treat hyperkalemia (diet, diuretic, binder) before stopping (KDIGO 2024).",
+            "ACEi/ARBs dilate the efferent arteriole, lowering intraglomerular pressure. A modest early rise in creatinine can be hemodynamic but does not prove benefit or exclude injury. After initiation or dose increase, check BP, creatinine and K⁺ within 2–4 weeks, sooner if indicated. A creatinine rise >30% within 4 weeks warrants evaluation for AKI, volume depletion, NSAIDs and renal artery stenosis. Reassess symptomatic hypotension or uncontrolled hyperkalemia regardless of the rise.",
             "NSAIDs (ibuprofen, ketorolac, naproxen) → Block prostaglandin-mediated afferent vasodilation → ↓GFR. Can also cause AIN, papillary necrosis, and minimal change disease. Avoid in CKD, CHF, cirrhosis. Even short courses can precipitate AKI.",
             "Calcineurin Inhibitors (tacrolimus, cyclosporine) → Afferent arteriolar vasoconstriction → dose-dependent ↓GFR. Check trough levels; chronic use causes irreversible 'striped' interstitial fibrosis. Most common nephrotoxin in transplant patients.",
           ]},
@@ -435,12 +435,12 @@ export const QUICK_REFS: QuickRef[] = [
               appearance: "Pleomorphic: rhomboid, rosette, or barrel shapes. Yellow-brown in color. Form in acidic urine (pH <5.5).",
               significance: "Seen in gout, tumor lysis syndrome, highly concentrated acidic urine, and uric acid stones.",
               associations: "Gout/hyperuricemia, tumor lysis syndrome, uric acid nephrolithiasis, chronic diarrhea (acidic urine)",
-              clinicalPearl: "Uric acid stones are RADIOLUCENT on X-ray (invisible on KUB). Need CT for diagnosis. Treatment: alkalinize urine with potassium citrate (target pH 6.5-7.0), which can dissolve existing stones — the only dissolvable stone type." },
+              clinicalPearl: "Uric acid stones are usually radiolucent on KUB but visible on noncontrast CT. Separate prevention (CARI urine pH 6.0–7.0) from supervised dissolution (EAU pH 7.0–7.2). Monitor urine pH; excessive alkalinization favors calcium phosphate stones." },
             { finding: "Triple Phosphate / Struvite (Coffin Lid)",
               appearance: "Large rectangular prisms with beveled edges — classic 'coffin lid' shape. Form in alkaline urine (pH >7).",
               significance: "Pathognomonic for urease-producing bacterial infection (Proteus, Klebsiella, Pseudomonas). Can form large staghorn calculi.",
               associations: "UTI with urease-producing organisms, staghorn kidney stones, chronic UTI, neurogenic bladder",
-              clinicalPearl: "Struvite stones = INFECTION stones. They cannot form without urease-producing bacteria. Treatment requires both antibiotics AND stone removal (PCNL). Medical dissolution alone is insufficient." },
+              clinicalPearl: "Struvite stones are linked to urease-producing infection. Aim for complete stone removal with culture-guided antibiotics for infection. Infected obstruction needs urgent drainage and antibiotics before definitive stone treatment." },
             { finding: "Cystine Crystals (Hexagonal)",
               appearance: "Flat, colorless hexagonal plates — look like benzene rings or stop signs. Pathognomonic shape.",
               significance: "Diagnostic of cystinuria — autosomal recessive defect in tubular reabsorption of cystine and dibasic amino acids.",
@@ -640,7 +640,7 @@ export const GUIDE_DATA = {
           "Current GFR and CKD stage?",
           "Proteinuria: UACR or UPCR?",
           "On ACEi/ARB? On SGLT2 inhibitor? (standard of care if proteinuric CKD)",
-          "BP control: target <130/80 (or <120 systolic per SPRINT)?",
+          "BP control: in adult non-dialysis CKD with high BP (no kidney transplant), KDIGO suggests standardized office SBP <120 when tolerated; individualize routine clinic/home targets without a fixed conversion.",
           "A1c if diabetic — target <7%?",
           "Review meds for nephrotoxins and dose adjustments",
           "CKD labs: calcium, phosphorus, PTH, vitamin D, CBC (anemia of CKD?)",
@@ -790,7 +790,7 @@ export const GUIDE_DATA = {
           "OSA: daytime somnolence, snoring, neck circumference?",
           "Lifestyle: sodium intake, alcohol, exercise, weight?",
           "End-organ damage: LVH on echo? Retinopathy? Proteinuria?",
-          "Target: <130/80 for most, <120 systolic per SPRINT if tolerated",
+          "Target: often <130/80 in general hypertension care; for non-dialysis CKD with high BP, KDIGO suggests standardized office SBP <120 when tolerated (not the kidney-transplant target).",
         ],
       },
       {

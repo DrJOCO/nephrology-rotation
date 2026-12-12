@@ -245,3 +245,30 @@ describe("AKI tool calculations", () => {
     expect(stage.overallStage).toBe(3);
   });
 });
+
+describe("adult AKI signal boundaries", () => {
+  it.each([
+    ["1.1", "1.4", 1], // exact +0.3; naive binary subtraction returns 0.29999...
+    ["1.1", "1.399", 0],
+    ["0.4", "0.6", 1], // exactly 1.5× baseline
+    ["1.1", "3.3", 3],
+    ["3.7", "4.0", 3],
+    ["4.1", "4.1", 0], // a high but unchanged baseline does not define AKI
+  ])("checks %s to %s mg/dL without rounding across a cutoff", (baselineCr, currentCr, expected) => {
+    expect(calculateAkiStage({ ...DEFAULT_AKI_INPUTS, baselineCr, currentCr }).creatinineStage).toBe(expected);
+  });
+
+  it("does not erase a 12-hour anuria signal with a normal 24-hour average", () => {
+    const result = buildAkiAssessment({
+      ...DEFAULT_AKI_INPUTS, uop: "anuria", uop24hVolumeMl: "1500", weightKg: "70",
+    });
+    expect(result.stage.overallStage).toBe(3);
+    expect(result.summary).toContain("Anuria");
+  });
+
+  it("uses strict urine thresholds of <0.3 and <0.5 mL/kg/h", () => {
+    expect(deriveUopFrom24h("503", "70").stage).toBe(3);
+    expect(deriveUopFrom24h("504", "70").stage).toBe(2);
+    expect(deriveUopFrom24h("840", "70").stage).toBe(0);
+  });
+});

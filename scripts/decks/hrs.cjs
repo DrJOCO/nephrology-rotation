@@ -18,8 +18,8 @@ async function build() {
 
   addCoverSlide(pres, {
     topic: "Hepatorenal Syndrome",
-    subtitle: "AKI in the cirrhotic — a diagnosis of exclusion",
-    tagline: "Most AKI in cirrhosis is NOT HRS. Exclude prerenal, ATN, GN, obstruction first.",
+    subtitle: "AKI in cirrhosis: what is the primary driver?",
+    tagline: "Assess perfusion and volume, look for infection, and identify competing causes. Mixed injury is possible.",
   });
 
 
@@ -38,7 +38,7 @@ async function build() {
     s.addText(bulletBlock([
       "AKI in cirrhotic with ascites",
       "Refractory ascites + rising Cr",
-      "Diuretic hold + albumin — responded?",
+      "Volume status and response if fluid indicated",
       "Terlipressin vs midodrine/octreotide",
       "KRT: bridge or futile?",
       "Transplant / MELD trajectory",
@@ -93,15 +93,15 @@ async function build() {
     const s = newContentSlide(pres, {
       topic: TOPIC, slideNumber: 4, totalSlides: TOTAL,
       title: "HRS-AKI diagnostic criteria (ICA-ADQI 2024)",
-      subtitle: "All criteria must be met — and alternatives excluded.",
+      subtitle: "All criteria must be met. Concurrent kidney disease does not exclude HRS-AKI.",
       source: "International Club of Ascites / ADQI 2024 Consensus.",
     });
 
     const steps = [
       { n: "1", body: "Cirrhosis with ascites (both required; HRS does not occur without ascites)." },
-      { n: "2", body: "AKI by KDIGO: serum Cr ↑ ≥ 0.3 mg/dL within 48 h OR ≥ 50% baseline rise within 7 days." },
-      { n: "3", body: "No improvement after adequate volume resuscitation when clinically indicated. ICA-ADQI 2024 recommends against mandatory 48-h albumin for everyone." },
-      { n: "4", body: "Absence of strong evidence for another primary cause: shock, nephrotoxin injury, obstruction, ATN, GN, or uncontrolled sepsis/SBP." },
+      { n: "2", body: "Cr ↑ ≥0.3 mg/dL in 48 h or ≥50% in 7 d, or urine output ≤0.5 mL/kg/h for ≥6 h." },
+      { n: "3", body: "No improvement in Cr and/or urine output within 24 h after adequate resuscitation, when indicated. No mandatory 48-h albumin trial." },
+      { n: "4", body: "No strong evidence of a different primary cause, such as septic shock requiring pressors, obstruction, drug toxicity or acute GN." },
       { n: "5", body: "HRS-AKI can coexist with CKD, mild proteinuria, hematuria, or tubular injury — the key is whether another cause better explains the AKI." },
     ];
 
@@ -145,7 +145,7 @@ async function build() {
       "  – Admission with AKI or fever or abdominal pain",
       "  – Encephalopathy, GI bleed, or new leukocytosis",
       "  – Unexplained clinical deterioration",
-      { text: "Diagnostic threshold: PMN > 250/µL in ascites", bold: true, color: PALETTE.danger },
+      { text: "Diagnostic threshold: ascitic PMN ≥250/µL", bold: true, color: PALETTE.danger },
       "Send: cell count + diff, albumin (serum-ascites albumin gradient (SAAG)), culture in blood culture bottles",
       "Do NOT wait for labs before empiric therapy if high suspicion",
     ], { fontSize: 10.5, paraSpaceAfter: 4 }), {
@@ -158,9 +158,9 @@ async function build() {
     });
     s.addText(bulletBlock([
       "Empiric: ceftriaxone 2 g IV daily × 5–7 days",
-      "Ceftazidime or carbapenem if nosocomial / recent hospitalization",
-      { text: "Albumin: 1.5 g/kg on day 1, 1 g/kg on day 3 — ↓ HRS and mortality (Sort et al, NEJM 1999)", bold: true, color: PALETTE.primary },
-      "Hold non-selective BBs during episode (hypotension risk)",
+      "Tailor to cultures, local resistance and recent antibiotics",
+      { text: "High-risk SBP: albumin 1.5 g/kg day 1, 1 g/kg day 3. Monitor volume.", bold: true, color: PALETTE.primary },
+      "Reassess nonselective beta blockers if hypotension or HRS-AKI",
       "Stop diuretics if AKI present",
       "Secondary prophylaxis: norfloxacin or SMX-TMP daily",
     ], { fontSize: 10.5, paraSpaceAfter: 4 }), {
@@ -173,8 +173,8 @@ async function build() {
     const s = newContentSlide(pres, {
       topic: TOPIC, slideNumber: 6, totalSlides: TOTAL,
       title: "HRS-AKI treatment",
-      subtitle: "Vasoconstrictors + albumin bridge to transplant. KRT is supportive, not curative.",
-      source: "CONFIRM (NEJM 2021). AASLD / ICA 2024 guidelines.",
+      subtitle: "Check oxygenation and ischemia before terlipressin. Assess volume daily.",
+      source: "U.S. TERLIVAZ prescribing information §§ 2, 4, 5; ICA-ADQI 2024; CONFIRM (NEJM 2021).",
     });
 
     const rows = [
@@ -185,32 +185,32 @@ async function build() {
       ],
       [
         { text: "Terlipressin  (Terlivaz)", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "0.85 mg IV q6h (CONFIRM dose); escalate to 1.7 mg q6h if Cr not ↓ ≥ 30% by day 4; up to 14 d",
-        { text: "ICU/ward with monitoring; avoid if volume overloaded (respiratory failure ~11% vs ~2% in CONFIRM)", options: { italic: true } },
+        "0.85 mg IV q6h. Day 4 vs baseline Cr: flat/rising → stop; fall <30% → may increase to 1.7 mg q6h; fall ≥30% → same dose.",
+        { text: "Continuous pulse ox. Stop if SpO₂ <90%. Avoid in hypoxia, worsening breathing or active ischemia.", options: { italic: true } },
       ],
       [
         { text: "Norepinephrine  (ICU)", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
         "0.5–3 mg/h IV to target MAP rise by 10 mmHg",
-        "ICU-only; alternative where terlipressin unavailable",
+        "ICU option if terlipressin contraindicated or unavailable",
       ],
       [
         { text: "Midodrine + octreotide + albumin", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
         "Midodrine 7.5 mg PO TID (titrate to 12.5) + octreotide 100 µg SC TID + albumin 20–40 g/day",
-        "Floor/outpatient bridge — less effective than terlipressin",
+        "Only if terlipressin unsuitable and ICU norepinephrine not feasible",
       ],
       [
         { text: "Albumin (adjunct)", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "1 g/kg on day 1 (max 100 g), then 20–40 g/day",
-        "Required along with any vasoconstrictor",
+        "20–25% albumin, often 20–40 g/day; adjust daily",
+        "Withhold immediately for fluid overload",
       ],
       [
         { text: "KRT", options: { bold: true, color: PALETTE.accent, fontFace: FONT.body } },
         "Standard AEIOU indications",
-        "Bridge to transplant only; not restorative for HRS",
+        "Individualize to prognosis, goals and transplant plan",
       ],
       [
         { text: "TIPS", options: { bold: true, color: PALETTE.accent, fontFace: FONT.body } },
-        "Selected refractory ascites / HRS candidates",
+        "Selected refractory ascites; not routine for HRS-AKI",
         "Worsens encephalopathy; MELD must be favorable",
       ],
       [
@@ -245,9 +245,9 @@ async function build() {
       "Without transplant: median survival weeks to months",
       "Acute HRS (AKI): worse than non-acute HRS (CKD-like)",
       "Need for KRT predicts high mortality without transplant",
-      { text: "Terlipressin verified HRS reversal rate ~32% (CONFIRM primary endpoint); complete reversal improves survival", bold: true, color: PALETTE.accent },
-      "Early listing + MELD progression = priority allocation",
-      "Non-reversal after 14 days of terlipressin = treatment failure",
+      { text: "CONFIRM: verified reversal 32% vs 17%; no proven survival benefit.", bold: true, color: PALETTE.accent },
+      "Respiratory deaths by 90 days: 11% vs 2% (CONFIRM)",
+      "Terlipressin: stop per response or toxicity; 14 days maximum.",
     ], { fontSize: 10.5, paraSpaceAfter: 4 }), {
       x: 0.7, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
     });
@@ -257,13 +257,13 @@ async function build() {
       header: "SIMULTANEOUS LIVER-KIDNEY (SLK)", body: "",
     });
     s.addText(bulletBlock([
-      "Considered when HRS prolonged — unlikely to recover kidney post-LT alone",
+      "Review sustained kidney dysfunction with the transplant team",
       { text: "UNOS SLK criteria (2017): any of—", bold: true },
       "  – CKD: GFR ≤ 60 for > 90 d PLUS dialysis or GFR ≤ 30 at listing",
-      "  – AKI on KRT for ≥ 6 weeks",
-      "  – AKI with GFR/CrCl ≤ 25 for ≥ 6 weeks",
-      "  – Combination of KRT + GFR criteria totaling 6 weeks",
-      "  – Metabolic disease (primary hyperoxaluria, atypical HUS)",
+      "  – Sustained AKI: dialysis at least weekly for 6 weeks",
+      "  – Or GFR/CrCl ≤25 at least weekly for 6 weeks",
+      "  – Or a combination documented weekly for 6 weeks",
+      "  – Specific metabolic diseases, e.g. primary hyperoxaluria",
       "Multidisciplinary review + transplant center decision",
     ], { fontSize: 10, paraSpaceAfter: 3 }), {
       x: 5.4, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
@@ -285,11 +285,11 @@ async function build() {
         { text: "Year", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary }, align: "center" } },
         { text: "Takeaway", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary } } },
       ],
-      ["Sort et al.",      "1999", "Albumin + ceftriaxone vs ceftriaxone alone in SBP — ↓ HRS, ↓ mortality."],
-      ["OT-0401",          "2008", "Terlipressin + albumin vs albumin — first positive US trial."],
-      ["REVERSE",          "2016", "Terlipressin reduced HRS reversal vs placebo (~19% vs ~12%, did not meet FDA)."],
+      ["Sort et al.",      "1999", "Cefotaxime + albumin vs cefotaxime in SBP: less renal impairment and death."],
+      ["OT-0401",          "2008", "Treatment success: 25% vs 12.5%; primary result not significant."],
+      ["REVERSE",          "2016", "Confirmed reversal: 19.6% vs 13.1% with placebo (P = .22)."],
       ["CONFIRM",          "2021", "Terlipressin + albumin vs placebo + albumin — verified HRS reversal 32% vs 17%. FDA approval 2022."],
-      ["Cavallin et al.",  "2015", "Terlipressin continuous infusion vs boluses — similar efficacy, fewer AEs."],
+      ["Cavallin et al.",  "2016", "Terlipressin continuous infusion vs boluses — similar efficacy, fewer AEs."],
       ["MARS / Prometheus", "2012", "Artificial liver support — no survival benefit in HRS."],
     ];
 
@@ -316,9 +316,9 @@ async function build() {
     });
     s.addText(bulletBlock([
       "Calling HRS without paracentesis",
-      "Stopping volume at 24 h",
+      "Giving albumin for 48 h by default",
       "Skipping renal US",
-      "Terlipressin in volume overload",
+      "Starting terlipressin in hypoxia",
       "Ignoring UA (RBC casts = GN)",
       "Trusting FeNa in cirrhosis",
       "Delay in transplant referral",
@@ -331,12 +331,12 @@ async function build() {
       header: "DO INSTEAD", headerColor: PALETTE.good, body: "",
     });
     s.addText(bulletBlock([
-      "Paracentesis on every cirrhotic AKI",
-      "Albumin 1 g/kg + hold diuretics",
+      "Tap hospitalized patients with ascites",
+      "Reassess within 24 h; fluids only if indicated",
       "Renal US, UA, proteinuria",
-      "Check volume before terlipressin",
+      "Check SpO₂, overload and ischemia",
       "Bland UA supports HRS",
-      "Prerenal + ATN first; HRS third",
+      "Assess for mixed causes of AKI",
       "Notify transplant team day 1",
     ], { fontSize: 12, paraSpaceAfter: 7 }), {
       x: 5.4, y: 1.9, w: 4.1, h: 3.0, margin: 0, valign: "top",
@@ -348,15 +348,15 @@ async function build() {
   // Clinical case — question
   addCaseQuestionSlide(pres, {
     topic: TOPIC, slideNumber: 10, totalSlides: TOTAL,
-    vignette: "A 58-year-old woman with alcohol-related cirrhosis (MELD 22), ascites on furosemide/spironolactone, admitted with decreasing UOP. BP 92/58, HR 98. Cr 2.4 (baseline 1.1). Ascites tap: PMN 80/µL, culture pending. UA: bland, < 200 mg/day protein. US: normal kidneys. Diuretics held; albumin given for suspected low effective arterial volume; Cr remains 2.3 after reassessment.",
+    vignette: "A 58-year-old woman with alcohol-related cirrhosis (MELD 22), ascites on furosemide/spironolactone, admitted with decreasing UOP. BP 92/58, HR 98. Cr 2.4 (1.1 three days ago). Ascites tap: PMN 80/µL, culture pending. UA: bland, < 200 mg/day protein. US: normal kidneys. Diuretics held; albumin given for suspected low effective arterial volume; Cr still 2.4 at 24 h. Perfusion stable; SpO₂ 97%, no ischemia or pulmonary edema.",
     question: "Does she meet HRS-AKI criteria, and what's the next step?",
   });
 
   // Clinical case — answer
   addCaseAnswerSlide(pres, {
     topic: TOPIC, slideNumber: 11, totalSlides: TOTAL,
-    answer: "Yes — likely HRS-AKI after exclusion workup (cirrhosis + ascites, KDIGO AKI, no response after indicated resuscitation/diuretic hold, bland UA, no obstruction, no shock, no clear alternative cause). Start terlipressin + albumin with volume monitoring, and notify transplant hepatology now.",
-    teaching: "HRS-AKI is a diagnosis of exclusion, but the 2024 ICA-ADQI criteria no longer require a fixed 48-h albumin challenge or strict proteinuria/hematuria cutoffs. Paracentesis is still mandatory because SBP can precipitate AKI; PMN <250 makes SBP less likely while cultures are pending. Terlipressin 0.85 mg IV q6h (CONFIRM dose) + albumin; assess volume status carefully because respiratory failure risk rises if overloaded. Alternatives: norepinephrine in ICU or midodrine/octreotide when stronger options are unavailable. SLK is for prolonged kidney failure: sustained KRT ≥6 weeks or GFR/CrCl ≤25 for ≥6 weeks, or CKD criteria.",
+    answer: "Likely HRS-AKI. No improvement within 24 h after indicated resuscitation, no shock and no strong alternative primary cause. Involve hepatology now. Start terlipressin with volume-adjusted albumin after safety checks.",
+    teaching: "Use continuous pulse oximetry. Do not start with hypoxia, worsening respiratory symptoms or ongoing coronary, peripheral or mesenteric ischemia. Stop for hypoxia, SpO₂ <90% or worsening respiratory symptoms. Withhold albumin for fluid overload. Day 4: stop terlipressin if Cr has not fallen from pretreatment baseline. Treat until 24 h after two consecutive Cr values ≤1.5 mg/dL at least 2 h apart, up to 14 days. Reassess for competing causes if not responding.",
   });
 
   // 11. References
@@ -366,15 +366,15 @@ async function build() {
       guidelines: [
         "ICA-ADQI 2024 HRS-AKI Consensus",
         "AASLD 2021 Ascites in Cirrhosis",
-        "EASL 2018 Clinical Practice Guidelines",
+        "U.S. TERLIVAZ prescribing information, §§ 2, 4–5",
         "United Network for Organ Sharing (UNOS) SLK Allocation Policy (2017)",
       ],
       trials: [
         "Sort et al. — NEJM 1999 (SBP albumin)",
         "OT-0401 — Gastroenterology 2008",
-        "REVERSE — Hepatology 2016",
+        "REVERSE — Gastroenterology 2016",
         "CONFIRM — NEJM 2021",
-        "Cavallin et al. — Hepatology 2015",
+        "Cavallin et al. — Hepatology 2016",
         "MARS / Prometheus — Hepatology 2012",
       ],
     },

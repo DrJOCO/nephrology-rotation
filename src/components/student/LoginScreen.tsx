@@ -73,10 +73,10 @@ export default function LoginScreen({
     ? pinFlowMode
     : (isFirstTime ? "create" : "reset");
   const isResetFlow = effectivePinFlowMode === "reset";
-  const showRotationCodeField = isFirstTime || pinSetupPending || !trustedSessionReady;
-  const rotationCodeLocked = isFirstTime && !pinSetupPending;
-  const canSendCreateLink = Boolean(studentName.trim() && studentEmail.trim() && !authSubmitting);
-  const canSendResetLink = Boolean(studentEmail.trim() && !authSubmitting);
+  const verifying = !trustedSessionReady && !pinSetupPending && (isFirstTime || needsEmailCompletion);
+  const showRotationCodeField = !verifying && (isFirstTime || pinSetupPending || !trustedSessionReady);
+  const emailReady = Boolean(studentEmail.trim() && !authSubmitting);
+  const canSendCreateLink = Boolean(studentName.trim() && emailReady);
   const canJoin = Boolean(
     ((showRotationCodeField ? joinCode.length >= LIMITS.ROTATION_CODE_MIN : true)
       && (isFirstTime ? studentName.trim() : (trustedSessionReady || Boolean(studentEmail.trim()))))
@@ -103,7 +103,7 @@ export default function LoginScreen({
             title: "Use your PIN or reset it",
           };
 
-  const showStepper = !trustedSessionReady;
+  const showStepper = isFirstTime && !trustedSessionReady;
   const stepIndex = pinSetupPending
     ? 2
     : (linkSent || needsEmailCompletion)
@@ -155,7 +155,14 @@ export default function LoginScreen({
     letterSpacing: 2.2,
   });
 
-  const ctaDisabled = !canJoin || joining;
+  const ctaDisabled = joining || authSubmitting ||
+    (verifying ? !(needsEmailCompletion ? emailReady : canSendCreateLink) : !canJoin);
+  const submit = () => {
+    if (ctaDisabled) return;
+    if (needsEmailCompletion) onCompleteEmailLinkSignIn();
+    else if (verifying) onSendVerificationLink("create");
+    else onJoinRotation();
+  };
   const primaryButtonStyle: CSSProperties = {
     width: "100%",
     border: "none",
@@ -184,7 +191,8 @@ export default function LoginScreen({
     letterSpacing: "0.14em",
     textTransform: "uppercase",
     cursor: enabled ? "pointer" : "default",
-    padding: 0,
+    padding: "8px 0",
+    minHeight: 44,
     opacity: enabled ? 1 : 0.45,
   });
 
@@ -249,7 +257,7 @@ export default function LoginScreen({
           textAlign: "center",
           letterSpacing: -0.2,
         }}>
-          {activeGuide.title}
+          {needsEmailCompletion ? "Finish email verification" : linkSent && isFirstTime ? "Check your email" : activeGuide.title}
         </h1>
 
         {trustedSessionReady && (
@@ -296,9 +304,10 @@ export default function LoginScreen({
         <div style={{ display: "grid", gap: 16, marginBottom: 16 }}>
           {isFirstTime && (
             <div>
-              <label style={fieldLabelStyle}>Your name</label>
+              <label htmlFor="student-name" style={fieldLabelStyle}>Your name</label>
               <input
                 type="text"
+                id="student-name"
                 name="student-name"
                 autoComplete="name"
                 placeholder="e.g. Nora Phron"
@@ -312,9 +321,10 @@ export default function LoginScreen({
           )}
 
           <div>
-            <label style={fieldLabelStyle}>Email address</label>
+            <label htmlFor="student-email" style={fieldLabelStyle}>Email address</label>
             <input
               type="email"
+              id="student-email"
               name="student-email"
               autoComplete="email"
               inputMode="email"
@@ -322,14 +332,7 @@ export default function LoginScreen({
               value={studentEmail}
               onChange={e => setStudentEmail(e.target.value)}
               onKeyDown={e => {
-                if (e.key === "Enter") {
-                  if (needsEmailCompletion) onCompleteEmailLinkSignIn();
-                  else if (isFirstTime) {
-                    if (canSendCreateLink) onSendVerificationLink("create");
-                  } else if (canJoin) {
-                    onJoinRotation();
-                  }
-                }
+                if (e.key === "Enter") submit();
               }}
               className="login-input"
               style={inputStyle({ hasError: Boolean(authError) })}
@@ -337,45 +340,7 @@ export default function LoginScreen({
           </div>
         </div>
 
-        {isFirstTime && !trustedSessionReady && !pinSetupPending && (() => {
-          const verifyEnabled = needsEmailCompletion
-            ? Boolean(studentEmail.trim()) && !authSubmitting
-            : canSendCreateLink;
-          return (
-            <p style={{ margin: "0 0 16px", fontSize: 13, lineHeight: 1.55, color: T.sub }}>
-              <span aria-hidden="true" style={{ color: T.brand, marginRight: 6 }}>●</span>
-              Step 1 of 3 — verify this email to continue.{" "}
-              <button
-                type="button"
-                onClick={needsEmailCompletion ? onCompleteEmailLinkSignIn : () => onSendVerificationLink("create")}
-                disabled={!verifyEnabled}
-                style={{
-                  background: "none",
-                  border: "none",
-                  padding: 0,
-                  color: T.brand,
-                  fontSize: 13,
-                  fontWeight: 500,
-                  fontFamily: "inherit",
-                  cursor: verifyEnabled ? "pointer" : "not-allowed",
-                  opacity: verifyEnabled ? 1 : 0.55,
-                  textDecoration: "underline",
-                  textUnderlineOffset: 3,
-                }}
-              >
-                {authSubmitting
-                  ? "Working..."
-                  : needsEmailCompletion
-                    ? "Complete verification →"
-                    : linkSent
-                      ? "Resend verification link →"
-                      : "Send verification link →"}
-              </button>
-            </p>
-          );
-        })()}
-
-        {(pinSetupPending || (!trustedSessionReady && !isFirstTime)) && (
+        {!verifying && (pinSetupPending || !trustedSessionReady) && (
           <div style={{
             display: "grid",
             gridTemplateColumns: pinSetupPending ? "1fr 1fr" : "1fr",
@@ -383,7 +348,7 @@ export default function LoginScreen({
             marginBottom: 16,
           }}>
             <div>
-              <label style={fieldLabelStyle}>
+              <label htmlFor="rotation-pin" style={fieldLabelStyle}>
                 {pinSetupPending ? `Create ${STUDENT_AUTH_PIN_LENGTH}-digit PIN` : `${STUDENT_AUTH_PIN_LENGTH}-digit PIN`}
               </label>
               <input
@@ -392,12 +357,13 @@ export default function LoginScreen({
                 pattern="[0-9]*"
                 placeholder="····"
                 maxLength={STUDENT_AUTH_PIN_LENGTH}
+                id="rotation-pin"
                 name="rotation-pin"
                 autoComplete="one-time-code"
                 value={studentPin}
                 onChange={e => setStudentPin(e.target.value)}
                 onKeyDown={e => {
-                  if (e.key === "Enter" && canJoin) onJoinRotation();
+                  if (e.key === "Enter") submit();
                 }}
                 className="login-input"
                 style={monoInputStyle({ centered: true })}
@@ -411,19 +377,20 @@ export default function LoginScreen({
 
             {pinSetupPending && (
               <div>
-                <label style={fieldLabelStyle}>Confirm PIN</label>
+                <label htmlFor="rotation-pin-confirm" style={fieldLabelStyle}>Confirm PIN</label>
                 <input
                   type="password"
                   inputMode="numeric"
                   pattern="[0-9]*"
                   placeholder="····"
                   maxLength={STUDENT_AUTH_PIN_LENGTH}
+                  id="rotation-pin-confirm"
                   name="rotation-pin-confirm"
                   autoComplete="one-time-code"
                   value={studentPinConfirm}
                   onChange={e => setStudentPinConfirm(e.target.value)}
                   onKeyDown={e => {
-                    if (e.key === "Enter" && canJoin) onJoinRotation();
+                    if (e.key === "Enter") submit();
                   }}
                   className="login-input"
                   style={monoInputStyle({ centered: true, hasError: Boolean(studentPinConfirm) && studentPinConfirm !== studentPin })}
@@ -440,57 +407,36 @@ export default function LoginScreen({
 
         {showRotationCodeField && (
           <div style={{ marginBottom: 16 }}>
-            <label style={fieldLabelStyle}>Rotation code</label>
-            {rotationCodeLocked ? (
-              // Announced (not aria-hidden) so screen-reader users hear why the
-              // code can't be entered yet.
-              <div
-                role="status"
-                style={{
-                  ...monoInputStyle({ centered: true, disabled: true }),
-                  minHeight: 36,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  letterSpacing: 0.4,
-                }}
-              >
-                Unlocks after verification
-              </div>
-            ) : (
-              <input
-                name="rotation-code"
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                placeholder=""
-                maxLength={LIMITS.ROTATION_CODE_MAX}
-                value={joinCode}
-                onChange={e => {
-                  setJoinCode(e.target.value.toUpperCase().slice(0, LIMITS.ROTATION_CODE_MAX));
-                  setJoinError("");
-                }}
-                onKeyDown={e => {
-                  if (e.key === "Enter" && canJoin) onJoinRotation();
-                }}
-                className="login-input"
-                style={monoInputStyle({ centered: true, hasError: Boolean(joinError) })}
-              />
-            )}
-            {/* The locked state already explains itself in the field — repeating
-                it here made the screen say "verify your email" three times. */}
-            {!rotationCodeLocked && (
-              <div style={{ fontSize: 12, color: T.muted, marginTop: 6, lineHeight: 1.5 }}>
-                {isFirstTime
-                  ? "Use the code your attending shared with you."
-                  : "Enter the rotation code for the rotation you want to open."}
-              </div>
-            )}
+            <label htmlFor="rotation-code" style={fieldLabelStyle}>Rotation code</label>
+            <input
+              id="rotation-code"
+              name="rotation-code"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder=""
+              maxLength={LIMITS.ROTATION_CODE_MAX}
+              value={joinCode}
+              onChange={e => {
+                setJoinCode(e.target.value.toUpperCase().slice(0, LIMITS.ROTATION_CODE_MAX));
+                setJoinError("");
+              }}
+              onKeyDown={e => {
+                if (e.key === "Enter") submit();
+              }}
+              className="login-input"
+              style={monoInputStyle({ centered: true, hasError: Boolean(joinError) })}
+            />
+            <div style={{ fontSize: 12, color: T.muted, marginTop: 6, lineHeight: 1.5 }}>
+              {isFirstTime
+                ? "Use the code your attending shared with you."
+                : "Enter the rotation code for the rotation you want to open."}
+            </div>
           </div>
         )}
 
         {statusMessages.length > 0 && (
-          <div style={{ display: "grid", gap: 8, marginBottom: 16 }}>
+          <div role="status" style={{ display: "grid", gap: 8, marginBottom: 16 }}>
             {statusMessages.map((message, index) => (
               <div
                 key={index}
@@ -511,34 +457,22 @@ export default function LoginScreen({
           </div>
         )}
 
-        <button type="button" onClick={onJoinRotation} disabled={!canJoin || joining} style={primaryButtonStyle}>
+        <button type="button" onClick={submit} disabled={ctaDisabled} style={primaryButtonStyle}>
           <span>
-            {joining
-              ? "Opening your rotation..."
-              : pinSetupPending
-                ? isResetFlow
-                  ? "Reset PIN and Open Rotation"
-                  : "Create PIN and Join Rotation"
-                : trustedSessionReady
-                  ? "Open Rotation"
-                  : isFirstTime
-                    ? "Continue"
-                    : "Sign In"}
+            {joining ? "Opening your rotation..."
+              : authSubmitting ? "Working..."
+              : needsEmailCompletion ? "Complete verification"
+              : verifying ? (linkSent ? "Resend verification link" : "Send verification link")
+              : pinSetupPending ? (isResetFlow ? "Reset PIN and Open Rotation" : "Create PIN and Join Rotation")
+              : trustedSessionReady ? "Open Rotation"
+              : "Sign In"}
           </span>
-          {!joining && <ArrowRight size={16} strokeWidth={2.1} aria-hidden="true" />}
+          {!joining && !authSubmitting && <ArrowRight size={16} strokeWidth={2.1} aria-hidden="true" />}
         </button>
 
         {!trustedSessionReady && !pinSetupPending && (() => {
-          const resetEnabled = needsEmailCompletion
-            ? Boolean(studentEmail.trim()) && !authSubmitting
-            : canSendResetLink;
-          const resetLabel = authSubmitting
-            ? "Working..."
-            : needsEmailCompletion && isResetFlow
-              ? "Complete verification"
-              : linkSent && isResetFlow
-                ? "Resend reset link"
-                : "Reset PIN";
+          const resetEnabled = emailReady;
+          const resetLabel = authSubmitting ? "Working..." : linkSent && isResetFlow ? "Resend reset link" : "Reset PIN";
           return (
             <div style={{
               marginTop: 18,
@@ -556,10 +490,10 @@ export default function LoginScreen({
               </button>
               {/* First-timers have no PIN to reset — the reset path lives on the
                   returning screen (and mid-reset states keep it visible). */}
-              {(!isFirstTime || isResetFlow) && (
+              {!isFirstTime && !needsEmailCompletion && (
                 <button
                   type="button"
-                  onClick={needsEmailCompletion ? onCompleteEmailLinkSignIn : () => onSendVerificationLink("reset")}
+                  onClick={() => onSendVerificationLink("reset")}
                   disabled={!resetEnabled}
                   style={siblingAnchorStyle(resetEnabled)}
                 >

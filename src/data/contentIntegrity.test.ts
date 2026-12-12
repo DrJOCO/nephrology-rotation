@@ -97,5 +97,9 @@ describe("content integrity", () => {
 
     const result = freeWaterDeficit.calculate({ weight: 70, na: 155, tbwFactor: 0.6 });
     expect(result?.value).toBe("4.5 L");
+    // Do not display a negative water deficit or label severe hyponatremia normal.
+    const lowNa = freeWaterDeficit.calculate({ weight: 70, na: 119, tbwFactor: 0.6 });
+    expect(lowNa?.value).toBe("Not applicable");
+    expect(lowNa?.interpretation).toContain("hypernatremia only");
   });
 });

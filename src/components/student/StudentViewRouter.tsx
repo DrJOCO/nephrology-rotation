@@ -1,3 +1,4 @@
+import { attemptKey } from "../../utils/attemptKey";
 import { lazy, Suspense, useMemo } from "react";
 import { T, WEEKLY, ARTICLES, CURRICULUM_DECKS } from "../../data/constants";
 import type { ClinicGuideTemplates } from "../../data/clinicGuides";
@@ -97,6 +98,7 @@ export interface StudentViewRouterProps {
   totalWeeks: number;
   online: boolean;
   studentId: string;
+  rotationCode: string;
   installPromptVariant: "native" | "ios" | null;
   onInstallApp: () => Promise<void>;
   onDismissInstallPrompt: () => void;
@@ -128,12 +130,13 @@ function StudentViewRouter({
   curriculum, articles, studySheets, announcements,
   clinicGuides, clinicGuideTemplates,
   rotationStart, totalWeeks,
-  online, studentId,
+  online, studentId, rotationCode,
   installPromptVariant, onInstallApp, onDismissInstallPrompt,
   onSubmitReflection, onCompleteConsultTopic,
   logActivity, toggleBookmark,
   markPatientDirty, markPatientRemoved,
 }: StudentViewRouterProps) {
+  const draftKey = (id: string) => attemptKey(rotationCode, studentId, id);
   // Derived progression/competency state — moved out of the always-loaded
   // StudentApp shell so its heavy data deps (cases/quizzes) ride this lazy chunk.
   // Same inputs and memo dependencies as the original StudentApp memos, so the
@@ -164,7 +167,7 @@ function StudentViewRouter({
         {tab === "today" && !subView && <HomeTab navigate={navigate} preScore={preScore} postScore={postScore} curriculum={curriculum} articles={articles} studySheets={studySheets} announcements={announcements} currentWeek={currentWeek} totalWeeks={totalWeeks} rotationEnded={rotationEnded} weeklyScores={weeklyScores} completedItems={completedItems} bookmarks={bookmarks} srDueCount={getDueItems(srQueue).length} patients={patients} setPatients={setPatients} onMarkPatientDirty={markPatientDirty} onMarkPatientRemoved={markPatientRemoved} onLogActivity={logActivity} online={online} competencySummary={competencySummary} gamification={gamification} reflections={reflections} onSubmitReflection={onSubmitReflection} installPromptVariant={installPromptVariant} onInstallApp={onInstallApp} onDismissInstallPrompt={onDismissInstallPrompt} onCompleteConsultTopic={onCompleteConsultTopic} />}
         <Suspense fallback={<LazyFallback />}>
         {tab === "today" && subView?.type === "weeklyQuiz" && (
-          <QuizEngine questions={WEEKLY_QUIZZES[subView.week]} title={`Module ${subView.week} Quiz`}
+          <QuizEngine quizKey={draftKey("weekly:" + subView.week)} questions={WEEKLY_QUIZZES[subView.week]} title={`Module ${subView.week} Quiz`}
             onBack={goBack}
             onFinish={(score) => {
               // Record the attempt and seed spaced repetition, but do NOT navigate
@@ -188,7 +191,7 @@ function StudentViewRouter({
           const missed = (latest?.answers || []).filter(a => !a.correct);
           const missedQuestions = missed.map(a => WEEKLY_QUIZZES[subView.week][a.qIdx]);
           return missedQuestions.length > 0 ? (
-            <QuizEngine questions={missedQuestions} title={`Module ${subView.week} — Review Missed`}
+            <QuizEngine quizKey={draftKey("missed:" + subView.week)} questions={missedQuestions} title={`Module ${subView.week} — Review Missed`}
               onBack={goBack}
               onFinish={(score) => {
                 logActivity("review_missed", `Module ${subView.week} Review`, `${score.correct}/${score.total}`);
@@ -206,7 +209,7 @@ function StudentViewRouter({
           );
         })()}
         {tab === "today" && subView?.type === "preQuiz" && (
-          <QuizEngine questions={PRE_QUIZ} title="Pre-Rotation Assessment"
+          <QuizEngine quizKey={draftKey("pre")} questions={PRE_QUIZ} title="Pre-Rotation Assessment"
             onBack={goBack}
             onFinish={(score) => {
               setPreScore(score);
@@ -225,7 +228,7 @@ function StudentViewRouter({
           <AssessmentResultsView mode="pre" score={preScore} navigate={navigate} comparisonScore={null} srDueCount={getDueItems(srQueue).length} />
         )}
         {tab === "today" && subView?.type === "postQuiz" && (
-          <QuizEngine questions={POST_QUIZ} title="Post-Rotation Assessment"
+          <QuizEngine quizKey={draftKey("post")} questions={POST_QUIZ} title="Post-Rotation Assessment"
             onBack={goBack}
             onFinish={(score) => {
               setPostScore(score);
@@ -283,7 +286,7 @@ function StudentViewRouter({
           }} />
         )}
         {tab === "today" && subView?.type === "cases" && (
-          <CasesView week={subView.week} onBack={goBack} completedItems={completedItems} bookmarks={bookmarks} onToggleBookmark={(id) => toggleBookmark("cases", id)} onCaseComplete={(caseId, result) => {
+          <CasesView caseDraftKey={id => draftKey("case:" + id)} week={subView.week} onBack={goBack} completedItems={completedItems} bookmarks={bookmarks} onToggleBookmark={(id) => toggleBookmark("cases", id)} onCaseComplete={(caseId, result) => {
             setCompletedItems(prev => ({
               ...prev,
               cases: { ...prev.cases, [caseId]: { score: result.score, total: result.total, date: new Date().toISOString() } }
@@ -380,7 +383,7 @@ function StudentViewRouter({
             return q ? { ...q, _srKey: key } : null;
           }).filter(Boolean);
           return dueQuestions.length > 0 ? (
-            <QuizEngine questions={dueQuestions} title="Spaced Repetition Review"
+            <QuizEngine quizKey={draftKey("spaced")} questions={dueQuestions} title="Spaced Repetition Review"
               onBack={goBack}
               onFinish={(score) => {
                 const reviewAnswers = (score.answers || []).map(a => ({
@@ -403,7 +406,7 @@ function StudentViewRouter({
         {tab === "today" && subView?.type === "practiceQuiz" && (() => {
           const allWeeklyQs = [1,2,3,4].flatMap(w => WEEKLY_QUIZZES[w] || []);
           return (
-            <QuizEngine questions={allWeeklyQs} title="Practice Questions" questionCount={15}
+            <QuizEngine quizKey={draftKey("practice")} questions={allWeeklyQs} title="Practice Questions" questionCount={15}
               onBack={goBack}
               onFinish={(score) => {
                 logActivity("practice_quiz", "Practice Questions", `${score.correct}/${score.total}`);
@@ -461,7 +464,6 @@ function StudentViewRouter({
             topic={subView.topic as import("../../data/inpatientGuides").InpatientGuideTopic | undefined}
             onBack={goBack}
             onSelectTopic={(topic) => navigate("library", { type: "writePractice", topic })}
-            onOpenGuide={(topic) => navigate("library", { type: "inpatientGuide", topic })}
             onPickAnother={() => navigate("library", { type: "writePractice" })}
           />
         )}

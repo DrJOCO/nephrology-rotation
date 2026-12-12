@@ -78,12 +78,12 @@ async function build() {
       [
         { text: "Maintenance", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
         "Tacrolimus (CNI)",
-        "Trough 5–10 ng/mL (yr 1), 4–8 long-term",
+        "Pre-dose; use center goal by time and risk",
         "Nephrotoxicity, DM, tremor, HTN, hypoMg",
       ],
       [
         { text: "", options: { fill: { color: "FFFFFF" } } },
-        "Mycophenolate (mycophenolate mofetil (MMF))",
+        "Mycophenolate mofetil (MMF)",
         "1 g PO BID",
         "GI (diarrhea), cytopenias, teratogen",
       ],
@@ -115,7 +115,7 @@ async function build() {
       topic: TOPIC, slideNumber: 4, totalSlides: TOTAL,
       title: "Rising creatinine — the differential",
       subtitle: "Biopsy is the definitive answer when pre-renal and drug causes are excluded.",
-      source: "UpToDate: Evaluation of acute kidney allograft dysfunction (2026).",
+      source: "KDIGO transplant recipient guideline, Ch. 9; Banff kidney classification.",
     });
 
     const buckets = [
@@ -124,7 +124,7 @@ async function build() {
       { color: PALETTE.accent, title: "DRUG / TOXIC",
         items: "High tac level (check trough); cytochrome P450 3A4 (CYP3A4) interactions (azoles, macrolides, diltiazem, grapefruit); contrast; aminoglycosides" },
       { color: PALETTE.danger, title: "REJECTION  (need biopsy)",
-        items: "Cellular rejection: T-cell mediated (T-cell infiltrate). Antibody-mediated: donor-specific antibody (DSA)+, C4d+ on biopsy. Both cause rapid Cr rise, often subclinical" },
+        items: "T-cell: assess interstitial inflammation, tubulitis and arteries. Antibody-mediated: integrate tissue injury, antibody interaction and DSA. C4d may be negative." },
       { color: PALETTE.good, title: "INFECTION / VIRAL",
         items: "BK nephropathy (check BK PCR; decoy cells); CMV; pyelonephritis (allograft tender)" },
       { color: PALETTE.secondary, title: "STRUCTURAL",
@@ -149,8 +149,8 @@ async function build() {
     const s = newContentSlide(pres, {
       topic: TOPIC, slideNumber: 5, totalSlides: TOTAL,
       title: "Infection prophylaxis and screening",
-      subtitle: "Highest risk first 6 months. Keep surveillance lifelong.",
-      source: "AST Infectious Diseases Community of Practice guidelines.",
+      subtitle: "Tailor to time after transplant, serostatus, regimen and rejection therapy.",
+      source: "International BK (2024) and CMV (2025) consensus; KDIGO recipient guideline; AASLD HBV guidance.",
     });
 
     const rows = [
@@ -162,37 +162,37 @@ async function build() {
       [
         { text: "Pneumocystis (PJP)", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
         "First 6–12 mo",
-        "TMP-SMX single-strength daily or 3×/wk",
+        "TMP-SMX per center protocol; adjust for kidney function",
       ],
       [
         { text: "CMV", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
         "First 3–6 mo (D+/R− highest risk)",
-        "Valganciclovir 900 mg daily × 6 mo (D+/R−); or preemptive with PCR monitoring",
+        "D+/R−: 6 mo renal-adjusted valganciclovir or letermovir; or preemptive monitoring",
       ],
       [
         { text: "BK virus", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "First 2 yr; lifelong surveillance",
-        "Screen PCR monthly × 6 mo, then q3 mo × 2 yr; reduce IS if viremia",
+        "Adult kidney recipients",
+        "Plasma PCR monthly through month 9, then every 3 mo through year 2",
       ],
       [
         { text: "EBV / PTLD", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
         "Lifelong (high in D+/R−)",
-        "PCR if new lymphadenopathy, cytopenia, weight loss",
+        "Monitor high-risk recipients per center; prompt evaluation if PTLD suspected",
       ],
       [
-        { text: "Fungal (Candida, Aspergillus)", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "Early post-op; lung tx higher risk",
-        "Oral nystatin × 3 mo; consider azole if prior col.",
+        { text: "Oral Candida", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
+        "Early or after intense immunosuppression",
+        "Oral prophylaxis per center; review azole interactions",
       ],
       [
         { text: "HBV reactivation", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "Lifelong if HBsAg+ or anti-HBc+",
-        "Entecavir / tenofovir + serology monitoring",
+        "HBsAg+ vs isolated anti-HBc+",
+        "HBsAg+: antivirals. HBsAg−/anti-HBc+: monitor; prophylaxis by risk",
       ],
       [
         { text: "Flu / COVID / S. pneumo", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
         "Annual / per schedule",
-        "Inactivated vaccines only; NO live (MMR, varicella, yellow fever)",
+        "Use non-live vaccines; avoid live vaccines on immunosuppression",
       ],
     ];
 
@@ -210,7 +210,7 @@ async function build() {
       topic: TOPIC, slideNumber: 6, totalSlides: TOTAL,
       title: "Tacrolimus — levels, interactions, side effects",
       subtitle: "The single most common source of transplant chaos.",
-      source: "UpToDate: Pharmacology of cyclosporine and tacrolimus (2026).",
+      source: "KDIGO recipient guideline; FDA Envarsus XR prescribing information, §12.3.",
     });
 
     addCard(s, {
@@ -238,7 +238,7 @@ async function build() {
       "St. John's wort",
       { text: "Classic side effects:", bold: true },
       "Nephrotoxicity (afferent vasoconstriction), hyperK, hypoMg, tremor, HA, new-onset DM, HTN, hair changes, alopecia (in women)",
-      { text: "Always draw trough 12 h post-dose", bold: true, color: PALETTE.primary },
+      { text: "Draw before next dose: ~12 h for BID, ~24 h for once-daily XR.", bold: true, color: PALETTE.primary },
     ], { fontSize: 10.5, paraSpaceAfter: 5 }), {
       x: 5.4, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
     });
@@ -257,11 +257,11 @@ async function build() {
       { color: PALETTE.accent, title: "SKIN CANCER",
         body: "Most common (squamous cell carcinoma (SCC) > basal cell carcinoma (BCC)); 65× baseline for SCC. Annual dermatology. Daily SPF 30+. Self-exam. Avoid tanning beds." },
       { color: PALETTE.primary, title: "PTLD",
-        body: "EBV-driven B-cell lymphoma; first year risk highest. Symptoms: weight loss, adenopathy, cytopenia. Rx: reduce IS + rituximab ± chemo." },
+        body: "Often EBV-associated; may occur early or late. Weight loss, adenopathy or cytopenias warrant prompt transplant and hematology evaluation. Tissue diagnosis guides treatment." },
       { color: PALETTE.good, title: "NATIVE KIDNEY RCC",
         body: "Acquired cystic disease and long dialysis vintage raise RCC risk. Screen high-risk patients by center protocol; routine annual CT is not universal." },
       { color: PALETTE.secondary, title: "GI / CERVICAL / BREAST",
-        body: "Colonoscopy per guidelines; cervical cytology annually (not 3-yearly); mammo per guidelines. HPV vaccination where applicable." },
+        body: "Use risk-based colorectal, breast and cervical screening. Follow immunocompromised cervical screening guidance. Review HPV vaccination status." },
     ];
     cards.forEach((c, i) => {
       const row = Math.floor(i / 2), col = i % 2;
@@ -274,9 +274,9 @@ async function build() {
   {
     const s = newContentSlide(pres, {
       topic: TOPIC, slideNumber: 8, totalSlides: TOTAL,
-      title: "Landmark trials in transplant",
+      title: "Landmark transplant studies",
       subtitle: "What shapes current induction / maintenance / rejection.",
-      source: "Full citations on references slide.",
+      source: "Primary study identifiers (PMIDs) on the references slide.",
     });
 
     const rows = [
@@ -285,14 +285,14 @@ async function build() {
         { text: "Year", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary }, align: "center" } },
         { text: "Takeaway", options: { bold: true, color: "FFFFFF", fill: { color: PALETTE.primary } } },
       ],
-      ["ELITE-Symphony",   "2007", "Low-dose tac + MMF + steroids + daclizumab best — now standard."],
-      ["BENEFIT",          "2010", "Belatacept vs cyclosporine — better renal function, similar graft survival long-term."],
-      ["BENEFIT-EXT",      "2010", "Belatacept in extended-criteria donors — non-inferior; avoid in EBV-naive."],
-      ["3C Study",         "2014", "Alemtuzumab vs basiliximab induction — equivalent outcomes."],
-      ["CAESAR",           "2007", "Cyclosporine withdrawal → more rejection; ongoing low-dose CNI is safer."],
-      ["STAR",             "2019", "Living donor kidney paired exchange — durable benefit, safe."],
-      ["DeKAF",            "2012", "Antibody-mediated rejection classification and outcomes."],
-      ["ADVANCE / PIVOT",  "2012+", "Once-daily tacrolimus (Envarsus / Advagraf) — improved adherence, non-inferior."],
+      ["ELITE-Symphony", "2007", "Low-dose tacrolimus arm: highest 1-year GFR and least acute rejection."],
+      ["BENEFIT", "2016", "Belatacept vs cyclosporine: lower 7-year death or graft loss hazard (HR 0.57)."],
+      ["BENEFIT-EXT", "2016", "Extended-criteria kidneys: better eGFR; no clear death or graft loss difference."],
+      ["3C Study", "2014", "Less 6-month rejection with alemtuzumab vs basiliximab regimens (7% vs 16%)."],
+      ["CAESAR", "2007", "Cyclosporine withdrawal increased biopsy-proven acute rejection at 1 year."],
+      ["NKR cohort", "2020", "Paired donation: similar adjusted graft and patient survival to other living donors."],
+      ["DeKAF cohort", "2019", "Late dysfunction: C4d+/DSA+ predicted worse death-censored graft survival."],
+      ["MELT", "2013", "Stable recipients: once-daily LCPT noninferior to BID tacrolimus for efficacy."],
     ];
 
     s.addTable(rows, {
@@ -335,11 +335,11 @@ async function build() {
     s.addText(bulletBlock([
       "Review meds at every visit (incl OTC / grapefruit)",
       "Coordinate prophylaxis with transplant center",
-      "Inactivated vaccines only (recombinant zoster OK)",
+      "Use recommended non-live vaccines",
       "Cr ↑ → tac level, BK PCR, UA",
       "BK + CMV PCR per center schedule",
-      "Biopsy if Cr ↑ > 20% without reversible cause",
-      "Recheck tac 3–5 d after dose change",
+      "Biopsy if creatinine rise persists unexplained",
+      "Confirm dose timing; plan prompt level checks",
     ], { fontSize: 12, paraSpaceAfter: 7 }), {
       x: 5.4, y: 1.9, w: 4.1, h: 3.0, margin: 0, valign: "top",
     });
@@ -350,15 +350,15 @@ async function build() {
   // Clinical case — question
   addCaseQuestionSlide(pres, {
     topic: TOPIC, slideNumber: 10, totalSlides: TOTAL,
-    vignette: "A 55-year-old woman 14 months s/p deceased donor kidney transplant, on tacrolimus 3 mg BID (last trough 6.5), MMF 1 g BID, prednisone 5 mg. Baseline Cr 1.3. Clinic visit today: Cr 1.9. She reports 'taking drugs as prescribed.' New prescription 1 month ago from PCP: clarithromycin for bronchitis, completed. No fever, no urinary symptoms.",
+    vignette: "A 55-year-old woman is 14 months out from a kidney transplant. She takes tacrolimus 3 mg BID (prior trough 6.5), MMF 1 g BID and prednisone 5 mg daily. Creatinine has risen from 1.3 to 1.9. She started clarithromycin 3 days ago. No fever or urinary symptoms.",
     question: "What's the most likely cause of the Cr rise, and what should you check?",
   });
 
   // Clinical case — answer
   addCaseAnswerSlide(pres, {
     topic: TOPIC, slideNumber: 11, totalSlides: TOTAL,
-    answer: "Tacrolimus toxicity from clarithromycin (CYP3A4 inhibition). Check tac trough NOW; expect elevated; also BK PCR, UA, UACR, volume status to exclude other causes.",
-    teaching: "Drug interactions are the #1 reversible cause of Cr rise in transplant clinic. Classic CYP3A4 inhibitors that RAISE tac: azole antifungals (fluc, vori, posa), macrolides (erythro, clarithro — NOT azithro), diltiazem, verapamil, grapefruit, HIV protease inhibitors. Always review the med list at every visit. If tac level is elevated, reduce dose and re-check in 3-5 days. If Cr doesn't return to baseline, the differential broadens: dehydration, rejection, BK nephropathy, obstruction, recurrent disease. Always get UA, UACR, BK PCR, and consider biopsy if Cr > 20% above baseline without clear reversible cause.",
+    answer: "Suspect tacrolimus toxicity: clarithromycin inhibits CYP3A4. Contact the transplant team now. Check a level promptly and document the last dose; only a pre-dose sample is a trough.",
+    teaching: "Review the interacting drugs and coordinate any changes and repeat levels with the transplant team. Check kidney function, potassium, hydration, urinalysis, proteinuria and plasma BK PCR; evaluate for obstruction with ultrasound. A drug interaction does not exclude rejection. A persistent unexplained rise in creatinine warrants an allograft biopsy.",
   });
 
   // 11. References
@@ -368,18 +368,18 @@ async function build() {
       guidelines: [
         "KDIGO 2009 Care of the Kidney Transplant Recipient",
         "KDIGO 2020 Transplant Candidate Evaluation",
-        "AST Infectious Diseases Community of Practice",
+        "BK / CMV consensus: 2024 / 2025",
         "AST Cancer Screening Consensus",
-        "ISHLT vaccines in solid organ transplant (2019)",
+        "Banff kidney classification; AASLD HBV guidance",
       ],
       trials: [
-        "ELITE-Symphony — NEJM 2007",
-        "BENEFIT — AJT 2010",
-        "BENEFIT-EXT — AJT 2010",
-        "3C Study — Lancet 2014",
-        "CAESAR — AJT 2007",
-        "DeKAF — AJT 2012",
-        "STAR (paired exchange) — JAMA 2019",
+        "ELITE-Symphony — PMID 18094377",
+        "BENEFIT — PMIDs 20415897, 26816011",
+        "BENEFIT-EXT — PMID 27130868",
+        "3C Study — PMID 25078310",
+        "CAESAR — PMID 17229079",
+        "NKR — PMID 31992572",
+        "DeKAF / MELT — PMIDs 30506642 / 23279614",
       ],
     },
     uptodateTopics: [

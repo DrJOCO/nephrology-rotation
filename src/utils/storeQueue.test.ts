@@ -19,7 +19,13 @@ const mocks = vi.hoisted(() => {
   // Interleaved write/delete order, for ordering assertions (e.g. tombstone
   // must land before the doc deletes).
   const opLog: string[] = [];
+  type FakeSnapshot = { exists: () => boolean; data: () => Record<string, unknown>; metadata: { fromCache: boolean; hasPendingWrites: boolean } };
+  const listener = { receive: null as null | ((snap: FakeSnapshot) => void), unsub: vi.fn() };
   const fs = {
+    onSnapshot: vi.fn((_ref: unknown, _options: unknown, receive: (snap: FakeSnapshot) => void) => {
+      listener.receive = receive;
+      return listener.unsub;
+    }),
     doc: (_db: unknown, ...segments: string[]) => ({ path: segments.join("/") }),
     collection: (_db: unknown, ...segments: string[]) => ({ path: segments.join("/") }),
     getDoc: async (ref: { path: string }) => {
@@ -47,7 +53,31 @@ const mocks = vi.hoisted(() => {
     },
     deleteField: () => DELETE_FIELD,
   };
-  return { remoteDocs, setDocCalls, updateDocCalls, deleteDocCalls, opLog, fs };
+  type Ref = { path: string };
+  type Tx = { get: typeof fs.getDoc; update: (ref: Ref, data: Record<string, unknown>) => void; set: (ref: Ref, data: Record<string, unknown>, options: { merge?: boolean }) => void };
+  const transactions = {
+    beforeRetry: null as null | (() => void),
+    async runTransaction<T>(_: unknown, run: (tx: Tx) => Promise<T>): Promise<T> {
+      const staged: Array<() => Promise<void>> = [];
+      const tx: Tx = {
+        get: ref => fs.getDoc(ref),
+        update: (ref, data) => { staged.push(() => fs.updateDoc(ref, data)); },
+        set: (ref, data, options) => { staged.push(() => fs.setDoc(ref, data, options)); },
+      };
+      let result = await run(tx);
+      if (transactions.beforeRetry) {
+        // A second device committed. Firestore discards the first attempt.
+        staged.length = 0;
+        transactions.beforeRetry();
+        transactions.beforeRetry = null;
+        result = await run(tx);
+      }
+      for (const apply of staged) await apply();
+      return result;
+    },
+  };
+  Object.assign(fs, { runTransaction: transactions.runTransaction });
+  return { remoteDocs, setDocCalls, updateDocCalls, deleteDocCalls, opLog, fs, transactions, listener };
 });
 
 vi.mock("./firebase", () => ({
@@ -90,7 +120,111 @@ afterEach(() => {
   localStorage.clear();
 });
 
+describe("student enrollment state", () => {
+  it("can look up the selected rotation without opening it", async () => {
+    mocks.remoteDocs.set("rotations/LOOKUP/students/demo-enrollment", { name: "Demo student" });
+    try {
+      expect(await store.getStudentData("demo-enrollment", "LOOKUP")).toEqual({ name: "Demo student" });
+      expect(store.getRotationCode()).toBe("TEST-ROT");
+    } finally {
+      mocks.remoteDocs.delete("rotations/LOOKUP/students/demo-enrollment");
+    }
+  });
+
+  it("distinguishes pending enrollment from a confirmed student removal", async () => {
+    const removed = vi.fn();
+    const unsubscribe = store.onStudentDataChanged("demo-enrollment", vi.fn(), removed);
+    await Promise.resolve();
+    const emit = (exists: boolean, fromCache = false, hasPendingWrites = false) => {
+      if (!mocks.listener.receive) throw new Error("Student listener did not start");
+      mocks.listener.receive({ exists: () => exists, data: () => ({ name: "Demo student" }), metadata: { fromCache, hasPendingWrites } });
+    };
+    try {
+      emit(true, true, true);
+      emit(false, true);
+      emit(false);
+      expect(removed).not.toHaveBeenCalled();
+      emit(true);
+      emit(false, true);
+      expect(removed).not.toHaveBeenCalled();
+      emit(false);
+      expect(removed).toHaveBeenCalledTimes(1);
+    } finally {
+      unsubscribe();
+      mocks.listener.receive = null;
+    }
+  });
+});
+
+describe("transactional consult cleanup", () => {
+  const code = "TEST-ROT";
+  const now = "2026-03-08T12:00:00Z";
+  const path = "rotations/TEST-ROT/students/demo";
+  const expected = [{ id: 1, notes: "fictional" }];
+  const plan = { studentId: "demo", expectedPatients: JSON.stringify(expected), patients: [{ id: 1 }] };
+
+  beforeEach(() => {
+    Object.defineProperty(window.navigator, "onLine", { value: true, configurable: true });
+    mocks.remoteDocs.set(path, { patients: expected });
+    mocks.updateDocCalls.length = 0;
+  });
+
+  it("writes only sanitized fields when the source still matches", async () => {
+    await store.commitPatientCleanup(code, [plan], now);
+    expect(mocks.updateDocCalls).toEqual([{ path, data: { patients: plan.patients, updatedAt: now } }]);
+  });
+
+  it("aborts on concurrent changes without queuing destructive work", async () => {
+    mocks.transactions.beforeRetry = () => mocks.remoteDocs.set(path, { patients: [{ id: 1, notes: "edited" }] });
+    await expect(store.commitPatientCleanup(code, [plan], now)).rejects.toThrow("changed");
+    expect(mocks.updateDocCalls).toHaveLength(0);
+    expect(readQueue()).toEqual([]);
+  });
+});
+
 describe("offline queueing", () => {
+  it.each(["local", "cloud"])("retains unsaved progress and recovers via %s retry", async retry => {
+    const original = Storage.prototype.setItem;
+    const fail = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key, value) {
+      if (key === PENDING_SYNC_KEY) throw new DOMException("Storage full", "QuotaExceededError");
+      original.call(this, key, value);
+    });
+    try {
+      const result = await store.setStudentData("s1", { name: "Demo" });
+      expect(result.status).toBe("unsaved");
+      expect(store.hasUnsavedChanges()).toBe(true);
+      expect(store.getPendingSyncCount()).toBe(1);
+      expect(readQueue()).toEqual([]);
+    } finally {
+      fail.mockRestore();
+    }
+    if (retry === "cloud") Object.defineProperty(window.navigator, "onLine", { value: true, configurable: true });
+    await store.flushPendingSyncQueue();
+    expect(store.hasUnsavedChanges()).toBe(false);
+    if (retry === "local") expect(readQueue()[0].data).toEqual({ name: "Demo" });
+    else expect(mocks.setDocCalls[mocks.setDocCalls.length - 1]?.data.name).toBe("Demo");
+  });
+
+  it("does not overwrite another tab's backlog when recovering from low storage", async () => {
+    const original = Storage.prototype.setItem;
+    const fail = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key, value) {
+      if (key === PENDING_SYNC_KEY) throw new DOMException("Storage full", "QuotaExceededError");
+      original.call(this, key, value);
+    });
+    try {
+      await store.setStudentData("s1", { name: "Demo" });
+    } finally {
+      fail.mockRestore();
+    }
+    seedQueue([studentItem({ name: "Different tab" }, OLDER)]);
+    await store.flushPendingSyncQueue();
+    expect(store.hasUnsavedChanges()).toBe(true);
+    Object.defineProperty(window.navigator, "onLine", { value: true, configurable: true });
+    await store.flushPendingSyncQueue();
+    expect(store.hasUnsavedChanges()).toBe(false);
+    expect(readQueue()[0].data).toEqual({ name: "Different tab" });
+  });
+
   it("queues a setShared write while offline", async () => {
     await store.setShared("neph_shared_announcements", [{ id: 1, title: "Hi" }]);
     const queue = readQueue();
@@ -768,6 +902,23 @@ describe("setStudentData clobber guard (direct auto-save/flush path)", () => {
     const write = lastStudentWrite();
     expect(write.data).not.toHaveProperty("name");
     expect(write.data.completedItems).toEqual({ articles: { a1: true, a2: true, a3: true } });
+  });
+
+  it.each(["online", "reconnect"])("re-merges progress on a transaction retry (%s)", async mode => {
+    mocks.remoteDocs.set(STUDENT_PATH, { updatedAt: OLDER });
+    mocks.transactions.beforeRetry = () => {
+      mocks.remoteDocs.set(STUDENT_PATH, { updatedAt: NEWER, completedItems: { articles: { laptop: true } } });
+    };
+    const payload = { updatedAt: NEWER, completedItems: { articles: { phone: true } } };
+    if (mode === "reconnect") {
+      seedQueue([studentItem(payload, OLDER)]);
+      expect(await store.flushPendingSyncQueue()).toBe(0);
+    } else {
+      const result = await store.setStudentData("stu-1", payload, { baseUpdatedAt: OLDER });
+      expect(result.status).toBe("applied");
+    }
+    expect(mocks.setDocCalls).toHaveLength(1);
+    expect(lastStudentWrite().data.completedItems).toEqual({ articles: { phone: true, laptop: true } });
   });
 
   it("writes as-is when the device already incorporates the remote doc (base == remote stamp)", async () => {

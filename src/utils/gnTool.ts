@@ -430,7 +430,7 @@ export function buildGnAssessment(inputs: GnToolInputs): GnAssessmentResult {
   // ── ANCA-associated vasculitis ─────────────────────────────────────
   const ancaNext = [
     "Confirm ANCA subtype (PR3 vs MPO) and immunofluorescence pattern; document organ involvement.",
-    "Biopsy shows pauci-immune crescentic GN. Induction: reduced-dose steroids (PEXIVAS) + rituximab or cyclophosphamide, ± avacopan to spare steroids; consider PLEX for Cr >5.7 mg/dL or dialysis, hypoxemic alveolar hemorrhage, or anti-GBM overlap (KDIGO 2024).",
+    "Typical biopsy: pauci-immune crescentic GN. Induction: glucocorticoids + rituximab or cyclophosphamide. KDIGO 2024: consider plasma exchange for SCr >3.4 mg/dL, dialysis requirement, rapidly rising SCr, or diffuse alveolar hemorrhage with hypoxemia. Add plasma exchange for ANCA/anti-GBM overlap.",
   ];
   if (has(positive, "anca_pr3")) {
     add("anca_aav", "ANCA-associated vasculitis (PR3 — likely GPA)", "Pauci-immune", 8, "PR3-ANCA positive — pauci-immune crescentic GN, classically GPA phenotype.", ancaNext);
@@ -474,7 +474,7 @@ export function buildGnAssessment(inputs: GnToolInputs): GnAssessmentResult {
   // ── IgA nephropathy ─────────────────────────────────────────────────
   const igaNext = [
     "Diagnosis is biopsy-based: mesangial IgA-dominant deposits.",
-    "Risk-stratify with MEST-C score and proteinuria. KDIGO 2025 treats IgA-driven injury and nephron loss together (target proteinuria <0.5, ideally <0.3 g/day): RAS blockade or sparsentan + SGLT2i, plus disease-targeting therapy (e.g., 9-month targeted-release budesonide; newer approved agents include iptacopan, atrasentan, sibeprenlimab, atacicept).",
+    "Use proteinuria, eGFR and pathology for prognosis; do not choose therapy from MEST-C alone. KDIGO 2025: aim for proteinuria <0.5, ideally <0.3 g/day. Address IgA injury (consider targeted-release budesonide for 9 months if at risk) and nephron loss (BP and salt control, ACEi/ARB or sparsentan, consider SGLT2i). Stop RAAS inhibitors and other endothelin receptor antagonists before starting sparsentan; do not add it to an ACEi/ARB.",
   ];
   if (cNormal && (syndrome === "nephritic" || syndrome === "asymptomatic")) {
     add("iga", "IgA nephropathy", "Normal complement / mesangial", 4, "Most common primary GN worldwide; nephritic or asymptomatic hematuria with normal complement is the typical pattern.", igaNext);
@@ -675,7 +675,7 @@ export function buildGnAssessment(inputs: GnToolInputs): GnAssessmentResult {
     alerts.push("Anti-GBM positive: treat as emergency — plasmapheresis + steroids + cyclophosphamide. Outcomes track tightly with dialysis-independent Cr at presentation.");
   }
   if (has(positive, "anca_pr3") || has(positive, "anca_mpo")) {
-    alerts.push("ANCA positive: organ-threatening AAV needs prompt induction (steroids + rituximab or cyclophosphamide). Consider PLEX for Cr >5.7 mg/dL or dialysis, or hypoxemic alveolar hemorrhage (KDIGO 2024).");
+    alerts.push("Suspected organ-threatening ANCA vasculitis: urgent specialist assessment and induction if clinically supported; ANCA positivity alone is insufficient. KDIGO 2024: consider plasma exchange for SCr >3.4 mg/dL, dialysis requirement, rapidly rising SCr, or diffuse alveolar hemorrhage with hypoxemia. Add plasma exchange for ANCA/anti-GBM overlap.");
   }
   // Gate VTE alert on quantified proteinuria — a 4+ dipstick alone shouldn't drive
   // anticoagulation counseling without a UPCR or 24h collection to back it up.

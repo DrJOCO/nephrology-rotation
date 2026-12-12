@@ -19,7 +19,7 @@ async function build() {
   addCoverSlide(pres, {
     topic: "PD Peritonitis",
     subtitle: "Diagnosis, empiric therapy, catheter decisions",
-    tagline: "Cloudy effluent = peritonitis until proven otherwise. Culture FIRST, then IP antibiotics.",
+    tagline: "Cloudy effluent: send specimens immediately, then start empiric antibiotics without delay.",
   });
 
 
@@ -49,7 +49,7 @@ async function build() {
     addPearlBox(s, {
       x: 5.2, y: 1.4, w: 4.4, h: 3.6,
       label: "TEACHING PEARL",
-      body: "Send effluent in blood culture bottles BEFORE antibiotics (much higher yield). Then start empiric IP therapy. Treat on clinical suspicion + cloudy.",
+      body: "Send effluent for cell count and culture. IP is preferred. Start systemic antibiotics promptly for systemic sepsis or if IP delivery would be delayed.",
     });
   }
 
@@ -68,7 +68,7 @@ async function build() {
       { n: "2", label: "EFFLUENT WBC",
         body: "> 100 cells/µL (with at least 2-h dwell time) AND > 50% polymorphonuclear leukocytes (PMNs). In short dwell (automated peritoneal dialysis (APD)), weight the PMN % heavily." },
       { n: "3", label: "POSITIVE CULTURE",
-        body: "Organism isolated from PD effluent. Yield is higher if sent in blood-culture bottles (ISPD recommended). Culture-negative peritonitis ~15% (often pre-antibiotic draw)." },
+        body: "Positive effluent culture. Inoculate blood culture bottles promptly. Antibiotics before sampling can reduce culture yield." },
     ];
 
     criteria.forEach((row, i) => {
@@ -102,7 +102,7 @@ async function build() {
     const s = newContentSlide(pres, {
       topic: TOPIC, slideNumber: 4, totalSlides: TOTAL,
       title: "What to send — in order",
-      subtitle: "Effluent BEFORE antibiotics. Then start IP therapy empirically.",
+      subtitle: "Send effluent specimens immediately, then treat without waiting for results.",
       source: "ISPD 2022 Peritonitis Guidelines.",
     });
 
@@ -111,7 +111,7 @@ async function build() {
       { n: "2", body: "Inoculate sediment into blood-culture bottles (aerobic + anaerobic). Also send Gram stain, cell count with diff." },
       { n: "3", body: "Exam: exit site (erythema, pus, crust), tunnel palpation, abdomen (diffuse vs localized, rebound, rigidity)." },
       { n: "4", body: "Blood cultures if febrile; CBC, BMP, lactate, bowel imaging (CT) if surgical abdomen." },
-      { n: "5", body: "Start empiric IP antibiotics AFTER cultures sent (see next slide). Do not delay for lab results." },
+      { n: "5", body: "Start empiric antibiotics promptly. Use systemic therapy for sepsis or if IP therapy would be delayed." },
     ];
 
     steps.forEach((row, i) => {
@@ -141,7 +141,7 @@ async function build() {
     const s = newContentSlide(pres, {
       topic: TOPIC, slideNumber: 5, totalSlides: TOTAL,
       title: "Empiric IP antibiotic regimens",
-      subtitle: "Cover gram-positive + gram-negative; intraperitoneal, not IV.",
+      subtitle: "Cover gram-positive and gram-negative organisms. Use local susceptibility and dosing protocols.",
       source: "ISPD 2022 Peritonitis Guidelines.",
     });
 
@@ -185,8 +185,8 @@ async function build() {
       fill: { color: PALETTE.ice }, line: { color: PALETTE.secondary, width: 0.5 },
     });
     s.addText([
-      { text: "Why IP not IV: ", options: { bold: true, color: PALETTE.primary } },
-      { text: "much higher peritoneal concentration; avoids systemic exposure. Continuous dosing in every dwell OR intermittent once-daily dosing; fill volume at normal dwell time. Add heparin 500 U/L to prevent fibrin clots." },
+      { text: "Route matters: ", options: { bold: true, color: PALETTE.primary } },
+      { text: "IP preferred. Give systemic therapy now for systemic sepsis or if IP would be delayed. Examples are not orders: confirm dwell, modality, residual function and dosing with the PD team." },
     ], {
       x: 0.6, y: 4.28, w: 8.8, h: 0.65,
       fontFace: FONT.body, fontSize: 10.5, color: PALETTE.charcoal, margin: 0, valign: "middle",
@@ -215,12 +215,12 @@ async function build() {
       ],
       [
         { text: "S. aureus (MSSA / MRSA)", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "Cefazolin (MSSA) / vanc (MRSA); + rifampin if exit-site source",
+        "Cefazolin (MSSA) / vancomycin (MRSA); check catheter site",
         "21 days",
       ],
       [
         { text: "Streptococcus / Enterococcus", options: { bold: true, color: PALETTE.primary, fontFace: FONT.body } },
-        "Ampicillin ± gent (enterococcus); vanc if resistant",
+        "Strep: by susceptibility. Enterococcus: oral amoxicillin if ampicillin-sensitive, or IP vancomycin if active.",
         "14 days (strep) / 21 days (enteroc.)",
       ],
       [
@@ -230,7 +230,7 @@ async function build() {
       ],
       [
         { text: "Pseudomonas", options: { bold: true, color: PALETTE.accent, fontFace: FONT.body } },
-        "Dual coverage (ceftaz + gent or cipro); often removes catheter",
+        "Two active agents from different classes; assess catheter",
         "21 days",
       ],
       [
@@ -245,7 +245,7 @@ async function build() {
       ],
       [
         { text: "Mycobacteria", options: { bold: true, color: PALETTE.danger, fontFace: FONT.body } },
-        "Rare; often remove; 4-drug ID-directed regimen",
+        "TB: treat medically first. Nontuberculous: remove catheter and treat.",
         "ID-guided",
       ],
     ];
@@ -274,10 +274,10 @@ async function build() {
     s.addText(bulletBlock([
       { text: "Fungal peritonitis — immediately", bold: true, color: PALETTE.danger },
       { text: "Refractory peritonitis (no improvement by day 5 of appropriate IP abx)", bold: true },
-      { text: "Relapsing peritonitis (same organism within 4 wk of course end)", bold: true },
-      { text: "Mycobacterial peritonitis — usually", bold: true },
+      { text: "Relapse: consider timely removal", bold: true },
+      { text: "Nontuberculous mycobacteria", bold: true },
       "Concurrent tunnel infection with same organism",
-      "Polymicrobial with enteric flora (think surgical perforation)",
+      "Enteric flora: urgent surgical evaluation",
       "Refractory exit-site / tunnel infection",
     ], { fontSize: 10.5, paraSpaceAfter: 4 }), {
       x: 0.7, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
@@ -293,7 +293,7 @@ async function build() {
       "No tunnel / exit-site involvement",
       "Effluent WBC trending down even if still > 100",
       { text: "ISPD 2022: if effluent WBC clearly improving, continuing abx beyond day 5 is reasonable before removal", bold: true, color: PALETTE.good },
-      "After removal: minimum 2-week antibiotic course + a few weeks on HD before new PD catheter",
+      "Coordinate temporary HD and reinsertion timing with the PD team.",
     ], { fontSize: 10.5, paraSpaceAfter: 4 }), {
       x: 5.4, y: 1.85, w: 4.1, h: 3.05, margin: 0, valign: "top",
     });
@@ -310,7 +310,7 @@ async function build() {
 
     const cards = [
       { color: PALETTE.primary, title: "EXIT-SITE CARE",
-        body: "Daily cleansing with chlorhexidine or antibacterial soap. Topical mupirocin or gentamicin cream at exit site daily (proven to reduce peritonitis). Avoid immersion in swimming pools / hot tubs during catheter placement." },
+        body: "Follow the PD team’s exit-site care protocol. ISPD suggests daily topical mupirocin or gentamicin to prevent catheter-related infection. Protect the catheter from traction." },
       { color: PALETTE.good, title: "TRAINING + RETRAINING",
         body: "Initial training > 15 hours; home visits after 2 weeks. Retrain after every peritonitis episode — poor technique is the #1 reversible risk factor. Assess hand hygiene, bag exchange technique, exit-site care." },
       { color: PALETTE.accent, title: "PROCEDURE PROPHYLAXIS",
@@ -340,7 +340,7 @@ async function build() {
     });
     s.addText(bulletBlock([
       "Waiting on culture to start abx",
-      "IV antibiotics instead of IP",
+      "Delaying antibiotics for IP access",
       "Effluent in plain tubes",
       "Skipping exit-site exam",
       "Keeping catheter for fungal",
@@ -355,12 +355,12 @@ async function build() {
       header: "DO INSTEAD", headerColor: PALETTE.good, body: "",
     });
     s.addText(bulletBlock([
-      "Send effluent + start IP abx together",
-      "IP dosing (continuous or daily)",
+      "Sample first, then start antibiotics promptly",
+      "Systemic therapy if sepsis or IP delay",
       "Always blood-culture bottles",
       "Exam exit site + tunnel every visit",
-      "Remove for fungal, refractory, relapsing",
-      "Day 5 no improvement → remove",
+      "Remove immediately if fungal",
+      "Day 5: assess clearance and cell trend",
       "Daily exit-site mupirocin",
     ], { fontSize: 12, paraSpaceAfter: 7 }), {
       x: 5.4, y: 1.9, w: 4.1, h: 3.0, margin: 0, valign: "top",
@@ -372,15 +372,15 @@ async function build() {
   // Clinical case — question
   addCaseQuestionSlide(pres, {
     topic: TOPIC, slideNumber: 10, totalSlides: TOTAL,
-    vignette: "A 52-year-old man on CAPD × 3 yr for ESRD from DKD, presents with 1 day of cloudy effluent and abdominal pain. Last episode 8 months ago (staph epi). T 37.9, BP 128/78. Abdomen: diffuse tenderness, no rigidity. Exit site: clean, no erythema. Effluent sent: WBC 1400/µL, 82% PMN. Gram stain: gram-positive cocci in clusters. Cultures pending.",
+    vignette: "A 52-year-old man on CAPD × 3 yr for ESRD from DKD, presents with 1 day of cloudy effluent and abdominal pain. Last episode 8 months ago (staph epi). T 37.9, BP 128/78. Abdomen: diffuse tenderness, no rigidity. Exit site: clean, no erythema. Effluent after 3 h dwell: WBC 1400/µL, 82% PMN. Gram stain: gram-positive cocci in clusters. Cultures pending.",
     question: "What's the empiric regimen, and what would trigger catheter removal?",
   });
 
   // Clinical case — answer
   addCaseAnswerSlide(pres, {
     topic: TOPIC, slideNumber: 11, totalSlides: TOTAL,
-    answer: "IP vancomycin (15-30 mg/kg load) + IP ceftazidime (1 g daily); empiric coverage until cultures final. Remove catheter for fungal, refractory (no improvement by day 5), or relapsing peritonitis.",
-    teaching: "Classic PD peritonitis — cloudy effluent + pain + effluent WBC > 100 with > 50% PMN meets 2-of-3 ISPD criteria. Always send effluent in blood-culture bottles BEFORE antibiotics. Gram-positive on Gram stain suggests staph — continue vanc until sensitivities back. Dual coverage (add ceftaz) for gram-negative until final cultures. Duration 14-21 days (21 for staph aureus). Keep the catheter unless: fungal (remove immediately), refractory at day 5, relapsing (same org within 4 wk), mycobacterial, concurrent tunnel infection. After the episode: review exit-site technique, re-training (poor technique is #1 reversible risk), continue mupirocin at exit site daily.",
+    answer: "Stable: prompt IP gram-positive and gram-negative coverage per local protocol, e.g., vancomycin plus ceftazidime. Tailor to cultures.",
+    teaching: "Symptoms and neutrophilic effluent meet two criteria. Send specimens immediately, then treat. If septic or if IP administration would be delayed, start systemic antibiotics now. Remove the catheter immediately for fungi. If effluent has not cleared by day 5 of appropriate treatment, remove unless clinical improvement and falling WBC support observation. Escalate sooner if deteriorating. Discuss timely removal for relapse or catheter infection.",
   });
 
   // 11. References
@@ -389,8 +389,8 @@ async function build() {
     references: {
       guidelines: [
         "ISPD 2022 Peritonitis Guidelines",
-        "ISPD 2016 Peritoneal Dialysis-Related Infections",
-        "ISPD 2017 Catheter-related infections",
+        "ISPD 2023 Catheter-related Infection Recommendations",
+        "ISPD 2020 Goal-directed PD Recommendations",
         "KDOQI / ISPD PD Adequacy Guidelines",
       ],
       trials: [

@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen, within } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { render, screen, within, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
 import HomeTab from "./HomeTab";
 import { WEEKLY, ARTICLES } from "../../data/constants";
 import { normalizeStudySheets } from "../../utils/studySheets";
@@ -34,10 +34,10 @@ function makePatient(overrides: Partial<Patient>): Patient {
   };
 }
 
-function renderHomeTab(patients: Patient[]) {
+function renderHomeTab(patients: Patient[], navigate = vi.fn()) {
   return render(
     <HomeTab
-      navigate={() => {}}
+      navigate={navigate}
       preScore={null}
       postScore={null}
       curriculum={WEEKLY}
@@ -99,4 +99,16 @@ describe("HomeTab consult-linked learning (active-only filter)", () => {
     // topic picker, which is unrelated to consult-derived suggestions.)
     expect(withinSection.queryByText("CKD")).not.toBeInTheDocument();
   });
+});
+
+it("offers immediate fictional practice after a matching quick log and preserves Undo", () => {
+  const navigate = vi.fn();
+  renderHomeTab([], navigate);
+  fireEvent.click(screen.getByRole("button", { name: "AKI" }));
+  fireEvent.click(screen.getByRole("button", { name: "Practice this consult (fictional)" }));
+  expect(navigate).toHaveBeenCalledWith("library", { type: "writePractice", topic: "AKI" });
+  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(screen.getByRole("button", { name: "AKI" })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: "CKD" }));
+  expect(screen.queryByRole("button", { name: /Practice this consult/ })).toBeNull();
 });

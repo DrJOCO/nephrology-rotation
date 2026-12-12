@@ -442,7 +442,7 @@ async function build() {
       ["STOP-IgAN",   "2015", "Adding immunosuppression to supportive care did NOT slow IgAN; KDIGO 2025 now pairs SC with IgA-targeted therapy."],
       ["TESTING",     "2022", "Methylpred slowed IgAN progression (HR 0.53 full cohort; HR 0.27 reduced-dose); more infection."],
       ["NefIgArd",    "2023", "Targeted-release budesonide ↓ proteinuria & slowed eGFR decline in IgAN."],
-      ["DAPA-CKD",    "2020", "Dapagliflozin ↓ kidney failure even in non-DM CKD (including IgAN, FSGS subgroups)."],
+      ["DAPA-CKD",    "2020", "Dapagliflozin ↓ kidney/CV composite in CKD with or without diabetes."],
       ["EMPA-KIDNEY", "2023", "Empagliflozin benefit across eGFR/urine albumin-to-creatinine ratio (UACR), including many primary GN etiologies."],
     ];
 
@@ -509,7 +509,7 @@ async function build() {
   addCaseAnswerSlide(pres, {
     topic: TOPIC, slideNumber: 13, totalSlides: TOTAL,
     answer: "ANCA-associated vasculitis (likely GPA: sinus + pulmonary + renal, normal complements). Send ANCA (MPO/PR3), anti-GBM, ANA/dsDNA. Biopsy TODAY. Empiric high-dose IV methylprednisolone after samples drawn.",
-    teaching: "Pulmonary-renal syndrome with rapidly rising Cr + active sediment = RPGN until proven otherwise. Classic triad for GPA: upper airway (sinus, nose) + lower airway (lung) + kidney. Normal C3/C4 argues against lupus or post-infectious. While waiting for biopsy: stabilize BP, oxygenation, no anticoagulation if biopsy planned. RAVE showed rituximab non-inferior to cyclophosphamide; PEXIVAS supports reduced-dose steroids. PLEX is not routine, but KDIGO 2024 still considers it for SCr > 3.4 mg/dL, dialysis/rapidly rising SCr, hypoxemic alveolar hemorrhage, or ANCA/anti-GBM overlap.",
+    teaching: "Pulmonary-renal syndrome with rapidly rising Cr + active sediment = RPGN until proven otherwise. Classic triad for GPA: upper airway (sinus, nose) + lower airway (lung) + kidney. Normal C3/C4 argues against lupus or post-infectious. While waiting for biopsy: stabilize BP, oxygenation, no anticoagulation if biopsy planned. RAVE showed rituximab non-inferior to cyclophosphamide; PEXIVAS supports reduced-dose steroids. PLEX is not routine, but KDIGO 2024 still considers it for SCr > 3.4 mg/dL, dialysis, rapidly rising SCr or hypoxemic alveolar hemorrhage. Add PLEX in ANCA/anti-GBM overlap.",
   });
 
   // 11. References
