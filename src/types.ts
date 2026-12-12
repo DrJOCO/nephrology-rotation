@@ -1,3 +1,4 @@
+import type { InpatientGuideTopic } from "./data/inpatientGuides";
 // Shared type definitions for the Nephrology Rotation Education App
 
 // A follow-up is only "seen again on this date" — no note, so nothing typed
@@ -43,6 +44,7 @@ export interface QuizScore {
   total: number;
   date: string;
   answers: QuizAnswer[];
+  questionFingerprint?: string;
 }
 
 export type WeeklyScores = Record<string, QuizScore[]>;
@@ -82,6 +84,7 @@ export type SubView =
 
 export type AdminSubView =
   | { type: "printCohort" }
+  | { type: "roundsPractice"; topic?: InpatientGuideTopic }
   | { type: "studentDetail"; id: string }
   | { type: "reviewDuplicates" }
   | { type: "needsAttention" }

@@ -164,7 +164,7 @@ export default function QuizEngine({ quizKey, questions, title, onBack, onFinish
       // by attempt date), so leaving one behind is permanently harmful.
       store.set(quizKey, null);
       setFinished(true);
-      onFinish({ correct: correctCount, total: quizLen, date: new Date().toISOString(), answers });
+      onFinish({ correct: correctCount, total: quizLen, date: new Date().toISOString(), answers, questionFingerprint: questionsFingerprint });
     } else {
       setCurrent(c => c + 1);
       setSelected(null);

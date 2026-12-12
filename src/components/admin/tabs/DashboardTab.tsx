@@ -1,3 +1,4 @@
+import { buildRoundsTeaching } from "../lib/roundsTeaching";
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Check, GraduationCap, MessageCircle, RefreshCw, X } from "lucide-react";
 import { T, TOPICS } from "../../../data/constants";
@@ -163,6 +164,7 @@ export function DashboardTab({
     }
   }
   const activeStudents = students.filter(s => s.status === "active");
+  const roundsTopics = rotationCode ? buildRoundsTeaching(activeStudents) : [];
   const teachingSignals = buildCohortTeachingSignals(activeStudents);
   const domainNeeds = buildCohortCompetencyNeeds(activeStudents, settings, articles);
   const exposureGap = activeStudents.length > 0 ? buildExposureCurriculumGap(activeStudents, articles) : null;
@@ -262,6 +264,33 @@ export function DashboardTab({
           )}
         </Section>
       )}
+
+      {rotationCode && <section aria-label="What to teach on rounds this week" style={{
+        marginBottom: 16, background: T.card, border: `1px solid ${T.line}`, borderRadius: 12, padding: 14,
+      }}>
+        <h2 style={{ fontFamily: T.serif, fontSize: 20, color: T.ink, margin: "0 0 5px" }}>What to teach on rounds this week</h2>
+        {roundsTopics.length ? <>
+          <p style={{ fontSize: 13, color: T.sub, margin: "0 0 8px" }}>Shared gaps from the last 7 days of in-app answers. This is a teaching cue, not a grade.</p>
+          <ul style={{ display: "grid", gap: 8, listStyle: "none", margin: 0, padding: 0 }}>
+            {roundsTopics.map(({ label, missed, answered, practice }) => <li key={label} style={{
+              minWidth: 0, borderTop: `1px solid ${T.line}`, paddingTop: 8, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between",
+            }}>
+              <div><strong style={{ color: T.ink, fontSize: 15 }}>{label}</strong>
+                <div style={{ color: T.sub, fontSize: 13, marginTop: 3 }}>{missed} of {answered} students who answered missed at least one question on this.</div></div>
+              {practice && <button type="button" onClick={() => navigate("dashboard", { type: "roundsPractice", topic: practice })} style={{
+                color: T.brand, background: T.card, border: `1px solid ${T.line}`, borderRadius: 8, padding: "8px 12px", minHeight: 44, fontWeight: 700, cursor: "pointer",
+              }}>Open related practice consult</button>}
+            </li>)}
+          </ul>
+        </> : <>
+          <p style={{ color: T.sub, fontSize: 14, lineHeight: 1.5, margin: "0 0 8px" }}>
+            Not enough recent answers to identify a shared gap. Topics appear when at least two active students miss the same concept.
+          </p>
+          <button type="button" onClick={() => navigate("dashboard", { type: "roundsPractice", topic: "AKI" })} style={{
+            color: T.brand, background: T.card, border: `1px solid ${T.line}`, borderRadius: 8, padding: "8px 12px", minHeight: 44, fontWeight: 700, cursor: "pointer",
+          }}>Try the AKI practice consult</button>
+        </>}
+      </section>}
 
       <FeedbackSection
         rotationCode={rotationCode}

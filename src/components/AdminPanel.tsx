@@ -25,6 +25,7 @@ import { ClinicGuidesEditor } from "./admin/editors/ClinicGuidesEditor";
 import { StudySheetsEditor } from "./admin/editors/StudySheetsEditor";
 import { ContentTab } from "./admin/tabs/ContentTab";
 import { DashboardTab } from "./admin/tabs/DashboardTab";
+import WritePracticeView from "./student/WritePracticeView";
 import { StudentsTab } from "./admin/tabs/StudentsTab";
 import { AnalyticsTab } from "./admin/tabs/AnalyticsTab";
 import { RotationSummaryReport } from "./admin/views/RotationSummaryReport";
@@ -874,6 +875,11 @@ function AdminPanel({ onExit }: { onExit?: () => void }) {
           />
         )}
         {tab === "dashboard" && !subView && <DashboardTab students={students} setStudents={setStudents} navigate={navigate} rotationCode={rotationCode} settings={settings} articles={articles} writeStudentToFirestore={writeStudentToFirestore} requestConfirm={requestConfirm} showToast={showToast} studentFeedback={studentFeedback} studentFeedbackLoaded={studentFeedbackLoaded} studentFeedbackLoading={studentFeedbackLoading} onLoadStudentFeedback={refreshStudentFeedback} onDismissStudentFeedback={dismissStudentFeedback} />}
+        {tab === "dashboard" && subView?.type === "roundsPractice" && (
+          <WritePracticeView topic={subView.topic} onBack={() => navigate("dashboard")}
+            onSelectTopic={(topic) => navigate("dashboard", { type: "roundsPractice", topic })}
+            onPickAnother={() => navigate("dashboard", { type: "roundsPractice" })} />
+        )}
         {tab === "dashboard" && subView?.type === "printCohort" && <PrintableReport mode="cohort" students={students} settings={settings} articles={articles} onBack={() => navigate("dashboard")} />}
         {tab === "students" && (!subView || subView.type === "reviewDuplicates" || subView.type === "needsAttention") && <StudentsTab students={students} setStudents={setStudents} navigate={navigate} rotationCode={rotationCode} settings={settings} articles={articles} duplicateReview={subView?.type === "reviewDuplicates"} initialNeedsAttention={subView?.type === "needsAttention"} deleteStudentRecord={deleteStudentRecord} writeStudentToFirestore={writeStudentToFirestore} requestConfirm={requestConfirm} showToast={showToast} />}
         {tab === "students" && subView?.type === "studentDetail" && <StudentDetailView student={students.find(s => String(s.id) === subView.id)} students={students} onBack={() => navigate("students")} setStudents={setStudents} writeStudentToFirestore={writeStudentToFirestore} recoverStudentToRecord={recoverStudentToRecord} deleteStudentRecord={deleteStudentRecord} navigate={navigate} settings={settings} articles={articles} requestConfirm={requestConfirm} showToast={showToast} />}
